@@ -1,0 +1,67 @@
+import type { TextBlock, Vars } from "../types";
+import { checkCondition, interpolate } from "../engine";
+
+/**
+ * Rendert die Textbausteine einer Szene als Fliesstext:
+ * `say` als Text, `choose` als anklickbare Wörter im Satz, `input` als Eingabefeld im Satz.
+ * Bausteine mit `if` erscheinen nur, wenn die Bedingung stimmt.
+ */
+export function TextBlocks({
+  blocks,
+  vars,
+  onSetVariable,
+}: {
+  blocks: TextBlock[];
+  vars: Vars;
+  onSetVariable: (name: string, value: string) => void;
+}) {
+  return (
+    <p className="scene-text">
+      {blocks.map((block, i) => {
+        if (!checkCondition(block.if, vars)) return null;
+
+        if (block.choose && block.options) {
+          const varName = block.choose;
+          const selected = vars[varName];
+          return (
+            <span key={i} className="inline-choose">
+              {block.options.map((option, j) => (
+                <span key={j}>
+                  {j > 0 && <span className="choose-separator"> / </span>}
+                  <button
+                    className={
+                      "choose-option" + (selected === option ? " choose-selected" : "")
+                    }
+                    onClick={() => onSetVariable(varName, option)}
+                  >
+                    {interpolate(option, vars)}
+                  </button>
+                </span>
+              ))}
+            </span>
+          );
+        }
+
+        if (block.input) {
+          const varName = block.input;
+          return (
+            <input
+              key={i}
+              className="inline-input"
+              type="text"
+              value={String(vars[varName] ?? "")}
+              placeholder={block.placeholder ?? ""}
+              onChange={(e) => onSetVariable(varName, e.target.value)}
+            />
+          );
+        }
+
+        if (block.say !== undefined) {
+          return <span key={i}>{interpolate(block.say, vars)}</span>;
+        }
+
+        return null;
+      })}
+    </p>
+  );
+}

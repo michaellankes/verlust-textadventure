@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Placeholder story",
+    "startScene": "scene_01",
+    "versionWeights": { "A": 30, "B": 30, "C": 40 },
+    "checkpointLabel": "CHECKPOINT NAME",
+    "checkpointIntro": "INTRO SENTENCE ABOUT CHECKPOINTS (B and C only)",
+    "checkpointMessage": "MESSAGE WHEN THE CHECKPOINT IS SET",
+    "prompt": "PROMPT TEXT (C only)",
+    "promptBack": "BACK BUTTON LABEL",
+    "promptContinue": "CONTINUE BUTTON LABEL",
+    "consentText": "CONSENT TEXT",
+    "debriefText": "DEBRIEF TEXT",
+    "questionnaireUrl": "https://example.org/form",
+    "surveys": {
+      "mid": {
+        "scale": 7,
+        "items": ["ITEM 1", "ITEM 2", "ITEM 3", "ITEM 4"]
+      }
+    },
+    "ui": {
+      "continue": "Continue",
+      "noCheckpoint": "No checkpoint yet",
+      "returnTo": "Return to {checkpointLabel}",
+      "start": "Start"
+    }
+  },
+  "variables": {
+    "counterA": 0,
+    "counterB": 2,
+    "flagX": "",
+    "nameY": "",
+    "returns": 0
+  },
+  "scenes": [
+    {
+      "id": "scene_01",
+      "title": "Scene 1",
+      "image": "img/placeholder_1.jpg",
+      "text": [
+        { "say": "PLACEHOLDER TEXT with a choice in the sentence: " },
+        { "choose": "flagX", "options": ["OPTION 1", "OPTION 2", "OPTION 3"] },
+        { "say": ". And a name: " },
+        { "input": "nameY", "placeholder": "type a name" },
+        { "say": "." }
+      ],
+      "choices": [
+        { "label": "CHOICE 1", "effects": { "counterA": 1 }, "next": "scene_02" },
+        { "label": "CHOICE 2", "effects": { "counterB": -1 }, "next": "scene_02" }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "title": "Scene 2 (checkpoint)",
+      "checkpoint": true,
+      "survey": "mid",
+      "text": [
+        { "say": "PLACEHOLDER. Variable in text: {nameY}. " },
+        { "if": { "flagX": "OPTION 1" }, "say": "Only shown if OPTION 1 was chosen. " },
+        { "if": { "counterA": { "gte": 1 } }, "say": "Only shown if counterA is at least 1. ", "image": "img/placeholder_2.jpg" }
+      ],
+      "choices": [
+        { "label": "CONTINUE", "effects": {}, "next": "scene_03" }
+      ]
+    },
+    {
+      "id": "scene_03",
+      "title": "Scene 3 (prompt after this one in version C)",
+      "promptAfter": true,
+      "text": [ { "say": "PLACEHOLDER. Branching example below." } ],
+      "choices": [
+        {
+          "label": "PATH 1",
+          "remember": "firstPath",
+          "next": [
+            { "if": { "returns": 0 }, "goto": "scene_04a" },
+            { "if": { "firstPath": "PATH 1" }, "goto": "scene_04a" },
+            { "goto": "scene_04b" }
+          ]
+        },
+        {
+          "label": "PATH 2",
+          "remember": "firstPath",
+          "next": [
+            { "if": { "returns": 0 }, "goto": "scene_04a" },
+            { "if": { "firstPath": "PATH 2" }, "goto": "scene_04a" },
+            { "goto": "scene_04b" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene_04a",
+      "title": "Scene 4a",
+      "text": [ { "say": "PLACEHOLDER ending A." } ],
+      "choices": [ { "label": "END", "effects": {}, "next": "END" } ]
+    },
+    {
+      "id": "scene_04b",
+      "title": "Scene 4b",
+      "text": [ { "say": "PLACEHOLDER ending B." } ],
+      "choices": [ { "label": "END", "effects": {}, "next": "END" } ]
+    }
+  ]
+}
