@@ -1,0 +1,221 @@
+import type { Meta, Story, Survey } from "../types";
+
+/** Einstellungen: alles aus meta. */
+export function SettingsForm({
+  story,
+  onChange,
+}: {
+  story: Story;
+  onChange: (meta: Meta) => void;
+}) {
+  const meta = story.meta;
+  const set = (patch: Partial<Meta>) => onChange({ ...meta, ...patch });
+
+  const text = (label: string, key: keyof Meta, long = false) => (
+    <label className="ed-label ed-grow">
+      {label}
+      {long ? (
+        <textarea
+          className="ed-textarea"
+          rows={4}
+          value={String(meta[key] ?? "")}
+          onChange={(e) => set({ [key]: e.target.value } as Partial<Meta>)}
+        />
+      ) : (
+        <input
+          className="ed-input"
+          value={String(meta[key] ?? "")}
+          onChange={(e) => set({ [key]: e.target.value } as Partial<Meta>)}
+        />
+      )}
+    </label>
+  );
+
+  const surveys = Object.entries(meta.surveys ?? {});
+
+  function setSurveys(next: [string, Survey][]) {
+    const out: Record<string, Survey> = {};
+    for (const [name, survey] of next) {
+      if (name) out[name] = survey;
+    }
+    set({ surveys: out });
+  }
+
+  return (
+    <div className="settings-form">
+      <h3 className="ed-heading">Allgemein</h3>
+      <div className="ed-row">{text("Titel", "title")}</div>
+      <div className="ed-row">
+        <label className="ed-label">
+          Startszene
+          <select
+            className="ed-select"
+            value={meta.startScene}
+            onChange={(e) => set({ startScene: e.target.value })}
+          >
+            {story.scenes.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.id}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="ed-label">
+          Gewicht A
+          <input
+            className="ed-input ed-value"
+            type="number"
+            min={0}
+            value={meta.versionWeights?.A ?? 0}
+            onChange={(e) =>
+              set({ versionWeights: { ...meta.versionWeights, A: Number(e.target.value) || 0 } })
+            }
+          />
+        </label>
+        <label className="ed-label">
+          Gewicht B
+          <input
+            className="ed-input ed-value"
+            type="number"
+            min={0}
+            value={meta.versionWeights?.B ?? 0}
+            onChange={(e) =>
+              set({ versionWeights: { ...meta.versionWeights, B: Number(e.target.value) || 0 } })
+            }
+          />
+        </label>
+        <label className="ed-label">
+          Gewicht C
+          <input
+            className="ed-input ed-value"
+            type="number"
+            min={0}
+            value={meta.versionWeights?.C ?? 0}
+            onChange={(e) =>
+              set({ versionWeights: { ...meta.versionWeights, C: Number(e.target.value) || 0 } })
+            }
+          />
+        </label>
+      </div>
+
+      <h3 className="ed-heading">Erste und letzte Seite</h3>
+      <div className="ed-row">{text("Einwilligungstext", "consentText", true)}</div>
+      <div className="ed-row">{text("Debrief-Text", "debriefText", true)}</div>
+      <div className="ed-row">{text("Fragebogen-Link", "questionnaireUrl")}</div>
+
+      <h3 className="ed-heading">Checkpoint (Versionen B und C)</h3>
+      <div className="ed-row">{text("Name des Checkpoints", "checkpointLabel")}</div>
+      <div className="ed-row">{text("Satz auf der Einwilligungsseite", "checkpointIntro", true)}</div>
+      <div className="ed-row">{text("Meldung beim Setzen", "checkpointMessage")}</div>
+
+      <h3 className="ed-heading">Prompt (Version C)</h3>
+      <div className="ed-row">{text("Prompt-Text", "prompt", true)}</div>
+      <div className="ed-row">
+        {text("Knopf: zurück zum Checkpoint", "promptBack")}
+        {text("Knopf: weiter", "promptContinue")}
+      </div>
+
+      <h3 className="ed-heading">Beschriftungen der Hülle</h3>
+      <div className="ed-row">
+        <label className="ed-label ed-grow">
+          Weiter (Survey)
+          <input
+            className="ed-input"
+            value={meta.ui?.continue ?? ""}
+            onChange={(e) => set({ ui: { ...meta.ui, continue: e.target.value } })}
+          />
+        </label>
+        <label className="ed-label ed-grow">
+          Start-Knopf
+          <input
+            className="ed-input"
+            value={meta.ui?.start ?? ""}
+            onChange={(e) => set({ ui: { ...meta.ui, start: e.target.value } })}
+          />
+        </label>
+      </div>
+      <div className="ed-row">
+        <label className="ed-label ed-grow">
+          Checkpoint-Knopf ohne Checkpoint
+          <input
+            className="ed-input"
+            value={meta.ui?.noCheckpoint ?? ""}
+            onChange={(e) => set({ ui: { ...meta.ui, noCheckpoint: e.target.value } })}
+          />
+        </label>
+        <label className="ed-label ed-grow">
+          Checkpoint-Knopf mit Checkpoint ({"{checkpointLabel}"} wird ersetzt)
+          <input
+            className="ed-input"
+            value={meta.ui?.returnTo ?? ""}
+            onChange={(e) => set({ ui: { ...meta.ui, returnTo: e.target.value } })}
+          />
+        </label>
+      </div>
+
+      <h3 className="ed-heading">Surveys</h3>
+      {surveys.map(([name, survey], i) => (
+        <div key={i} className="ed-item">
+          <div className="ed-row">
+            <label className="ed-label">
+              Name
+              <input
+                className="ed-input"
+                value={name}
+                onChange={(e) =>
+                  setSurveys(surveys.map((s, j) => (j === i ? [e.target.value, s[1]] : s)))
+                }
+              />
+            </label>
+            <label className="ed-label">
+              Skala 1 bis
+              <input
+                className="ed-input ed-value"
+                type="number"
+                min={2}
+                value={survey.scale}
+                onChange={(e) =>
+                  setSurveys(
+                    surveys.map((s, j) =>
+                      j === i ? [s[0], { ...s[1], scale: Number(e.target.value) || 2 }] : s,
+                    ),
+                  )
+                }
+              />
+            </label>
+            <span className="ed-spacer" />
+            <button
+              className="ed-mini"
+              onClick={() => setSurveys(surveys.filter((_, j) => j !== i))}
+            >
+              ✕ Survey löschen
+            </button>
+          </div>
+          <label className="ed-label ed-grow">
+            Items (eins pro Zeile)
+            <textarea
+              className="ed-textarea"
+              rows={4}
+              value={survey.items.join("\n")}
+              onChange={(e) =>
+                setSurveys(
+                  surveys.map((s, j) =>
+                    j === i
+                      ? [s[0], { ...s[1], items: e.target.value.split("\n").filter((x) => x !== "") }]
+                      : s,
+                  ),
+                )
+              }
+            />
+          </label>
+        </div>
+      ))}
+      <button
+        className="ed-mini ed-add"
+        onClick={() => setSurveys([...surveys, [`survey_${surveys.length + 1}`, { scale: 7, items: [] }]])}
+      >
+        + Survey
+      </button>
+    </div>
+  );
+}

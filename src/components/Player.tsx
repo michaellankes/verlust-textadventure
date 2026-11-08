@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Choice, Scene, Story, Vars, Version } from "../types";
+import type { Choice, Overlay, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext } from "../engine";
 import { initLogging, logAnswers, logEvent } from "../logging";
 import { SceneImage } from "./SceneImage";
@@ -12,17 +12,26 @@ interface CheckpointState {
   sceneId: string;
   /** Variablenstand beim Betreten der Checkpoint-Szene. */
   vars: Vars;
-  /** Bild, das beim Betreten stand (damit die Rückkehr auch optisch zurückspringt). */
+  /** Bild und Overlay, die beim Betreten standen (die Rückkehr springt auch optisch zurück). */
   image: string | null;
+  overlay: Overlay | null;
 }
 
-export function Player({ story }: { story: Story }) {
+export function Player({
+  story,
+  preview = false,
+}: {
+  story: Story;
+  /** Editor-Vorschau: ohne Logging, mit Fenster für die Variablenwerte. */
+  preview?: boolean;
+}) {
   const [version] = useState<Version>(() => getVersion(story));
   const [phase, setPhase] = useState<Phase>("consent");
   const [sceneId, setSceneId] = useState(story.meta.startScene);
   const [vars, setVars] = useState<Vars>(() => ({ ...story.variables, returns: 0 }));
-  // Das zuletzt gezeigte Bild bleibt stehen, wenn eine Szene keines hat.
+  // Das zuletzt gezeigte Bild und Overlay bleiben stehen, wenn eine Szene keines hat.
   const [image, setImage] = useState<string | null>(null);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [checkpoint, setCheckpoint] = useState<CheckpointState | null>(null);
   const [showCheckpointToast, setShowCheckpointToast] = useState(false);
   // Ziel, das nach der Prompt-Seite (Version C) angesteuert wird.
@@ -35,10 +44,10 @@ export function Player({ story }: { story: Story }) {
   // Jeder Survey wird pro Person nur einmal beantwortet, auch nach Checkpoint-Rückkehr.
   const completedSurveys = useRef<Set<string>>(new Set());
 
-  // Logging einmal initialisieren (Teilnehmer-ID und Version).
+  // Logging einmal initialisieren (Teilnehmer-ID und Version); Vorschau loggt nicht.
   useEffect(() => {
-    initLogging(getParticipantId(), version);
-  }, [version]);
+    initLogging(getParticipantId(), version, !preview);
+  }, [version, preview]);
 
   const scenesById = useMemo(() => {
     const map = new Map<string, Scene>();
@@ -57,6 +66,18 @@ export function Player({ story }: { story: Story }) {
     }
     return result;
   }, [scene, vars, image]);
+
+  // Wirksames Overlay: wie das Bild, aber `null` entfernt es ausdrücklich.
+  const effectiveOverlay = useMemo(() => {
+    if (!scene) return overlay;
+    let result = scene.overlay !== undefined ? scene.overlay : overlay;
+    for (const block of scene.text) {
+      if (block.overlay !== undefined && checkCondition(block.if, vars)) {
+        result = block.overlay;
+      }
+    }
+    return result ?? null;
+  }, [scene, vars, overlay]);
 
   // Checkpoint-Meldung nach etwa 4 Sekunden ausblenden.
   useEffect(() => {
@@ -84,7 +105,7 @@ export function Player({ story }: { story: Story }) {
   }
 
   /** Wechselt zur Zielszene oder beendet das Spiel; setzt beim ersten Betreten den Checkpoint. */
-  function goTo(target: string, varsAtEntry: Vars, imageAtEntry: string | null) {
+  function goTo(target: string, varsAtEntry: Vars, imageAtEntry: string | null, overlayAtEntry: Overlay | null) {
     if (target === "END") {
       endGame(varsAtEntry);
       return;
@@ -99,7 +120,12 @@ export function Player({ story }: { story: Story }) {
     setPhase("scene");
     logEvent("scene", target, { vars: varsAtEntry });
     if (next.checkpoint && !checkpoint && version !== "A") {
-      setCheckpoint({ sceneId: target, vars: varsAtEntry, image: imageAtEntry });
+      setCheckpoint({
+        sceneId: target,
+        vars: varsAtEntry,
+        image: imageAtEntry,
+        overlay: overlayAtEntry,
+      });
       setShowCheckpointToast(true);
       logEvent("checkpoint_set", target, { vars: varsAtEntry });
     }
@@ -125,6 +151,7 @@ export function Player({ story }: { story: Story }) {
     const target = resolveNext(choice.next, nextVars);
     setVars(nextVars);
     setImage(effectiveImage);
+    setOverlay(effectiveOverlay);
     logEvent("choice", scene.id, { label: choice.label, vars: nextVars });
     if (version === "C" && scene.promptAfter) {
       setPendingTarget(target);
@@ -132,7 +159,7 @@ export function Player({ story }: { story: Story }) {
       logEvent("prompt_shown", scene.id, { vars: nextVars });
       return;
     }
-    goTo(target, nextVars, effectiveImage);
+    goTo(target, nextVars, effectiveImage, effectiveOverlay);
   }
 
   /** Ein Klick, keine Bestätigung: zurück zur Checkpoint-Szene mit dem Variablenstand von damals. */
@@ -145,6 +172,7 @@ export function Player({ story }: { story: Story }) {
     };
     setVars(nextVars);
     setImage(checkpoint.image);
+    setOverlay(checkpoint.overlay);
     setSceneId(checkpoint.sceneId);
     setPendingTarget(null);
     setPhase("scene");
@@ -154,16 +182,21 @@ export function Player({ story }: { story: Story }) {
     });
   }
 
+  const varsPanel = preview ? <VarsPanel vars={vars} version={version} /> : null;
+
   if (phase === "consent") {
     return (
-      <ConsentPage
-        story={story}
-        version={version}
-        onStart={() => {
-          logEvent("start", story.meta.startScene, { vars });
-          goTo(story.meta.startScene, vars, image);
-        }}
-      />
+      <>
+        <ConsentPage
+          story={story}
+          version={version}
+          onStart={() => {
+            logEvent("start", story.meta.startScene, { vars });
+            goTo(story.meta.startScene, vars, image, overlay);
+          }}
+        />
+        {varsPanel}
+      </>
     );
   }
 
@@ -171,62 +204,73 @@ export function Player({ story }: { story: Story }) {
     const survey = story.meta.surveys[activeSurvey];
     const surveyName = activeSurvey;
     return (
-      <SurveyPage
-        survey={survey}
-        continueLabel={story.meta.ui.continue}
-        onSubmit={(values) => {
-          completedSurveys.current.add(surveyName);
-          logAnswers(surveyName, values);
-          setActiveSurvey(null);
-          setPhase("scene");
-        }}
-      />
+      <>
+        <SurveyPage
+          survey={survey}
+          continueLabel={story.meta.ui.continue}
+          onSubmit={(values) => {
+            completedSurveys.current.add(surveyName);
+            logAnswers(surveyName, values);
+            setActiveSurvey(null);
+            setPhase("scene");
+          }}
+        />
+        {varsPanel}
+      </>
     );
   }
 
   if (phase === "prompt") {
     const { meta } = story;
     return (
-      <div className="page">
-        <p className="page-text">{meta.prompt}</p>
-        <div className="choices">
-          <button
-            className="choice-button"
-            onClick={() => {
-              logEvent("prompt_answer", sceneId, { answer: "back", vars });
-              if (checkpoint) {
-                returnToCheckpoint();
-              } else if (pendingTarget) {
-                // Ohne gesetzten Checkpoint gibt es nichts, wohin man zurück könnte.
-                goTo(pendingTarget, vars, image);
-              }
-            }}
-          >
-            {meta.promptBack}
-          </button>
-          <button
-            className="choice-button"
-            onClick={() => {
-              logEvent("prompt_answer", sceneId, { answer: "continue", vars });
-              if (pendingTarget) goTo(pendingTarget, vars, image);
-            }}
-          >
-            {meta.promptContinue}
-          </button>
+      <>
+        <div className="page">
+          <p className="page-text">{meta.prompt}</p>
+          <div className="choices">
+            <button
+              className="choice-button"
+              onClick={() => {
+                logEvent("prompt_answer", sceneId, { answer: "back", vars });
+                if (checkpoint) {
+                  returnToCheckpoint();
+                } else if (pendingTarget) {
+                  // Ohne gesetzten Checkpoint gibt es nichts, wohin man zurück könnte.
+                  goTo(pendingTarget, vars, image, overlay);
+                }
+              }}
+            >
+              {meta.promptBack}
+            </button>
+            <button
+              className="choice-button"
+              onClick={() => {
+                logEvent("prompt_answer", sceneId, { answer: "continue", vars });
+                if (pendingTarget) goTo(pendingTarget, vars, image, overlay);
+              }}
+            >
+              {meta.promptContinue}
+            </button>
+          </div>
         </div>
-      </div>
+        {varsPanel}
+      </>
     );
   }
 
   if (phase === "end" || !scene) {
-    return <EndPage story={story} version={version} />;
+    return (
+      <>
+        <EndPage story={story} version={version} preview={preview} />
+        {varsPanel}
+      </>
+    );
   }
 
   const { meta } = story;
   return (
     <div className="player">
       <div className="image-wrap">
-        <SceneImage src={effectiveImage} />
+        <SceneImage src={effectiveImage} overlay={effectiveOverlay} />
         {version !== "A" && (
           <button
             className={"checkpoint-button" + (checkpoint ? " checkpoint-active" : "")}
@@ -257,6 +301,22 @@ export function Player({ story }: { story: Story }) {
           ))}
         </div>
       </div>
+      {varsPanel}
+    </div>
+  );
+}
+
+/** Kleines Fenster in der Editor-Vorschau: die aktuellen Variablenwerte. */
+function VarsPanel({ vars, version }: { vars: Vars; version: Version }) {
+  return (
+    <div className="vars-panel">
+      <div className="vars-panel-title">Vorschau · Version {version}</div>
+      {Object.entries(vars).map(([name, value]) => (
+        <div key={name} className="vars-panel-row">
+          <span className="vars-panel-name">{name}</span>
+          <span>{String(value) === "" ? "″″" : String(value)}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -291,9 +351,18 @@ function ConsentPage({
   );
 }
 
-function EndPage({ story, version }: { story: Story; version: Version }) {
+function EndPage({
+  story,
+  version,
+  preview,
+}: {
+  story: Story;
+  version: Version;
+  preview: boolean;
+}) {
   const { meta } = story;
-  const url = `${meta.questionnaireUrl}?pid=${getParticipantId()}&v=${version}`;
+  const pid = preview ? "preview" : getParticipantId();
+  const url = `${meta.questionnaireUrl}?pid=${pid}&v=${version}`;
   return (
     <div className="page">
       <p className="page-text">{meta.debriefText}</p>

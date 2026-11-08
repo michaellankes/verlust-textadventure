@@ -30,6 +30,7 @@
     "counterB": 2,
     "flagX": "",
     "nameY": "",
+    "firstPath": "",
     "returns": 0
   },
   "scenes": [
