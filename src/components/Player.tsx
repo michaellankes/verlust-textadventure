@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Choice, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext } from "../engine";
+import { initLogging, logAnswers, logEvent } from "../logging";
 import { SceneImage } from "./SceneImage";
 import { TextBlocks } from "./TextBlocks";
 import { SurveyPage } from "./SurveyPage";
-import { logAnswers } from "../logging";
 
 type Phase = "consent" | "scene" | "survey" | "prompt" | "end";
 
@@ -35,6 +35,11 @@ export function Player({ story }: { story: Story }) {
   // Jeder Survey wird pro Person nur einmal beantwortet, auch nach Checkpoint-Rückkehr.
   const completedSurveys = useRef<Set<string>>(new Set());
 
+  // Logging einmal initialisieren (Teilnehmer-ID und Version).
+  useEffect(() => {
+    initLogging(getParticipantId(), version);
+  }, [version]);
+
   const scenesById = useMemo(() => {
     const map = new Map<string, Scene>();
     for (const scene of story.scenes) map.set(scene.id, scene);
@@ -60,27 +65,43 @@ export function Player({ story }: { story: Story }) {
     return () => clearTimeout(timer);
   }, [showCheckpointToast]);
 
-  function setVariable(name: string, value: string) {
-    setVars((prev) => ({ ...prev, [name]: value }));
+  function setVariable(name: string, value: string, source?: "choose") {
+    const next = { ...vars, [name]: value };
+    setVars(next);
+    if (source === "choose") {
+      logEvent("choose", sceneId, { variable: name, option: value, vars: next });
+    }
+  }
+
+  /** Eingabefeld verlassen: der eingetippte Wert gilt als abgegeben. */
+  function commitInput(name: string) {
+    logEvent("input", sceneId, { variable: name, value: vars[name] ?? "", vars });
+  }
+
+  function endGame(finalVars: Vars) {
+    setPhase("end");
+    logEvent("end", sceneId, { vars: finalVars });
   }
 
   /** Wechselt zur Zielszene oder beendet das Spiel; setzt beim ersten Betreten den Checkpoint. */
   function goTo(target: string, varsAtEntry: Vars, imageAtEntry: string | null) {
     if (target === "END") {
-      setPhase("end");
+      endGame(varsAtEntry);
       return;
     }
     const next = scenesById.get(target);
     if (!next) {
       console.error(`Unbekannte Szene: ${target}`);
-      setPhase("end");
+      endGame(varsAtEntry);
       return;
     }
     setSceneId(target);
     setPhase("scene");
+    logEvent("scene", target, { vars: varsAtEntry });
     if (next.checkpoint && !checkpoint && version !== "A") {
       setCheckpoint({ sceneId: target, vars: varsAtEntry, image: imageAtEntry });
       setShowCheckpointToast(true);
+      logEvent("checkpoint_set", target, { vars: varsAtEntry });
     }
     if (
       next.survey &&
@@ -89,6 +110,7 @@ export function Player({ story }: { story: Story }) {
     ) {
       setActiveSurvey(next.survey);
       setPhase("survey");
+      logEvent("survey_shown", target, { survey: next.survey, vars: varsAtEntry });
     }
   }
 
@@ -103,9 +125,11 @@ export function Player({ story }: { story: Story }) {
     const target = resolveNext(choice.next, nextVars);
     setVars(nextVars);
     setImage(effectiveImage);
+    logEvent("choice", scene.id, { label: choice.label, vars: nextVars });
     if (version === "C" && scene.promptAfter) {
       setPendingTarget(target);
       setPhase("prompt");
+      logEvent("prompt_shown", scene.id, { vars: nextVars });
       return;
     }
     goTo(target, nextVars, effectiveImage);
@@ -124,6 +148,10 @@ export function Player({ story }: { story: Story }) {
     setSceneId(checkpoint.sceneId);
     setPendingTarget(null);
     setPhase("scene");
+    logEvent("checkpoint_return", checkpoint.sceneId, {
+      returns: nextVars.returns,
+      vars: nextVars,
+    });
   }
 
   if (phase === "consent") {
@@ -131,7 +159,10 @@ export function Player({ story }: { story: Story }) {
       <ConsentPage
         story={story}
         version={version}
-        onStart={() => goTo(story.meta.startScene, vars, image)}
+        onStart={() => {
+          logEvent("start", story.meta.startScene, { vars });
+          goTo(story.meta.startScene, vars, image);
+        }}
       />
     );
   }
@@ -162,6 +193,7 @@ export function Player({ story }: { story: Story }) {
           <button
             className="choice-button"
             onClick={() => {
+              logEvent("prompt_answer", sceneId, { answer: "back", vars });
               if (checkpoint) {
                 returnToCheckpoint();
               } else if (pendingTarget) {
@@ -174,7 +206,10 @@ export function Player({ story }: { story: Story }) {
           </button>
           <button
             className="choice-button"
-            onClick={() => pendingTarget && goTo(pendingTarget, vars, image)}
+            onClick={() => {
+              logEvent("prompt_answer", sceneId, { answer: "continue", vars });
+              if (pendingTarget) goTo(pendingTarget, vars, image);
+            }}
           >
             {meta.promptContinue}
           </button>
@@ -208,7 +243,12 @@ export function Player({ story }: { story: Story }) {
         )}
       </div>
       <div className="scene-body">
-        <TextBlocks blocks={scene.text} vars={vars} onSetVariable={setVariable} />
+        <TextBlocks
+          blocks={scene.text}
+          vars={vars}
+          onSetVariable={setVariable}
+          onCommitInput={commitInput}
+        />
         <div className="choices">
           {scene.choices.map((choice, i) => (
             <button key={i} className="choice-button" onClick={() => handleChoice(choice)}>
@@ -257,7 +297,13 @@ function EndPage({ story, version }: { story: Story; version: Version }) {
   return (
     <div className="page">
       <p className="page-text">{meta.debriefText}</p>
-      <a className="choice-button questionnaire-link" href={url} target="_blank" rel="noreferrer">
+      <a
+        className="choice-button questionnaire-link"
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => logEvent("questionnaire_opened", null, { url })}
+      >
         {meta.questionnaireUrl}
       </a>
     </div>

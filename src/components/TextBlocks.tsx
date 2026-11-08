@@ -10,10 +10,13 @@ export function TextBlocks({
   blocks,
   vars,
   onSetVariable,
+  onCommitInput,
 }: {
   blocks: TextBlock[];
   vars: Vars;
-  onSetVariable: (name: string, value: string) => void;
+  onSetVariable: (name: string, value: string, source?: "choose") => void;
+  /** Eingabefeld verlassen: der Wert gilt als abgegeben (wird geloggt). */
+  onCommitInput: (name: string) => void;
 }) {
   return (
     <p className="scene-text">
@@ -32,7 +35,7 @@ export function TextBlocks({
                     className={
                       "choose-option" + (selected === option ? " choose-selected" : "")
                     }
-                    onClick={() => onSetVariable(varName, option)}
+                    onClick={() => onSetVariable(varName, option, "choose")}
                   >
                     {interpolate(option, vars)}
                   </button>
@@ -52,6 +55,7 @@ export function TextBlocks({
               value={String(vars[varName] ?? "")}
               placeholder={block.placeholder ?? ""}
               onChange={(e) => onSetVariable(varName, e.target.value)}
+              onBlur={() => onCommitInput(varName)}
             />
           );
         }
