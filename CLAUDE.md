@@ -1,0 +1,289 @@
+# CLAUDE.md: Hülle für ein Text Adventure mit Bildern (Studienwerkzeug)
+
+## Worum es geht
+
+Wir bauen ein Werkzeug, mit dem Forschende ein kurzes Text Adventure mit Standbildern schreiben und als
+Online-Experiment laufen lassen können. Die Geschichte ist NICHT Teil dieses Auftrags. Sie wird später von den
+Forschenden in einem Editor eingetragen oder als Datei importiert. Du baust die Hülle, und die muss mit jeder
+Geschichte funktionieren, die sich im Format unten ausdrücken lässt.
+
+Drei Teile, in dieser Reihenfolge:
+
+1. **Player**: das, was die Teilnehmenden im Browser spielen.
+2. **Editor**: eine Maske, in der die Forschenden Szenen, Texte, Bilder und Entscheidungen eintragen, ohne Code.
+3. **Logging**: jeder Klick wird mit Zeitstempel in Supabase gespeichert.
+
+Player und Editor lesen und schreiben dieselbe Datei: `story.json`. Das Format steht unten und ist verbindlich.
+Die Forschenden werden Inhalte auch ausserhalb des Editors erzeugen und per Import einspielen; der Import muss
+deshalb genauso gut funktionieren wie die Maske.
+
+## Was NICHT gebaut wird
+
+- Keine Geschichte, keine Beispieltexte mit Inhalt. Die Platzhalterszenen unten reichen zum Testen.
+- Kein Login, keine Accounts, keine Namen oder E-Mail-Adressen.
+- Keine Grafik-Engine, keine Animationen. Standbilder, Text, Knöpfe.
+- Keine Spielmechanik, die nicht in `story.json` beschrieben ist. Die Geschichte entscheidet, was passiert; der Player führt nur aus.
+- Kein KI-Text. Jeder Text kommt aus `story.json`.
+
+## Technik
+
+- Single-Page-Webanwendung: Vite + React + TypeScript.
+- Läuft als statische Dateien (itch.io oder ein einfacher Webserver). Keine Serverlogik für das Spiel selbst.
+- Logging an Supabase (Tabellen `events` und `answers`, siehe unten). Wenn Supabase nicht erreichbar ist, werden
+  Einträge lokal gepuffert und später nachgeschickt; das Spiel läuft trotzdem weiter.
+- Sprache der Spieltexte: kommt aus `story.json`, die Hülle hat keine eigenen Texte ausser Beschriftungen, die
+  ebenfalls in `story.json` unter `meta.ui` überschreibbar sind.
+- Muss auf einem Laptop im Labor und im Browser zu Hause laufen, Chrome und Firefox, Desktop reicht, Handy ist nice-to-have.
+- Supabase-URL und Anon-Key kommen aus einer `.env`-Datei, nie in den Code.
+
+## Aussehen des Players: Standbild plus Text
+
+Das Spiel ist ein Text Adventure mit Bildern, wie es viele klassische Vertreter gemacht haben: oben ein
+Standbild, das die Szene zeigt, darunter der Text und die Entscheidungen. Eine Szene passt auf einen Bildschirm,
+kein Scrollen über mehrere Bildschirme.
+
+- Oben: ein Bild im Format 16:9, volle Breite des Spielbereichs. Wenn eine Szene kein Bild hat, bleibt das
+  letzte Bild stehen. Wenn es noch keines gab, eine ruhige einfarbige Fläche, kein Platzhalter-Symbol.
+- Darunter: der Text in gut lesbarer Schrift, dann die Entscheidungen als Knöpfe. Textbausteine mit
+  `choose` und `input` stehen im Fliesstext (anklickbare Wörter beziehungsweise ein Eingabefeld im Satz).
+- Bildwechsel innerhalb einer Szene sind möglich: ein Textbaustein kann `"image": "img/..."` tragen; dann
+  wechselt das Bild, sobald dieser Baustein sichtbar wird (weiches Überblenden, etwa eine halbe Sekunde).
+- Der Checkpoint-Knopf (nur in den Versionen B und C) liegt oben rechts über dem Bild, halbtransparent, immer lesbar.
+- Bilder liegen in `img/`. Der Editor zeigt die Dateien aus diesem Ordner als Auswahl mit Vorschau; neue
+  Bilder werden in den Ordner gelegt, der Editor muss sie nicht hochladen.
+- Stil der Bilder ist Sache der Forschenden. Geplant ist Pixelart in sehr niedriger Auflösung (Hintergründe
+  160 x 90, also 16:9 bei derselben Pixelgrösse wie ein 160 x 120-Bild; Figuren etwa 20 Pixel hoch, Tiere 10 bis 12;
+  kleine Palette). Der Player skaliert Bilder ganzzahlig und ohne Glättung hoch (`image-rendering:
+  pixelated`), damit die Pixel scharf bleiben. Kein Filter, kein Rahmen.
+- Figuren über dem Hintergrund (optional, derzeit nicht gebraucht): Eine Szene oder ein Textbaustein kann
+  zusätzlich eine `overlay`-Grafik angeben (transparentes PNG) mit Position und Grösse, zum Beispiel
+  `{ "overlay": { "file": "img/figure.png", "x": 0.42, "y": 0.70, "scale": 1 } }`. `x` und `y` sind Anteile
+  der Bildbreite und Bildhöhe (0 bis 1) für den Ankerpunkt unten Mitte. Ein Overlay bleibt stehen, bis es
+  ersetzt oder mit `"overlay": null` entfernt wird. Das ist eine Reserve; die geplante Geschichte kommt mit
+  festen Hintergründen aus, in denen alle Figuren schon enthalten sind.
+
+## Die drei Versionen (A, B, C)
+
+Jede Person spielt genau eine Version, nur einmal. Die Version wird beim Start per Zufall gezogen (Gewichte
+aus `meta.versionWeights`, Standard A 30 %, B 30 %, C 40 %) und in der Teilnehmer-ID gespeichert. Die
+Geschichte ist in allen Versionen identisch. Die Version steuert nur die Hülle:
+
+| Version | Erste Seite | Checkpoint-Knopf | Nach der Szene mit `promptAfter: true` |
+| --- | --- | --- | --- |
+| A | Nur Einwilligung | Nicht vorhanden, auch nicht grau | Nichts Besonderes, es geht normal weiter |
+| B | Einwilligung plus der Satz aus `meta.checkpointIntro` | Vorhanden, immer sichtbar (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
+| C | Wie B | Wie B | Vor dem Weitergehen erscheint eine eigene Seite mit dem Text aus `meta.prompt` und zwei Knöpfen: `meta.promptBack` (zurück zum Checkpoint) und `meta.promptContinue` (weiter). |
+
+### Checkpoint-Knopf (nur B und C)
+
+- Steht oben rechts, immer sichtbar, mit Text, kein Icon-Menü.
+- Solange kein Checkpoint gesetzt ist: grau, Beschriftung `meta.ui.noCheckpoint`, nicht klickbar.
+- Sobald eine Szene mit `checkpoint: true` betreten wurde: farbig, Beschriftung `meta.ui.returnTo` mit dem
+  Namen aus `meta.checkpointLabel` eingesetzt. Beim Setzen erscheint einmal kurz (etwa 4 Sekunden) die
+  Meldung aus `meta.checkpointMessage`.
+- Klick: KEINE Bestätigung, keine Warnung. Ein Klick, und man ist wieder in der Checkpoint-Szene, mit exakt
+  dem Variablenstand von damals.
+- Der Knopf bleibt bis zum Ende des Spiels aktiv. Rückkehr ist mehrfach möglich. Jede Rückkehr wird geloggt.
+- Die Hülle stellt die Variable `returns` (Anzahl Rückkehren, startet bei 0) bereit, damit die Geschichte
+  beim zweiten Durchgang anders verlaufen kann. Was dann anders ist, steht in der Geschichte, nicht im Code.
+
+## Dateiformat `story.json`
+
+Das Format ist absichtlich klein. Wenn beim Bauen etwas fehlt, zuerst fragen, nicht stillschweigend erweitern.
+Die Texte unten sind Platzhalter ohne Inhalt; sie dienen nur dazu, dass der Player durchklickbar ist.
+
+```json
+{
+  "meta": {
+    "title": "Placeholder story",
+    "startScene": "scene_01",
+    "versionWeights": { "A": 30, "B": 30, "C": 40 },
+    "checkpointLabel": "CHECKPOINT NAME",
+    "checkpointIntro": "INTRO SENTENCE ABOUT CHECKPOINTS (B and C only)",
+    "checkpointMessage": "MESSAGE WHEN THE CHECKPOINT IS SET",
+    "prompt": "PROMPT TEXT (C only)",
+    "promptBack": "BACK BUTTON LABEL",
+    "promptContinue": "CONTINUE BUTTON LABEL",
+    "consentText": "CONSENT TEXT",
+    "debriefText": "DEBRIEF TEXT",
+    "questionnaireUrl": "https://example.org/form",
+    "surveys": {
+      "mid": {
+        "scale": 7,
+        "items": ["ITEM 1", "ITEM 2", "ITEM 3", "ITEM 4"]
+      }
+    },
+    "ui": {
+      "continue": "Continue",
+      "noCheckpoint": "No checkpoint yet",
+      "returnTo": "Return to {checkpointLabel}",
+      "start": "Start"
+    }
+  },
+  "variables": {
+    "counterA": 0,
+    "counterB": 2,
+    "flagX": "",
+    "nameY": "",
+    "returns": 0
+  },
+  "scenes": [
+    {
+      "id": "scene_01",
+      "title": "Scene 1",
+      "image": "img/placeholder_1.jpg",
+      "text": [
+        { "say": "PLACEHOLDER TEXT with a choice in the sentence: " },
+        { "choose": "flagX", "options": ["OPTION 1", "OPTION 2", "OPTION 3"] },
+        { "say": ". And a name: " },
+        { "input": "nameY", "placeholder": "type a name" },
+        { "say": "." }
+      ],
+      "choices": [
+        { "label": "CHOICE 1", "effects": { "counterA": 1 }, "next": "scene_02" },
+        { "label": "CHOICE 2", "effects": { "counterB": -1 }, "next": "scene_02" }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "title": "Scene 2 (checkpoint)",
+      "checkpoint": true,
+      "survey": "mid",
+      "text": [
+        { "say": "PLACEHOLDER. Variable in text: {nameY}. " },
+        { "if": { "flagX": "OPTION 1" }, "say": "Only shown if OPTION 1 was chosen. " },
+        { "if": { "counterA": { "gte": 1 } }, "say": "Only shown if counterA is at least 1. ", "image": "img/placeholder_2.jpg" }
+      ],
+      "choices": [
+        { "label": "CONTINUE", "effects": {}, "next": "scene_03" }
+      ]
+    },
+    {
+      "id": "scene_03",
+      "title": "Scene 3 (prompt after this one in version C)",
+      "promptAfter": true,
+      "text": [ { "say": "PLACEHOLDER. Branching example below." } ],
+      "choices": [
+        {
+          "label": "PATH 1",
+          "remember": "firstPath",
+          "next": [
+            { "if": { "returns": 0 }, "goto": "scene_04a" },
+            { "if": { "firstPath": "PATH 1" }, "goto": "scene_04a" },
+            { "goto": "scene_04b" }
+          ]
+        },
+        {
+          "label": "PATH 2",
+          "remember": "firstPath",
+          "next": [
+            { "if": { "returns": 0 }, "goto": "scene_04a" },
+            { "if": { "firstPath": "PATH 2" }, "goto": "scene_04a" },
+            { "goto": "scene_04b" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene_04a",
+      "title": "Scene 4a",
+      "text": [ { "say": "PLACEHOLDER ending A." } ],
+      "choices": [ { "label": "END", "effects": {}, "next": "END" } ]
+    },
+    {
+      "id": "scene_04b",
+      "title": "Scene 4b",
+      "text": [ { "say": "PLACEHOLDER ending B." } ],
+      "choices": [ { "label": "END", "effects": {}, "next": "END" } ]
+    }
+  ]
+}
+```
+
+Regeln zum Format:
+
+- `text` ist eine Liste von Bausteinen. `say` ist Text; `choose` setzt eine Variable aus Optionen direkt im
+  Fliesstext (anklickbare Wörter oder kleines Dropdown im Satz); `input` ist ein Textfeld im Satz; `if` zeigt
+  den Baustein nur, wenn die Bedingung stimmt. In jedem Text kann `{variablenname}` stehen und wird ersetzt.
+- `if` ist ein Objekt aus Variable und Wert. Für Zahlen gibt es `gte` und `lte`. Mehrere Bedingungen in einem
+  `if` gelten als UND. Mehr Logik braucht es nicht.
+- `choices` sind Knöpfe unter dem Text. `effects` addieren auf Zahlen oder setzen Text. `next` ist entweder
+  eine Szenen-ID, das Wort `END`, oder eine Liste von `if`/`goto`-Paaren; das erste passende gilt; ein Eintrag
+  ohne `if` ist der Standardfall.
+- `remember` an einer Entscheidung speichert die Beschriftung in der genannten Variable, aber nur, wenn sie
+  noch leer ist (so bleibt die erste Wahl die erste Wahl, auch nach einer Rückkehr zum Checkpoint).
+- Höchstens eine Szene hat `checkpoint: true`. Höchstens eine Szene hat `promptAfter: true`. Beide sind
+  optional; ohne sie läuft das Spiel in allen Versionen gleich.
+- `survey: "<name>"` blendet an dieser Stelle die Items aus `meta.surveys.<name>` ein (Skala 1 bis N),
+  loggt die Antworten in `answers` und geht dann weiter. Beliebig viele Surveys sind möglich.
+- `image` an der Szene setzt das Bild beim Betreten der Szene; `image` an einem Textbaustein wechselt das
+  Bild an dieser Stelle. `overlay` funktioniert an denselben Stellen für eine Figur über dem Hintergrund.
+  Alles optional.
+- Variablen werden alle in `variables` angelegt. `returns` ist reserviert und wird von der Hülle gezählt.
+
+## Editor (die Maske)
+
+- Links eine Liste der Szenen (Reihenfolge änderbar, neue Szene, Szene duplizieren, löschen). Rechts die
+  gewählte Szene: ID, Titel, Bild (Auswahl mit Vorschau aus `img/`), Overlay (optional; Datei, Position per Klick in
+  die Vorschau setzbar, Grösse), Häkchen für Checkpoint, Prompt danach
+  und Survey, Textbausteine als Liste (Baustein hinzufügen, Reihenfolge ändern, löschen; Typ wählbar),
+  Entscheidungen als Liste mit Beschriftung, Effekten, `remember` und Ziel.
+- Textbausteine werden als Formular bearbeitet, nicht als rohes JSON. Trotzdem gibt es pro Szene einen
+  Knopf "JSON anzeigen/bearbeiten" für die, die lieber direkt tippen.
+- Ein Bereich "Einstellungen" für alles aus `meta` (Beschriftungen, Prompt-Texte, Einwilligung, Debrief,
+  Fragebogen-Link, Gewichte der Versionen, Surveys).
+- Variablen werden unter "Variablen" angelegt und sind danach überall als Dropdown wählbar.
+- Import von `story.json` auf zwei Wegen: Datei wählen, oder JSON in ein Textfeld einfügen. Beim Import wird
+  Szene für Szene anhand der `id` ersetzt; Szenen, die in der importierten Datei fehlen, bleiben erhalten, und
+  ein `image`, das in der importierten Szene fehlt, aber im Editor schon gesetzt war, wird übernommen. Vor dem
+  Import wird gezeigt, welche Szenen neu sind, welche ersetzt werden und welche unberührt bleiben. Ein Häkchen
+  "Alles ersetzen" erlaubt den kompletten Austausch.
+- Export ist immer die ganze Datei.
+- "Vorschau": öffnet den Player mit dem aktuellen Stand in einem neuen Tab, Version frei wählbar (A, B, C),
+  ohne Logging, mit einem kleinen Fenster, das die aktuellen Variablenwerte zeigt.
+- Prüfung beim Speichern: jede Szenen-ID, auf die verwiesen wird, muss existieren; jede Variable in `{...}`
+  und in Bedingungen muss angelegt sein; jede Szene muss vom Start aus erreichbar sein; höchstens ein
+  Checkpoint und ein `promptAfter`. Fehler als Liste anzeigen, nicht abstürzen.
+
+## Logging
+
+Tabelle `events` in Supabase, eine Zeile pro Ereignis:
+
+| Spalte | Inhalt |
+| --- | --- |
+| participant_id | Zufällige ID, beim Start erzeugt, in localStorage gehalten |
+| version | A, B oder C |
+| t | Zeitstempel (ISO, Millisekunden) |
+| event | `start`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened` |
+| scene_id | Szene, in der es passiert ist |
+| detail | JSON: Beschriftung der Entscheidung, gewählte Option, Eingabe, Variablenstand nach dem Ereignis |
+
+Tabelle `answers`, eine Zeile pro Survey-Item:
+
+| Spalte | Inhalt |
+| --- | --- |
+| participant_id, version, t | wie oben |
+| survey | Name des Surveys |
+| item | Nummer des Items |
+| value | gewählter Wert |
+
+- Senden sofort nach jedem Ereignis. Wenn es fehlschlägt: lokal puffern, bei nächster Gelegenheit nachschicken.
+- Am Ende des Spiels: Link zu `meta.questionnaireUrl` mit `?pid=<participant_id>&v=<version>` angehängt, und
+  das Ereignis `questionnaire_opened`.
+- Der Anon-Key darf nur in `events` und `answers` einfügen. Keine Leserechte für den Client (Row Level Security).
+
+## Erste Seite und letzte Seite
+
+- Erste Seite: `meta.consentText`, ein Häkchen, der Start-Knopf. In B und C zusätzlich `meta.checkpointIntro`.
+  Ohne Häkchen geht es nicht weiter.
+- Letzte Seite: `meta.debriefText` und der Link zum Fragebogen.
+
+## Reihenfolge beim Bauen
+
+1. `story.json` mit den Platzhalterszenen einlesen und im Player durchspielbar machen, Version A.
+2. Versionen B und C mit Checkpoint-Knopf, Meldung, Prompt und `returns`.
+3. Surveys im Spiel.
+4. Logging an Supabase inklusive Pufferung, beide Tabellen.
+5. Editor mit Import, Export, Vorschau und Prüfungen.
+
+Nach jedem Schritt kurz zeigen, was geht, bevor der nächste beginnt. Wenn das Format nicht reicht, fragen.
