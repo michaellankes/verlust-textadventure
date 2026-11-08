@@ -206,6 +206,48 @@ body {
   border-bottom-color: var(--text);
 }
 
+/* Survey: Items mit Skala 1 bis N */
+.survey-page {
+  gap: 2rem;
+}
+
+.survey-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.survey-item-text {
+  margin: 0;
+}
+
+.survey-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.scale-button {
+  font: inherit;
+  min-width: 2.4rem;
+  padding: 0.35rem 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid #333640;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.scale-button:hover {
+  border-color: var(--accent);
+}
+
+.scale-button.scale-selected {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
 .consent-check {
   display: flex;
   align-items: center;

@@ -3,8 +3,10 @@ import type { Choice, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext } from "../engine";
 import { SceneImage } from "./SceneImage";
 import { TextBlocks } from "./TextBlocks";
+import { SurveyPage } from "./SurveyPage";
+import { logAnswers } from "../logging";
 
-type Phase = "consent" | "scene" | "prompt" | "end";
+type Phase = "consent" | "scene" | "survey" | "prompt" | "end";
 
 interface CheckpointState {
   sceneId: string;
@@ -28,6 +30,10 @@ export function Player({ story }: { story: Story }) {
   // remember-Variablen überleben die Rückkehr zum Checkpoint:
   // nur so bleibt die erste Wahl die erste Wahl (siehe Formatregeln).
   const remembered = useRef<Vars>({});
+  // Survey, der gerade angezeigt wird (vor dem Inhalt der Szene).
+  const [activeSurvey, setActiveSurvey] = useState<string | null>(null);
+  // Jeder Survey wird pro Person nur einmal beantwortet, auch nach Checkpoint-Rückkehr.
+  const completedSurveys = useRef<Set<string>>(new Set());
 
   const scenesById = useMemo(() => {
     const map = new Map<string, Scene>();
@@ -76,6 +82,14 @@ export function Player({ story }: { story: Story }) {
       setCheckpoint({ sceneId: target, vars: varsAtEntry, image: imageAtEntry });
       setShowCheckpointToast(true);
     }
+    if (
+      next.survey &&
+      story.meta.surveys[next.survey] &&
+      !completedSurveys.current.has(next.survey)
+    ) {
+      setActiveSurvey(next.survey);
+      setPhase("survey");
+    }
   }
 
   function handleChoice(choice: Choice) {
@@ -113,7 +127,30 @@ export function Player({ story }: { story: Story }) {
   }
 
   if (phase === "consent") {
-    return <ConsentPage story={story} version={version} onStart={() => setPhase("scene")} />;
+    return (
+      <ConsentPage
+        story={story}
+        version={version}
+        onStart={() => goTo(story.meta.startScene, vars, image)}
+      />
+    );
+  }
+
+  if (phase === "survey" && activeSurvey) {
+    const survey = story.meta.surveys[activeSurvey];
+    const surveyName = activeSurvey;
+    return (
+      <SurveyPage
+        survey={survey}
+        continueLabel={story.meta.ui.continue}
+        onSubmit={(values) => {
+          completedSurveys.current.add(surveyName);
+          logAnswers(surveyName, values);
+          setActiveSurvey(null);
+          setPhase("scene");
+        }}
+      />
+    );
   }
 
   if (phase === "prompt") {
