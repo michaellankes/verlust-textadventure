@@ -1,20 +1,33 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Choice, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext } from "../engine";
 import { SceneImage } from "./SceneImage";
 import { TextBlocks } from "./TextBlocks";
 
-// Schritt 1: nur Version A. Die Zufallsziehung nach meta.versionWeights folgt in Schritt 2.
-const VERSION: Version = "A";
+type Phase = "consent" | "scene" | "prompt" | "end";
 
-type Phase = "consent" | "scene" | "end";
+interface CheckpointState {
+  sceneId: string;
+  /** Variablenstand beim Betreten der Checkpoint-Szene. */
+  vars: Vars;
+  /** Bild, das beim Betreten stand (damit die Rückkehr auch optisch zurückspringt). */
+  image: string | null;
+}
 
 export function Player({ story }: { story: Story }) {
+  const [version] = useState<Version>(() => getVersion(story));
   const [phase, setPhase] = useState<Phase>("consent");
   const [sceneId, setSceneId] = useState(story.meta.startScene);
   const [vars, setVars] = useState<Vars>(() => ({ ...story.variables, returns: 0 }));
   // Das zuletzt gezeigte Bild bleibt stehen, wenn eine Szene keines hat.
   const [image, setImage] = useState<string | null>(null);
+  const [checkpoint, setCheckpoint] = useState<CheckpointState | null>(null);
+  const [showCheckpointToast, setShowCheckpointToast] = useState(false);
+  // Ziel, das nach der Prompt-Seite (Version C) angesteuert wird.
+  const [pendingTarget, setPendingTarget] = useState<string | null>(null);
+  // remember-Variablen überleben die Rückkehr zum Checkpoint:
+  // nur so bleibt die erste Wahl die erste Wahl (siehe Formatregeln).
+  const remembered = useRef<Vars>({});
 
   const scenesById = useMemo(() => {
     const map = new Map<string, Scene>();
@@ -26,16 +39,43 @@ export function Player({ story }: { story: Story }) {
 
   // Wirksames Bild: das Szenenbild, überschrieben vom letzten sichtbaren Textbaustein mit Bild.
   const effectiveImage = useMemo(() => {
-    if (phase !== "scene" || !scene) return image;
+    if (!scene) return image;
     let result = scene.image ?? image;
     for (const block of scene.text) {
       if (block.image && checkCondition(block.if, vars)) result = block.image;
     }
     return result;
-  }, [phase, scene, vars, image]);
+  }, [scene, vars, image]);
+
+  // Checkpoint-Meldung nach etwa 4 Sekunden ausblenden.
+  useEffect(() => {
+    if (!showCheckpointToast) return;
+    const timer = setTimeout(() => setShowCheckpointToast(false), 4000);
+    return () => clearTimeout(timer);
+  }, [showCheckpointToast]);
 
   function setVariable(name: string, value: string) {
     setVars((prev) => ({ ...prev, [name]: value }));
+  }
+
+  /** Wechselt zur Zielszene oder beendet das Spiel; setzt beim ersten Betreten den Checkpoint. */
+  function goTo(target: string, varsAtEntry: Vars, imageAtEntry: string | null) {
+    if (target === "END") {
+      setPhase("end");
+      return;
+    }
+    const next = scenesById.get(target);
+    if (!next) {
+      console.error(`Unbekannte Szene: ${target}`);
+      setPhase("end");
+      return;
+    }
+    setSceneId(target);
+    setPhase("scene");
+    if (next.checkpoint && !checkpoint && version !== "A") {
+      setCheckpoint({ sceneId: target, vars: varsAtEntry, image: imageAtEntry });
+      setShowCheckpointToast(true);
+    }
   }
 
   function handleChoice(choice: Choice) {
@@ -43,39 +83,93 @@ export function Player({ story }: { story: Story }) {
     let nextVars = vars;
     if (choice.remember && !nextVars[choice.remember]) {
       nextVars = { ...nextVars, [choice.remember]: choice.label };
+      remembered.current[choice.remember] = choice.label;
     }
     nextVars = applyEffects(choice.effects, nextVars);
     const target = resolveNext(choice.next, nextVars);
     setVars(nextVars);
     setImage(effectiveImage);
-    if (target === "END") {
-      setPhase("end");
-    } else if (scenesById.has(target)) {
-      setSceneId(target);
-    } else {
-      // Verweis auf unbekannte Szene: sichtbar beenden statt hängenbleiben.
-      console.error(`Unbekannte Szene: ${target}`);
-      setPhase("end");
+    if (version === "C" && scene.promptAfter) {
+      setPendingTarget(target);
+      setPhase("prompt");
+      return;
     }
+    goTo(target, nextVars, effectiveImage);
+  }
+
+  /** Ein Klick, keine Bestätigung: zurück zur Checkpoint-Szene mit dem Variablenstand von damals. */
+  function returnToCheckpoint() {
+    if (!checkpoint) return;
+    const nextVars: Vars = {
+      ...checkpoint.vars,
+      ...remembered.current,
+      returns: Number(vars.returns) + 1,
+    };
+    setVars(nextVars);
+    setImage(checkpoint.image);
+    setSceneId(checkpoint.sceneId);
+    setPendingTarget(null);
+    setPhase("scene");
   }
 
   if (phase === "consent") {
+    return <ConsentPage story={story} version={version} onStart={() => setPhase("scene")} />;
+  }
+
+  if (phase === "prompt") {
+    const { meta } = story;
     return (
-      <ConsentPage
-        story={story}
-        version={VERSION}
-        onStart={() => setPhase("scene")}
-      />
+      <div className="page">
+        <p className="page-text">{meta.prompt}</p>
+        <div className="choices">
+          <button
+            className="choice-button"
+            onClick={() => {
+              if (checkpoint) {
+                returnToCheckpoint();
+              } else if (pendingTarget) {
+                // Ohne gesetzten Checkpoint gibt es nichts, wohin man zurück könnte.
+                goTo(pendingTarget, vars, image);
+              }
+            }}
+          >
+            {meta.promptBack}
+          </button>
+          <button
+            className="choice-button"
+            onClick={() => pendingTarget && goTo(pendingTarget, vars, image)}
+          >
+            {meta.promptContinue}
+          </button>
+        </div>
+      </div>
     );
   }
 
   if (phase === "end" || !scene) {
-    return <EndPage story={story} version={VERSION} />;
+    return <EndPage story={story} version={version} />;
   }
 
+  const { meta } = story;
   return (
     <div className="player">
-      <SceneImage src={effectiveImage} />
+      <div className="image-wrap">
+        <SceneImage src={effectiveImage} />
+        {version !== "A" && (
+          <button
+            className={"checkpoint-button" + (checkpoint ? " checkpoint-active" : "")}
+            disabled={!checkpoint}
+            onClick={returnToCheckpoint}
+          >
+            {checkpoint
+              ? interpolate(meta.ui.returnTo, { checkpointLabel: meta.checkpointLabel })
+              : meta.ui.noCheckpoint}
+          </button>
+        )}
+        {showCheckpointToast && (
+          <div className="checkpoint-toast">{meta.checkpointMessage}</div>
+        )}
+      </div>
       <div className="scene-body">
         <TextBlocks blocks={scene.text} vars={vars} onSetVariable={setVariable} />
         <div className="choices">
@@ -145,4 +239,36 @@ export function getParticipantId(): string {
   } catch {
     return "no-storage";
   }
+}
+
+/**
+ * Version der Person: einmal per Zufall nach meta.versionWeights gezogen und in
+ * localStorage gehalten (jede Person spielt genau eine Version). Der URL-Parameter
+ * ?v=A|B|C übersteuert das zum Testen und für die Editor-Vorschau, ohne zu speichern.
+ */
+function getVersion(story: Story): Version {
+  const param = new URLSearchParams(window.location.search).get("v");
+  if (param === "A" || param === "B" || param === "C") return param;
+  try {
+    const stored = localStorage.getItem("version");
+    if (stored === "A" || stored === "B" || stored === "C") return stored;
+    const drawn = drawVersion(story.meta.versionWeights);
+    localStorage.setItem("version", drawn);
+    return drawn;
+  } catch {
+    return drawVersion(story.meta.versionWeights);
+  }
+}
+
+function drawVersion(weights: Record<string, number>): Version {
+  const versions: Version[] = ["A", "B", "C"];
+  const entries = versions.map((v) => [v, Math.max(0, weights?.[v] ?? 0)] as const);
+  const total = entries.reduce((sum, [, w]) => sum + w, 0);
+  if (total <= 0) return "A";
+  let roll = Math.random() * total;
+  for (const [v, w] of entries) {
+    roll -= w;
+    if (roll < 0) return v;
+  }
+  return "A";
 }
