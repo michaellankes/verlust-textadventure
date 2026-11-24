@@ -298,6 +298,13 @@ Format:
   "Alles ersetzen" erlaubt den kompletten Austausch. Enthält die importierte Datei `meta.questionnaire`,
   wird der Fragebogen in beiden Fällen übernommen.
 - Export ist immer die ganze Datei.
+- "Bilder umrechnen" (Hilfswerkzeug, ändert `story.json` nicht): wandelt ein beliebiges Bild in den groben
+  Pixel-Look um. Zuschnitt auf das Zielformat (Vorgaben 96 x 54, 128 x 72, 160 x 90 oder eigene Grösse;
+  Ausschnitt per Klick ins Original verschiebbar), Verkleinern als Flächenmittel, Helligkeit, Kontrast,
+  Sättigung, Reduktion auf wenige Farben (eigene Palette aus dem Bild oder eine feste Palette für alle
+  Bilder), optional Einzelpixel entfernen und waagrechte Striche betonen. Ergebnis als PNG in Originalgrösse
+  zum Herunterladen; die Datei wird von Hand in `img/` gelegt. Einstellungen und feste Palette merkt sich
+  der Browser.
 - "Vorschau": öffnet den Player mit dem aktuellen Stand in einem neuen Tab, Version frei wählbar (A, B, C),
   ohne Logging, mit einem kleinen Fenster, das die aktuellen Variablenwerte zeigt. Nach dem Ende zeigt sie
   den Fragebogen für die gewählte Version.

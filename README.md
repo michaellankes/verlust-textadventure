@@ -12,6 +12,8 @@ npm run dev
 
 - Player: `http://localhost:5173/` — Version erzwingen mit `?v=A`, `?v=B` oder `?v=C`
 - Editor: `http://localhost:5173/?editor`
+- Bilder im Pixel-Look erzeugen: im Editor der Reiter „Bilder umrechnen“ (Bild hineinziehen,
+  einstellen, PNG herunterladen, nach `public/img/` legen)
 
 ## Bauen (statische Dateien für itch.io oder einen Webserver)
 

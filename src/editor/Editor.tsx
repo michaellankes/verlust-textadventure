@@ -5,11 +5,12 @@ import { SceneForm } from "./SceneForm";
 import { SettingsForm } from "./SettingsForm";
 import { VariablesForm } from "./VariablesForm";
 import { ImportExport } from "./ImportExport";
+import { PixelConverter } from "./PixelConverter";
 
 const DRAFT_KEY = "editor_draft";
 const PREVIEW_KEY = "preview_story";
 
-type Tab = "scenes" | "settings" | "variables" | "import";
+type Tab = "scenes" | "settings" | "variables" | "import" | "pixel";
 
 export function Editor() {
   const [story, setStoryState] = useState<Story | null>(null);
@@ -188,6 +189,7 @@ export function Editor() {
               ["settings", "Einstellungen"],
               ["variables", "Variablen"],
               ["import", "Import / Export"],
+              ["pixel", "Bilder umrechnen"],
             ] as [Tab, string][]
           ).map(([key, label]) => (
             <button
@@ -331,6 +333,12 @@ export function Editor() {
       {tab === "import" && (
         <section className="ed-panel">
           <ImportExport story={story} onImport={setStory} onExport={exportStory} />
+        </section>
+      )}
+
+      {tab === "pixel" && (
+        <section className="ed-panel">
+          <PixelConverter />
         </section>
       )}
     </div>
