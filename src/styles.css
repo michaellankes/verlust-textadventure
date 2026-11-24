@@ -249,6 +249,119 @@ body {
   border-color: var(--accent);
 }
 
+/* Fragebogen nach dem Spiel */
+.questionnaire-page {
+  justify-content: flex-start;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+.q-progress {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.q-instruction {
+  font-weight: 600;
+}
+
+.q-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+}
+
+.q-item.q-missing {
+  border-left-color: #d08080;
+  background: rgba(208, 128, 128, 0.08);
+}
+
+.q-text {
+  margin: 0;
+}
+
+.q-required-hint {
+  margin: 0;
+  color: #d08080;
+  font-size: 0.9rem;
+}
+
+.q-scale-buttons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.q-scale-buttons .scale-button {
+  flex: 1;
+  min-width: 0;
+}
+
+.q-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.q-scale-labels span:last-child {
+  text-align: right;
+}
+
+.q-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.q-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.q-option input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+}
+
+.q-textarea,
+.q-number {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid #333640;
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+}
+
+.q-textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.q-number {
+  width: 7em;
+}
+
+.q-textarea:focus,
+.q-number:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.q-counter {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: right;
+}
+
 .consent-check {
   display: flex;
   align-items: center;
@@ -675,6 +788,27 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+}
+
+.q-page-form {
+  margin-top: 0.5rem;
+}
+
+.q-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.q-item-form {
+  border-top: 1px dashed #2a2d35;
+  padding-top: 0.5rem;
+}
+
+.q-version-texts summary {
+  cursor: pointer;
+  margin-bottom: 0.3rem;
 }
 
 .ed-rule {

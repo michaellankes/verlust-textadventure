@@ -21,7 +21,9 @@ export type EventName =
   | "prompt_answer"
   | "survey_shown"
   | "end"
-  | "questionnaire_opened";
+  | "questionnaire_opened"
+  | "questionnaire_start"
+  | "questionnaire_complete";
 
 interface QueueItem {
   table: "events" | "answers";
@@ -125,25 +127,70 @@ export function logAnswers(survey: string, values: number[]): void {
   void flush();
 }
 
-/** Schickt den Puffer in Reihenfolge ab; bricht beim ersten Fehlschlag ab. */
+/**
+ * Antworten des Fragebogens nach dem Spiel: eine Zeile pro Antwort, survey = "post",
+ * item = id der Frage. Zahlen (scale, number) gehen nach `value`, Texte (choice, text)
+ * nach `value_text`; dafür braucht die Tabelle die Spalten aus supabase/post_questionnaire.sql.
+ */
+export function logPostAnswers(answers: { item: string; value: number | string }[]): void {
+  if (!loggingActive || answers.length === 0) return;
+  const t = new Date().toISOString();
+  if (!enabled) {
+    console.debug("[answers]", "post", answers);
+    return;
+  }
+  for (const { item, value } of answers) {
+    queue.push({
+      table: "answers",
+      row: {
+        participant_id: participantId,
+        version,
+        t,
+        survey: "post",
+        item,
+        value: typeof value === "number" ? value : null,
+        value_text: typeof value === "string" ? value : null,
+      },
+    });
+  }
+  saveQueue();
+  void flush();
+}
+
+/**
+ * Schickt den Puffer ab. Zeilen werden nach Tabelle und Spalten gruppiert (ein Insert
+ * braucht gleiche Spalten); innerhalb einer Gruppe bleibt die Reihenfolge erhalten.
+ * Lehnt der Server eine Gruppe ab, bleibt sie im Puffer, die anderen gehen trotzdem raus.
+ */
 async function flush(): Promise<void> {
   if (!enabled || !loggingActive || flushing || queue.length === 0) return;
   flushing = true;
+  const snapshot = new Set(queue);
   try {
-    while (queue.length > 0) {
-      // Aufeinanderfolgende Zeilen derselben Tabelle als ein Insert bündeln.
-      const table = queue[0].table;
-      let count = 0;
-      while (count < queue.length && queue[count].table === table && count < 50) count++;
-      const rows = queue.slice(0, count).map((item) => item.row);
-      const ok = await send(table, rows);
-      if (!ok) break;
-      queue.splice(0, count);
+    const groups = new Map<string, QueueItem[]>();
+    for (const item of snapshot) {
+      const key = `${item.table}|${Object.keys(item.row).sort().join(",")}`;
+      const group = groups.get(key);
+      if (group) group.push(item);
+      else groups.set(key, [item]);
+    }
+    const sent = new Set<QueueItem>();
+    for (const items of groups.values()) {
+      for (let i = 0; i < items.length; i += 50) {
+        const chunk = items.slice(i, i + 50);
+        if (!(await send(chunk[0].table, chunk.map((c) => c.row)))) break;
+        chunk.forEach((c) => sent.add(c));
+      }
+    }
+    if (sent.size > 0) {
+      queue = queue.filter((item) => !sent.has(item));
       saveQueue();
     }
   } finally {
     flushing = false;
   }
+  // Während des Sendens neu dazugekommene Zeilen gleich hinterherschicken.
+  if (queue.some((item) => !snapshot.has(item))) void flush();
 }
 
 async function send(table: string, rows: Record<string, unknown>[]): Promise<boolean> {

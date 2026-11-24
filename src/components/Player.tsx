@@ -1,12 +1,34 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Choice, Overlay, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext } from "../engine";
-import { initLogging, logAnswers, logEvent } from "../logging";
+import { initLogging, logAnswers, logEvent, logPostAnswers } from "../logging";
+import {
+  UI_DEFAULTS,
+  loadQuestionnaireState,
+  orderedItems,
+  saveQuestionnaireState,
+  shuffleOrders,
+  visiblePages,
+  type Answer,
+  type QuestionnaireState,
+} from "../questionnaire";
 import { SceneImage } from "./SceneImage";
 import { TextBlocks } from "./TextBlocks";
 import { SurveyPage } from "./SurveyPage";
+import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
 
-type Phase = "consent" | "scene" | "survey" | "prompt" | "end";
+type Phase = "consent" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
+
+/**
+ * Wurde die Seite mitten im (oder nach dem) Fragebogen neu geladen? Dann geht es dort
+ * weiter, aber nur für dieselbe Teilnehmer-ID und Version. Die Vorschau merkt sich nichts.
+ */
+function resumeQuestionnaire(story: Story, version: Version, preview: boolean): QuestionnaireState | null {
+  if (preview || !story.meta.questionnaire) return null;
+  const saved = loadQuestionnaireState();
+  if (!saved || saved.pid !== getParticipantId() || saved.version !== version) return null;
+  return saved;
+}
 
 interface CheckpointState {
   sceneId: string;
@@ -26,7 +48,12 @@ export function Player({
   preview?: boolean;
 }) {
   const [version] = useState<Version>(() => getVersion(story));
-  const [phase, setPhase] = useState<Phase>("consent");
+  const [qState, setQState] = useState<QuestionnaireState | null>(() =>
+    resumeQuestionnaire(story, version, preview),
+  );
+  const [phase, setPhase] = useState<Phase>(() =>
+    qState ? (qState.done ? "end" : "questionnaire") : "consent",
+  );
   const [sceneId, setSceneId] = useState(story.meta.startScene);
   const [vars, setVars] = useState<Vars>(() => ({ ...story.variables, returns: 0 }));
   // Das zuletzt gezeigte Bild und Overlay bleiben stehen, wenn eine Szene keines hat.
@@ -100,8 +127,56 @@ export function Player({
   }
 
   function endGame(finalVars: Vars) {
-    setPhase("end");
     logEvent("end", sceneId, { vars: finalVars });
+    if (story.meta.questionnaire) {
+      startQuestionnaire();
+    } else {
+      setPhase("end");
+    }
+  }
+
+  // --- Fragebogen nach dem Spiel -------------------------------------------
+
+  // Jeder Stand des Fragebogens wird gemerkt, damit ein Neuladen dort weitergeht.
+  useEffect(() => {
+    if (qState && !preview) saveQuestionnaireState(qState);
+  }, [qState, preview]);
+
+  function startQuestionnaire() {
+    const pages = visiblePages(story.meta.questionnaire!, version);
+    const orders = shuffleOrders(pages);
+    setQState({
+      pid: preview ? "preview" : getParticipantId(),
+      version,
+      page: -1,
+      orders,
+      draft: {},
+      done: false,
+    });
+    logEvent("questionnaire_start", null, {
+      pages: pages.map((p) => p.id),
+      ...(Object.keys(orders).length > 0 ? { order: orders } : {}),
+    });
+    // Ab hier gibt es keinen Checkpoint-Knopf und keine Rückkehr ins Spiel mehr.
+    setPhase("questionnaire");
+  }
+
+  function goToQuestionnairePage(index: number) {
+    if (!qState) return;
+    const total = visiblePages(story.meta.questionnaire!, version).length;
+    if (index >= total) {
+      setQState((prev) => prev && { ...prev, page: total, draft: {}, done: true });
+      logEvent("questionnaire_complete", null, {});
+      setPhase("end");
+      return;
+    }
+    setQState((prev) => prev && { ...prev, page: index, draft: {} });
+  }
+
+  function submitQuestionnairePage(answers: Answer[]) {
+    if (!qState) return;
+    logPostAnswers(answers);
+    goToQuestionnairePage(qState.page + 1);
   }
 
   /** Wechselt zur Zielszene oder beendet das Spiel; setzt beim ersten Betreten den Checkpoint. */
@@ -257,6 +332,46 @@ export function Player({
     );
   }
 
+  if (phase === "questionnaire" && qState && story.meta.questionnaire) {
+    const { meta } = story;
+    const pages = visiblePages(meta.questionnaire!, version);
+    const continueLabel = meta.ui.continue;
+    if (qState.page < 0 || pages.length === 0) {
+      return (
+        <>
+          <QuestionnaireIntro
+            text={meta.questionnaire!.intro}
+            continueLabel={continueLabel}
+            onContinue={() => goToQuestionnairePage(0)}
+          />
+          {varsPanel}
+        </>
+      );
+    }
+    const page = pages[Math.min(qState.page, pages.length - 1)];
+    return (
+      <>
+        <QuestionnairePageView
+          key={page.id}
+          page={page}
+          items={orderedItems(page, qState.orders)}
+          version={version}
+          pageNumber={qState.page + 1}
+          total={pages.length}
+          progressLabel={meta.ui.progress ?? UI_DEFAULTS.progress}
+          requiredLabel={meta.ui.required ?? UI_DEFAULTS.required}
+          continueLabel={continueLabel}
+          draft={qState.draft}
+          onDraft={(itemId, value) =>
+            setQState((prev) => prev && { ...prev, draft: { ...prev.draft, [itemId]: value } })
+          }
+          onSubmit={submitQuestionnairePage}
+        />
+        {varsPanel}
+      </>
+    );
+  }
+
   if (phase === "end" || !scene) {
     return (
       <>
@@ -267,6 +382,13 @@ export function Player({
   }
 
   const { meta } = story;
+  // Eingabefelder im Text sind Pflicht: weiter erst, wenn etwas eingetippt ist.
+  const inputMissing = scene.text.some(
+    (block) =>
+      block.input !== undefined &&
+      checkCondition(block.if, vars) &&
+      String(vars[block.input] ?? "").trim() === "",
+  );
   return (
     <div className="player">
       <div className="image-wrap">
@@ -295,7 +417,12 @@ export function Player({
         />
         <div className="choices">
           {scene.choices.map((choice, i) => (
-            <button key={i} className="choice-button" onClick={() => handleChoice(choice)}>
+            <button
+              key={i}
+              className="choice-button"
+              disabled={inputMissing}
+              onClick={() => handleChoice(choice)}
+            >
               {interpolate(choice.label, vars)}
             </button>
           ))}
@@ -361,6 +488,14 @@ function EndPage({
   preview: boolean;
 }) {
   const { meta } = story;
+  // Mit eingebautem Fragebogen gibt es keinen externen Link mehr.
+  if (meta.questionnaire) {
+    return (
+      <div className="page">
+        <p className="page-text">{meta.debriefText}</p>
+      </div>
+    );
+  }
   const pid = preview ? "preview" : getParticipantId();
   const url = `${meta.questionnaireUrl}?pid=${pid}&v=${version}`;
   return (

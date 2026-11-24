@@ -1,0 +1,155 @@
+// Fragebogen nach dem Spiel: reine Logik ohne UI.
+
+import type { QuestionItem, QuestionPage, QuestionType, Questionnaire, Version } from "./types";
+
+export const TEXT_MAX = 1000;
+
+/** Beschriftungen der Hülle, falls meta.ui sie nicht überschreibt. */
+export const UI_DEFAULTS = {
+  progress: "Page {current} of {total}",
+  required: "Please answer the marked questions.",
+};
+
+/** Roh-Eingaben pro Frage: Zahl bei "scale", sonst der eingegebene oder gewählte Text. */
+export type Draft = Record<string, string | number>;
+
+export interface Answer {
+  item: string;
+  value: number | string;
+}
+
+export function visiblePages(q: Questionnaire, version: Version): QuestionPage[] {
+  return q.pages.filter((p) => !p.versions || p.versions.length === 0 || p.versions.includes(version));
+}
+
+export function itemType(page: QuestionPage, item: QuestionItem): QuestionType {
+  return item.type ?? page.type;
+}
+
+export function itemText(item: QuestionItem, version: Version): string {
+  return item.textByVersion?.[version] ?? item.text;
+}
+
+/** Stufenzahl und Beschriftungen: die Frage gewinnt vor der Seite. */
+export function scaleOf(page: QuestionPage, item: QuestionItem) {
+  return {
+    scale: item.scale ?? page.scale ?? 0,
+    minLabel: item.minLabel ?? page.minLabel ?? "",
+    maxLabel: item.maxLabel ?? page.maxLabel ?? "",
+  };
+}
+
+/** "text" und `optional: true` dürfen leer bleiben, alles andere ist Pflicht. */
+export function isRequired(page: QuestionPage, item: QuestionItem): boolean {
+  return !item.optional && itemType(page, item) !== "text";
+}
+
+/**
+ * Prüft eine Eingabe. `value` fehlt, wenn nichts (Gültiges) eingegeben ist;
+ * `invalid` heisst: es wurde etwas eingegeben, das nicht passt (z. B. Zahl ausserhalb min/max).
+ */
+export function evaluate(
+  page: QuestionPage,
+  item: QuestionItem,
+  raw: string | number | undefined,
+): { value?: number | string; invalid: boolean } {
+  const type = itemType(page, item);
+  if (raw === undefined || raw === "") return { invalid: false };
+  switch (type) {
+    case "scale": {
+      const n = Number(raw);
+      const { scale } = scaleOf(page, item);
+      return Number.isInteger(n) && n >= 1 && n <= scale ? { value: n, invalid: false } : { invalid: true };
+    }
+    case "choice":
+      return (item.options ?? []).includes(String(raw)) ? { value: String(raw), invalid: false } : { invalid: true };
+    case "text": {
+      const text = String(raw).trim().slice(0, TEXT_MAX);
+      return text ? { value: text, invalid: false } : { invalid: false };
+    }
+    case "number": {
+      const n = Number(String(raw).replace(",", "."));
+      if (!Number.isInteger(n)) return { invalid: true };
+      if (item.min !== undefined && n < item.min) return { invalid: true };
+      if (item.max !== undefined && n > item.max) return { invalid: true };
+      return { value: n, invalid: false };
+    }
+  }
+}
+
+/** Fragen, die vor dem Weitergehen markiert werden müssen. */
+export function missingItems(page: QuestionPage, items: QuestionItem[], draft: Draft): string[] {
+  return items
+    .filter((item) => {
+      const res = evaluate(page, item, draft[item.id]);
+      return res.invalid || (isRequired(page, item) && res.value === undefined);
+    })
+    .map((item) => item.id);
+}
+
+export function collectAnswers(page: QuestionPage, items: QuestionItem[], draft: Draft): Answer[] {
+  const answers: Answer[] = [];
+  for (const item of items) {
+    const res = evaluate(page, item, draft[item.id]);
+    if (res.value !== undefined) answers.push({ item: item.id, value: res.value });
+  }
+  return answers;
+}
+
+/** Zufällige Reihenfolge pro Person für Seiten mit `shuffle: true`. */
+export function shuffleOrders(pages: QuestionPage[]): Record<string, string[]> {
+  const orders: Record<string, string[]> = {};
+  for (const page of pages) {
+    if (!page.shuffle) continue;
+    const ids = page.items.map((i) => i.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    orders[page.id] = ids;
+  }
+  return orders;
+}
+
+export function orderedItems(page: QuestionPage, orders: Record<string, string[]>): QuestionItem[] {
+  const order = orders[page.id];
+  if (!order) return page.items;
+  const byId = new Map(page.items.map((i) => [i.id, i]));
+  const result = order.map((id) => byId.get(id)).filter((i): i is QuestionItem => Boolean(i));
+  // Fragen, die nach dem Ziehen der Reihenfolge dazugekommen sind, hinten anhängen.
+  for (const item of page.items) if (!order.includes(item.id)) result.push(item);
+  return result;
+}
+
+// --- Stand für das Neuladen mitten im Fragebogen -----------------------------
+
+export interface QuestionnaireState {
+  pid: string;
+  version: Version;
+  /** -1 = Einleitungsseite, sonst Index in visiblePages(). */
+  page: number;
+  orders: Record<string, string[]>;
+  /** Eingaben der aktuellen Seite, damit sie ein Neuladen überstehen. */
+  draft: Draft;
+  /** Fragebogen abgeschlossen: beim Neuladen kommt direkt die letzte Seite. */
+  done: boolean;
+}
+
+const STATE_KEY = "questionnaire_state";
+
+export function loadQuestionnaireState(): QuestionnaireState | null {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    return raw ? (JSON.parse(raw) as QuestionnaireState) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveQuestionnaireState(state: QuestionnaireState): void {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Ohne localStorage geht ein Neuladen eben nicht weiter; der Fragebogen selbst läuft.
+  }
+}

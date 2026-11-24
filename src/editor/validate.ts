@@ -1,6 +1,6 @@
 // Prüfung beim Speichern/Exportieren: Fehler als Liste, kein Absturz.
 
-import type { Condition, NextTarget, Story } from "../types";
+import type { Condition, NextTarget, Questionnaire, Story } from "../types";
 
 export function collectNextTargets(next: NextTarget): string[] {
   if (typeof next === "string") return [next];
@@ -107,5 +107,65 @@ export function validateStory(story: Story): string[] {
     errors.push(`Höchstens eine Szene darf "Prompt danach" haben, gefunden: ${prompts.join(", ")}.`);
   }
 
+  if (story.meta.questionnaire) errors.push(...validateQuestionnaire(story.meta.questionnaire));
+
+  return errors;
+}
+
+const QUESTION_TYPES = ["scale", "choice", "text", "number"];
+const VERSIONS = ["A", "B", "C"];
+
+/** Prüfung des Fragebogens nach dem Spiel. */
+export function validateQuestionnaire(q: Questionnaire): string[] {
+  const errors: string[] = [];
+  if (!Array.isArray(q.pages)) return ["Fragebogen: Die Liste der Seiten (pages) fehlt."];
+
+  const pageIds = new Set<string>();
+  const itemIds = new Map<string, string>();
+  q.pages.forEach((page, pi) => {
+    const pw = `Fragebogen, Seite ${pi + 1}${page.id ? ` („${page.id}“)` : ""}`;
+    if (!page.id) errors.push(`${pw}: Die Seite hat keine id.`);
+    else if (pageIds.has(page.id)) errors.push(`${pw}: Die Seiten-id ist doppelt vergeben.`);
+    pageIds.add(page.id);
+    if (!QUESTION_TYPES.includes(page.type)) errors.push(`${pw}: Unbekannter Typ "${page.type}".`);
+    for (const v of page.versions ?? []) {
+      if (!VERSIONS.includes(v)) errors.push(`${pw}: In versions darf nur A, B oder C stehen, nicht "${v}".`);
+    }
+    if (!Array.isArray(page.items) || page.items.length === 0) {
+      errors.push(`${pw}: Die Seite hat keine Fragen.`);
+      return;
+    }
+    page.items.forEach((item, ii) => {
+      const iw = `${pw}, Frage ${ii + 1}${item.id ? ` („${item.id}“)` : ""}`;
+      if (!item.id) {
+        errors.push(`${iw}: Die Frage hat keine id.`);
+      } else if (itemIds.has(item.id)) {
+        errors.push(`${iw}: Die id ist schon vergeben (${itemIds.get(item.id)}).`);
+      } else {
+        itemIds.set(item.id, `Seite „${page.id}“`);
+      }
+      const type = item.type ?? page.type;
+      if (item.type !== undefined && !QUESTION_TYPES.includes(item.type)) {
+        errors.push(`${iw}: Unbekannter Typ "${item.type}".`);
+      }
+      if (type === "scale") {
+        const scale = item.scale ?? page.scale;
+        if (!Number.isInteger(scale) || (scale as number) < 2) {
+          errors.push(`${iw}: Eine Skala braucht eine Stufenzahl (scale, mindestens 2).`);
+        }
+        if (!(item.minLabel ?? page.minLabel)) errors.push(`${iw}: Der Skala fehlt die Beschriftung links (minLabel).`);
+        if (!(item.maxLabel ?? page.maxLabel)) errors.push(`${iw}: Der Skala fehlt die Beschriftung rechts (maxLabel).`);
+      }
+      if (type === "choice" && (item.options ?? []).filter((o) => o !== "").length < 2) {
+        errors.push(`${iw}: Eine Auswahlfrage braucht mindestens zwei Optionen.`);
+      }
+      if (type === "number" && item.min !== undefined && item.max !== undefined && item.min > item.max) {
+        errors.push(`${iw}: min ist grösser als max.`);
+      }
+      for (const v of Object.keys(item.textByVersion ?? {})) {
+        if (!VERSIONS.includes(v)) errors.push(`${iw}: textByVersion darf nur A, B oder C enthalten, nicht "${v}".`);
+      }
+    });
+  });
   return errors;
 }

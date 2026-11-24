@@ -30,6 +30,274 @@
         ]
       }
     },
+    "questionnaire": {
+      "intro": "The story is over. Before the last page, please answer some questions about how you experienced the game. This takes about eight minutes. There are no right or wrong answers.",
+      "pages": [
+        {
+          "id": "q1_appreciation_fun",
+          "type": "scale",
+          "scale": 7,
+          "minLabel": "strongly disagree",
+          "maxLabel": "strongly agree",
+          "shuffle": true,
+          "instruction": "How much do you agree with these statements about the game?",
+          "items": [
+            {
+              "id": "app_meaningful",
+              "text": "I found this game to be very meaningful."
+            },
+            {
+              "id": "app_moved",
+              "text": "I was moved by this game."
+            },
+            {
+              "id": "app_thought",
+              "text": "The game was thought provoking."
+            },
+            {
+              "id": "fun_fun",
+              "text": "It was fun for me to play this game."
+            },
+            {
+              "id": "fun_goodtime",
+              "text": "I had a good time playing this game."
+            },
+            {
+              "id": "fun_entertaining",
+              "text": "The game was entertaining."
+            }
+          ]
+        },
+        {
+          "id": "q2_pxi",
+          "type": "scale",
+          "scale": 7,
+          "minLabel": "strongly disagree",
+          "maxLabel": "strongly agree",
+          "shuffle": true,
+          "instruction": "How much do you agree with these statements about playing the game?",
+          "items": [
+            {
+              "id": "pxi_meaning_1",
+              "text": "Playing the game was meaningful to me."
+            },
+            {
+              "id": "pxi_meaning_2",
+              "text": "The game felt relevant to me."
+            },
+            {
+              "id": "pxi_meaning_3",
+              "text": "Playing this game was valuable to me."
+            },
+            {
+              "id": "pxi_autonomy_1",
+              "text": "I felt a sense of freedom about how I wanted to play this game."
+            },
+            {
+              "id": "pxi_autonomy_2",
+              "text": "I felt free to play the game in my own way."
+            },
+            {
+              "id": "pxi_autonomy_3",
+              "text": "I felt like I had choices regarding how I wanted to play this game."
+            },
+            {
+              "id": "pxi_immersion_1",
+              "text": "I was no longer aware of my surroundings while I was playing."
+            },
+            {
+              "id": "pxi_immersion_2",
+              "text": "I was immersed in the game."
+            },
+            {
+              "id": "pxi_immersion_3",
+              "text": "I was fully focused on the game."
+            }
+          ]
+        },
+        {
+          "id": "q3_reflection",
+          "type": "scale",
+          "scale": 7,
+          "minLabel": "not at all",
+          "maxLabel": "very much",
+          "instruction": "The game made me feel ...",
+          "items": [
+            {
+              "id": "refl_reflective",
+              "text": "reflective"
+            },
+            {
+              "id": "refl_contemplative",
+              "text": "contemplative"
+            },
+            {
+              "id": "refl_thoughtful",
+              "text": "thoughtful"
+            }
+          ]
+        },
+        {
+          "id": "q4_guilt",
+          "type": "scale",
+          "scale": 5,
+          "minLabel": "not at all",
+          "maxLabel": "very much",
+          "instruction": "Think about what happened at the river. How much did you feel ...",
+          "items": [
+            {
+              "id": "guilt_regret",
+              "text": "regret"
+            },
+            {
+              "id": "guilt_sorry",
+              "text": "sorry about something you have done"
+            },
+            {
+              "id": "guilt_wrong",
+              "text": "like you have done something wrong"
+            }
+          ]
+        },
+        {
+          "id": "q5_outcome",
+          "type": "scale",
+          "scale": 7,
+          "minLabel": "strongly disagree",
+          "maxLabel": "strongly agree",
+          "instruction": "How much do you agree with these statements?",
+          "items": [
+            {
+              "id": "resp_responsible",
+              "text": "I feel responsible for what happened to the dog."
+            },
+            {
+              "id": "resp_decisions",
+              "text": "What happened to the dog was a result of my decisions."
+            },
+            {
+              "id": "peace_atpeace",
+              "text": "I am at peace with how the story ended."
+            },
+            {
+              "id": "peace_differently",
+              "text": "I keep thinking about what I could have done differently."
+            },
+            {
+              "id": "peace_goback",
+              "text": "I would like to go back and change what happened."
+            },
+            {
+              "id": "regret_did",
+              "text": "I regret something I did in the game."
+            },
+            {
+              "id": "regret_notdid",
+              "text": "I regret something I did not do in the game."
+            }
+          ]
+        },
+        {
+          "id": "q6_awareness",
+          "type": "choice",
+          "versions": [
+            "B",
+            "C"
+          ],
+          "instruction": "Two questions about the button in the top right.",
+          "items": [
+            {
+              "id": "aware_knew",
+              "text": "While you were playing, did you know that you could return to the warehouse with the button in the top right?",
+              "options": [
+                "Yes",
+                "No",
+                "Not sure"
+              ]
+            },
+            {
+              "id": "aware_thought",
+              "text": "After the river, did you think about using the button?",
+              "options": [
+                "Yes",
+                "No"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "q7_open",
+          "type": "text",
+          "instruction": "Please answer in your own words. Do not write names or other personal details.",
+          "items": [
+            {
+              "id": "open_why",
+              "text": "After the river you could go back to the warehouse or go on. What did you do, and why?",
+              "textByVersion": {
+                "A": "If you could have gone back to the evening before the river, would you have done it? Why, or why not?"
+              }
+            },
+            {
+              "id": "open_remember",
+              "text": "What will you remember from this game?"
+            }
+          ]
+        },
+        {
+          "id": "q8_background",
+          "type": "choice",
+          "instruction": "Finally, a few questions about you.",
+          "items": [
+            {
+              "id": "bg_age",
+              "type": "number",
+              "text": "How old are you?",
+              "min": 18,
+              "max": 99,
+              "optional": true
+            },
+            {
+              "id": "bg_gender",
+              "text": "What is your gender?",
+              "options": [
+                "Woman",
+                "Man",
+                "Non-binary or other",
+                "Prefer not to say"
+              ]
+            },
+            {
+              "id": "bg_play",
+              "text": "How often do you play digital games?",
+              "options": [
+                "Never",
+                "Less than once a month",
+                "A few times a month",
+                "A few times a week",
+                "Every day"
+              ]
+            },
+            {
+              "id": "bg_english",
+              "type": "scale",
+              "scale": 7,
+              "minLabel": "very hard",
+              "maxLabel": "very easy",
+              "text": "How easy was it for you to read the English text of the game?"
+            },
+            {
+              "id": "bg_dog",
+              "text": "Do you live with a dog, or have you lived with one?",
+              "options": [
+                "Yes, now",
+                "Yes, in the past",
+                "No"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "ui": {
       "continue": "Continue",
       "noCheckpoint": "No checkpoint yet",

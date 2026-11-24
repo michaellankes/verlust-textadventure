@@ -70,7 +70,10 @@ export function ImportExport({
         if (!currentIds.has(imp.id)) mergedScenes.push(imp);
       }
       onImport({
-        meta: story.meta,
+        // Einstellungen bleiben, aber ein mitgelieferter Fragebogen wird übernommen.
+        meta: imported.meta?.questionnaire
+          ? { ...story.meta, questionnaire: imported.meta.questionnaire }
+          : story.meta,
         // Neue Variablen kommen dazu; bestehende Startwerte bleiben.
         variables: { ...(imported.variables ?? {}), ...story.variables },
         scenes: mergedScenes,
@@ -136,6 +139,12 @@ export function ImportExport({
           <DiffList label="Neue Szenen" ids={preview.newScenes} />
           <DiffList label="Werden ersetzt" ids={preview.replaced} />
           <DiffList label="Bleiben unberührt" ids={preview.untouched} />
+          <p className="ed-diff">
+            <strong>Fragebogen:</strong>{" "}
+            {preview.imported.meta?.questionnaire
+              ? `wird übernommen (${preview.imported.meta.questionnaire.pages?.length ?? 0} Seiten)`
+              : "keiner in der Datei, der bisherige bleibt"}
+          </p>
           <label className="ed-check">
             <input
               type="checkbox"

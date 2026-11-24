@@ -1,4 +1,6 @@
 import type { Meta, Story, Survey } from "../types";
+import { UI_DEFAULTS } from "../questionnaire";
+import { QuestionnaireForm } from "./QuestionnaireForm";
 
 /** Einstellungen: alles aus meta. */
 export function SettingsForm({
@@ -10,6 +12,13 @@ export function SettingsForm({
 }) {
   const meta = story.meta;
   const set = (patch: Partial<Meta>) => onChange({ ...meta, ...patch });
+  /** Optionale Beschriftung: leer heisst, die Hülle nimmt ihren Standardtext. */
+  const setUi = (key: string, value: string) => {
+    const ui: Record<string, string> = { ...meta.ui };
+    if (value) ui[key] = value;
+    else delete ui[key];
+    set({ ui: ui as Meta["ui"] });
+  };
 
   const text = (label: string, key: keyof Meta, long = false) => (
     <label className="ed-label ed-grow">
@@ -152,6 +161,26 @@ export function SettingsForm({
           />
         </label>
       </div>
+      <div className="ed-row">
+        <label className="ed-label ed-grow">
+          Fragebogen: Fortschritt ({"{current}"} und {"{total}"} werden ersetzt)
+          <input
+            className="ed-input"
+            value={meta.ui?.progress ?? ""}
+            placeholder={UI_DEFAULTS.progress}
+            onChange={(e) => setUi("progress", e.target.value)}
+          />
+        </label>
+        <label className="ed-label ed-grow">
+          Fragebogen: Hinweis bei fehlenden Antworten
+          <input
+            className="ed-input"
+            value={meta.ui?.required ?? ""}
+            placeholder={UI_DEFAULTS.required}
+            onChange={(e) => setUi("required", e.target.value)}
+          />
+        </label>
+      </div>
 
       <h3 className="ed-heading">Surveys</h3>
       {surveys.map(([name, survey], i) => (
@@ -216,6 +245,16 @@ export function SettingsForm({
       >
         + Survey
       </button>
+
+      <h3 className="ed-heading">Fragebogen</h3>
+      <QuestionnaireForm
+        questionnaire={meta.questionnaire}
+        onChange={(questionnaire) => {
+          const next = { ...meta, questionnaire };
+          if (!questionnaire) delete next.questionnaire;
+          onChange(next);
+        }}
+      />
     </div>
   );
 }

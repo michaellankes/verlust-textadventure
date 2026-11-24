@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from "react";
+import type { QuestionItem, QuestionPage, Version } from "../types";
+import { interpolate } from "../engine";
+import {
+  TEXT_MAX,
+  collectAnswers,
+  itemText,
+  itemType,
+  missingItems,
+  scaleOf,
+  type Answer,
+  type Draft,
+} from "../questionnaire";
+
+export function QuestionnaireIntro({
+  text,
+  continueLabel,
+  onContinue,
+}: {
+  text: string;
+  continueLabel: string;
+  onContinue: () => void;
+}) {
+  return (
+    <div className="page">
+      <p className="page-text">{text}</p>
+      <button className="choice-button" onClick={onContinue}>
+        {continueLabel}
+      </button>
+    </div>
+  );
+}
+
+/** Eine Fragebogenseite. Kein Zurück; Weiter erst, wenn alle Pflichtfragen beantwortet sind. */
+export function QuestionnairePageView({
+  page,
+  items,
+  version,
+  pageNumber,
+  total,
+  progressLabel,
+  requiredLabel,
+  continueLabel,
+  draft,
+  onDraft,
+  onSubmit,
+}: {
+  page: QuestionPage;
+  items: QuestionItem[];
+  version: Version;
+  pageNumber: number;
+  total: number;
+  progressLabel: string;
+  requiredLabel: string;
+  continueLabel: string;
+  draft: Draft;
+  onDraft: (itemId: string, value: string | number) => void;
+  onSubmit: (answers: Answer[]) => void;
+}) {
+  // Fragen, die beim Klick auf Weiter gefehlt haben. Die Markierung verschwindet,
+  // sobald die Frage gültig beantwortet ist.
+  const [marked, setMarked] = useState<Set<string>>(new Set());
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    setMarked(new Set());
+    window.scrollTo(0, 0);
+  }, [page.id]);
+
+  const stillMissing = new Set(missingItems(page, items, draft));
+  const showMarker = (id: string) => marked.has(id) && stillMissing.has(id);
+
+  function handleContinue() {
+    const missing = missingItems(page, items, draft);
+    if (missing.length > 0) {
+      setMarked(new Set(missing));
+      itemRefs.current[missing[0]]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    onSubmit(collectAnswers(page, items, draft));
+  }
+
+  const anyMarked = items.some((i) => showMarker(i.id));
+
+  return (
+    <div className="page questionnaire-page">
+      <div className="q-progress">
+        {interpolate(progressLabel, { current: pageNumber, total })}
+      </div>
+      <p className="page-text q-instruction">{page.instruction}</p>
+
+      {items.map((item) => (
+        <div
+          key={item.id}
+          ref={(el) => {
+            itemRefs.current[item.id] = el;
+          }}
+          className={"q-item" + (showMarker(item.id) ? " q-missing" : "")}
+        >
+          <p className="q-text">{itemText(item, version)}</p>
+          <QuestionInput
+            page={page}
+            item={item}
+            value={draft[item.id]}
+            onChange={(v) => onDraft(item.id, v)}
+          />
+        </div>
+      ))}
+
+      {anyMarked && <p className="q-required-hint">{requiredLabel}</p>}
+      <button className="choice-button" onClick={handleContinue}>
+        {continueLabel}
+      </button>
+    </div>
+  );
+}
+
+function QuestionInput({
+  page,
+  item,
+  value,
+  onChange,
+}: {
+  page: QuestionPage;
+  item: QuestionItem;
+  value: string | number | undefined;
+  onChange: (value: string | number) => void;
+}) {
+  const type = itemType(page, item);
+
+  if (type === "scale") {
+    const { scale, minLabel, maxLabel } = scaleOf(page, item);
+    const steps = Array.from({ length: Math.max(0, scale) }, (_, i) => i + 1);
+    return (
+      <div className="q-scale">
+        <div className="q-scale-buttons" role="radiogroup">
+          {steps.map((n) => (
+            <button
+              key={n}
+              role="radio"
+              aria-checked={value === n}
+              aria-label={n === 1 ? `${n} (${minLabel})` : n === scale ? `${n} (${maxLabel})` : String(n)}
+              className={"scale-button" + (value === n ? " scale-selected" : "")}
+              onClick={() => onChange(n)}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <div className="q-scale-labels">
+          <span>{minLabel}</span>
+          <span>{maxLabel}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "choice") {
+    return (
+      <div className="q-choice" role="radiogroup">
+        {(item.options ?? []).map((option) => (
+          <label key={option} className="q-option">
+            <input
+              type="radio"
+              name={item.id}
+              checked={value === option}
+              onChange={() => onChange(option)}
+            />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+    );
+  }
+
+  if (type === "text") {
+    const text = String(value ?? "");
+    return (
+      <div className="q-textwrap">
+        <textarea
+          className="q-textarea"
+          rows={4}
+          maxLength={TEXT_MAX}
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <div className="q-counter">
+          {text.length} / {TEXT_MAX}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <input
+      className="q-number"
+      type="number"
+      inputMode="numeric"
+      step={1}
+      min={item.min}
+      max={item.max}
+      value={value === undefined ? "" : String(value)}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}

@@ -89,7 +89,47 @@ export interface Meta {
   /** Variablen, deren Werte nie geloggt werden (z. B. ein eingegebener Name). */
   doNotLog?: string[];
   surveys: Record<string, Survey>;
+  /** Fragebogen nach dem Spiel. Wenn vorhanden, wird questionnaireUrl ignoriert. */
+  questionnaire?: Questionnaire;
   ui: UiLabels;
+}
+
+export type QuestionType = "scale" | "choice" | "text" | "number";
+
+/** Felder, die an der Seite oder an der Frage stehen dürfen (die Frage gewinnt). */
+export interface ScaleFields {
+  scale?: number;
+  minLabel?: string;
+  maxLabel?: string;
+}
+
+export interface QuestionItem extends ScaleFields {
+  /** Eindeutig im ganzen Fragebogen; landet als `item` in der Tabelle answers. */
+  id: string;
+  text: string;
+  /** Überschreibt den Typ der Seite. */
+  type?: QuestionType;
+  textByVersion?: Partial<Record<Version, string>>;
+  optional?: boolean;
+  options?: string[];
+  min?: number;
+  max?: number;
+}
+
+export interface QuestionPage extends ScaleFields {
+  id: string;
+  instruction: string;
+  type: QuestionType;
+  items: QuestionItem[];
+  /** Seite nur in diesen Versionen zeigen; fehlt das Feld, in allen. */
+  versions?: Version[];
+  /** Reihenfolge der Fragen pro Person zufällig. */
+  shuffle?: boolean;
+}
+
+export interface Questionnaire {
+  intro: string;
+  pages: QuestionPage[];
 }
 
 export interface Story {

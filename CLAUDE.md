@@ -205,6 +205,9 @@ Regeln zum Format:
 - `text` ist eine Liste von Bausteinen. `say` ist Text; `choose` setzt eine Variable aus Optionen direkt im
   Fliesstext (anklickbare Wörter oder kleines Dropdown im Satz); `input` ist ein Textfeld im Satz; `if` zeigt
   den Baustein nur, wenn die Bedingung stimmt. In jedem Text kann `{variablenname}` stehen und wird ersetzt.
+- Ein doppelter Zeilenumbruch (`\n\n`) in einem `say`-Baustein wird als Absatz angezeigt.
+- Eingabefelder (`input`) sind Pflicht: Die Knöpfe zur nächsten Szene sind erst aktiv, wenn in jedem
+  sichtbaren Eingabefeld der Szene etwas steht (nur Leerzeichen zählen nicht).
 - `if` ist ein Objekt aus Variable und Wert. Für Zahlen gibt es `gte` und `lte`. Mehrere Bedingungen in einem
   `if` gelten als UND. Mehr Logik braucht es nicht.
 - `choices` sind Knöpfe unter dem Text. `effects` addieren auf Zahlen oder setzen Text. `next` ist entweder
@@ -223,6 +226,57 @@ Regeln zum Format:
 - `meta.doNotLog` (optional) ist eine Liste von Variablennamen, deren Werte nie geloggt werden, zum Beispiel
   `["playerName"]` für einen eingegebenen Namen. Sie fehlen im Variablenstand jedes Ereignisses; `choose`- und
   `input`-Ereignisse zu diesen Variablen werden ohne Wert und mit `"redacted": true` geloggt.
+- `meta.ui` kann zusätzlich `progress` (Fortschritt im Fragebogen, `{current}` und `{total}` werden ersetzt,
+  Standard "Page {current} of {total}") und `required` (Hinweis bei fehlenden Antworten, Standard "Please
+  answer the marked questions.") enthalten.
+
+## Fragebogen nach dem Spiel (`meta.questionnaire`, optional)
+
+Ablauf, wenn `meta.questionnaire` vorhanden ist:
+
+1. Nach der letzten Szene (Ziel `END`) kommt nicht die letzte Seite, sondern der Fragebogen.
+2. Zuerst eine Seite mit `intro` und dem Knopf `meta.ui.continue`. Dann jede Seite aus `pages` einzeln, mit
+   Fortschrittsanzeige (Seite x von y, gezählt werden nur die Seiten dieser Version). Kein Zurück.
+3. Erst nach der letzten Fragebogenseite kommt die letzte Seite mit `meta.debriefText`. Die Aufklärung
+   erscheint nie vor dem Fragebogen.
+4. Ab der Einleitungsseite gibt es keinen Checkpoint-Knopf mehr; eine Rückkehr ins Spiel ist nicht möglich.
+5. `meta.questionnaireUrl` wird dann ignoriert (kein Link auf der letzten Seite). Ohne Fragebogen bleibt
+   alles wie bisher.
+
+Format:
+
+```json
+"questionnaire": {
+  "intro": "TEXT DER EINLEITUNGSSEITE",
+  "pages": [
+    {
+      "id": "q1", "type": "scale", "scale": 7, "minLabel": "LINKS", "maxLabel": "RECHTS",
+      "shuffle": true, "versions": ["B", "C"], "instruction": "ANWEISUNG",
+      "items": [
+        { "id": "item_a", "text": "FRAGE", "textByVersion": { "A": "FRAGE IN VERSION A" } },
+        { "id": "item_b", "type": "choice", "text": "FRAGE", "options": ["JA", "NEIN"] },
+        { "id": "item_c", "type": "number", "text": "FRAGE", "min": 18, "max": 99, "optional": true },
+        { "id": "item_d", "type": "text", "text": "FRAGE" }
+      ]
+    }
+  ]
+}
+```
+
+- Jede Seite hat `id`, `instruction`, `items` und den Standardtyp `type`. Optional: `versions` (die Seite
+  erscheint nur in diesen Versionen; fehlt das Feld, in allen) und `shuffle: true` (Reihenfolge der Fragen
+  pro Person zufällig; die gezogene Reihenfolge bleibt auch nach einem Neuladen gleich).
+- Jede Frage hat `id` (eindeutig im ganzen Fragebogen) und `text`. Optional: `type` (überschreibt den Typ der
+  Seite), `textByVersion` (anderer Text für einzelne Versionen), `optional: true`.
+- Typen: `scale` (Stufen 1 bis `scale`, `minLabel` und `maxLabel` an den Enden; die drei Felder stehen an der
+  Seite oder an der Frage, die Frage gewinnt; nichts ist vorausgewählt), `choice` (eine Antwort aus `options`,
+  Radioknöpfe), `text` (mehrzeilig, höchstens 1000 Zeichen), `number` (ganze Zahl zwischen `min` und `max`).
+- Pflicht: `scale`, `choice` und `number` müssen beantwortet sein, bevor es weitergeht; fehlende Fragen werden
+  an der Frage markiert. `text` und Fragen mit `optional: true` dürfen leer bleiben. Eine eingegebene Zahl
+  ausserhalb von `min`/`max` wird auch bei `optional: true` markiert.
+- Wird die Seite mitten im Fragebogen neu geladen, geht es auf derselben Fragebogenseite weiter (mit derselben
+  Teilnehmer-ID und Version und den schon gegebenen Antworten dieser Seite). Nach dem Abschluss führt ein
+  Neuladen direkt zur letzten Seite. Die Editor-Vorschau merkt sich nichts.
 
 ## Editor (die Maske)
 
@@ -234,19 +288,24 @@ Regeln zum Format:
 - Textbausteine werden als Formular bearbeitet, nicht als rohes JSON. Trotzdem gibt es pro Szene einen
   Knopf "JSON anzeigen/bearbeiten" für die, die lieber direkt tippen.
 - Ein Bereich "Einstellungen" für alles aus `meta` (Beschriftungen, Prompt-Texte, Einwilligung, Debrief,
-  Fragebogen-Link, Gewichte der Versionen, Surveys).
+  Fragebogen-Link, Gewichte der Versionen, Surveys). Darin ein Bereich "Fragebogen": Seiten und Fragen als
+  Formular (hinzufügen, löschen, Reihenfolge ändern), dazu ein Knopf "JSON anzeigen/bearbeiten".
 - Variablen werden unter "Variablen" angelegt und sind danach überall als Dropdown wählbar.
 - Import von `story.json` auf zwei Wegen: Datei wählen, oder JSON in ein Textfeld einfügen. Beim Import wird
   Szene für Szene anhand der `id` ersetzt; Szenen, die in der importierten Datei fehlen, bleiben erhalten, und
   ein `image`, das in der importierten Szene fehlt, aber im Editor schon gesetzt war, wird übernommen. Vor dem
   Import wird gezeigt, welche Szenen neu sind, welche ersetzt werden und welche unberührt bleiben. Ein Häkchen
-  "Alles ersetzen" erlaubt den kompletten Austausch.
+  "Alles ersetzen" erlaubt den kompletten Austausch. Enthält die importierte Datei `meta.questionnaire`,
+  wird der Fragebogen in beiden Fällen übernommen.
 - Export ist immer die ganze Datei.
 - "Vorschau": öffnet den Player mit dem aktuellen Stand in einem neuen Tab, Version frei wählbar (A, B, C),
-  ohne Logging, mit einem kleinen Fenster, das die aktuellen Variablenwerte zeigt.
+  ohne Logging, mit einem kleinen Fenster, das die aktuellen Variablenwerte zeigt. Nach dem Ende zeigt sie
+  den Fragebogen für die gewählte Version.
 - Prüfung beim Speichern: jede Szenen-ID, auf die verwiesen wird, muss existieren; jede Variable in `{...}`
   und in Bedingungen muss angelegt sein; jede Szene muss vom Start aus erreichbar sein; höchstens ein
-  Checkpoint und ein `promptAfter`. Fehler als Liste anzeigen, nicht abstürzen.
+  Checkpoint und ein `promptAfter`. Im Fragebogen: jede Frage hat eine eindeutige `id`; `scale` hat eine
+  Stufenzahl und beide Beschriftungen; `choice` hat mindestens zwei Optionen; in `versions` und
+  `textByVersion` stehen nur A, B oder C. Fehler als Liste anzeigen, nicht abstürzen.
 
 ## Logging
 
@@ -257,7 +316,7 @@ Tabelle `events` in Supabase, eine Zeile pro Ereignis:
 | participant_id | Zufällige ID, beim Start erzeugt, in localStorage gehalten |
 | version | A, B oder C |
 | t | Zeitstempel (ISO, Millisekunden) |
-| event | `start`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened` |
+| event | `start`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened`, `questionnaire_start`, `questionnaire_complete` |
 | scene_id | Szene, in der es passiert ist |
 | detail | JSON: Beschriftung der Entscheidung, gewählte Option, Eingabe, Variablenstand nach dem Ereignis |
 
@@ -266,20 +325,30 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 | Spalte | Inhalt |
 | --- | --- |
 | participant_id, version, t | wie oben |
-| survey | Name des Surveys |
-| item | Nummer des Items |
-| value | gewählter Wert |
+| survey | Name des Surveys; `post` für den Fragebogen nach dem Spiel |
+| item | Nummer des Items (Surveys im Spiel) oder `id` der Frage (Fragebogen) |
+| value | gewählter Wert als Zahl (Surveys, `scale`, `number`) |
+| value_text | Antwort als Text (`choice`: Text der Option, `text`: eingegebener Text); sonst leer |
+
+- Die Spalten `item` als Text und `value_text` braucht erst der Fragebogen. Sie kommen aus
+  `supabase/post_questionnaire.sql`, das nach `supabase/schema.sql` ausgeführt wird.
+- Fragebogen: gespeichert wird nach jeder Seite beim Klick auf Weiter, eine Zeile pro beantworteter Frage
+  (leere Freitexte und leer gelassene optionale Fragen ergeben keine Zeile). `questionnaire_start` enthält
+  im `detail` die gezeigten Seiten und, für Seiten mit `shuffle`, die gezeigte Reihenfolge der Fragen.
+- Zeilen, die der Server ablehnt oder die nicht ankommen, bleiben im lokalen Puffer und werden im Hintergrund
+  erneut geschickt; das blockiert die anderen Zeilen nicht, und die Person kann trotzdem weiter.
 
 - Senden sofort nach jedem Ereignis. Wenn es fehlschlägt: lokal puffern, bei nächster Gelegenheit nachschicken.
-- Am Ende des Spiels: Link zu `meta.questionnaireUrl` mit `?pid=<participant_id>&v=<version>` angehängt, und
-  das Ereignis `questionnaire_opened`.
+- Am Ende des Spiels, nur wenn es keinen `meta.questionnaire` gibt: Link zu `meta.questionnaireUrl` mit
+  `?pid=<participant_id>&v=<version>` angehängt, und das Ereignis `questionnaire_opened`.
 - Der Anon-Key darf nur in `events` und `answers` einfügen. Keine Leserechte für den Client (Row Level Security).
 
 ## Erste Seite und letzte Seite
 
 - Erste Seite: `meta.consentText`, ein Häkchen, der Start-Knopf. In B und C zusätzlich `meta.checkpointIntro`.
   Ohne Häkchen geht es nicht weiter.
-- Letzte Seite: `meta.debriefText` und der Link zum Fragebogen.
+- Letzte Seite: `meta.debriefText` und der Link zum Fragebogen. Mit `meta.questionnaire` kommt sie erst nach
+  dem Fragebogen und zeigt nur `meta.debriefText`.
 
 ## Reihenfolge beim Bauen
 
