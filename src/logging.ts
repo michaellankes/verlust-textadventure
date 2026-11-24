@@ -130,7 +130,7 @@ export function logAnswers(survey: string, values: number[]): void {
 /**
  * Antworten des Fragebogens nach dem Spiel: eine Zeile pro Antwort, survey = "post",
  * item = id der Frage. Zahlen (scale, number) gehen nach `value`, Texte (choice, text)
- * nach `value_text`; dafür braucht die Tabelle die Spalten aus supabase/post_questionnaire.sql.
+ * nach `value_text` (Spalten siehe supabase/schema.sql).
  */
 export function logPostAnswers(answers: { item: string; value: number | string }[]): void {
   if (!loggingActive || answers.length === 0) return;

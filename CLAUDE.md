@@ -330,8 +330,9 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 | value | gewählter Wert als Zahl (Surveys, `scale`, `number`) |
 | value_text | Antwort als Text (`choice`: Text der Option, `text`: eingegebener Text); sonst leer |
 
-- Die Spalten `item` als Text und `value_text` braucht erst der Fragebogen. Sie kommen aus
-  `supabase/post_questionnaire.sql`, das nach `supabase/schema.sql` ausgeführt wird.
+- `item` ist Text, `value` und `value_text` dürfen leer sein, aber jede Zeile hat genau eins von beiden
+  (so steht es in `supabase/schema.sql`). Projekte, in denen `schema.sql` schon vor dem Fragebogen lief
+  (damals `item` und `value` als Zahl), bringt `supabase/post_questionnaire.sql` auf diesen Stand.
 - Fragebogen: gespeichert wird nach jeder Seite beim Klick auf Weiter, eine Zeile pro beantworteter Frage
   (leere Freitexte und leer gelassene optionale Fragen ergeben keine Zeile). `questionnaire_start` enthält
   im `detail` die gezeigten Seiten und, für Seiten mit `shuffle`, die gezeigte Reihenfolge der Fragen.

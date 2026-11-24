@@ -28,9 +28,9 @@ aktuell ist (im Dev-Server ist sie immer aktuell).
 
 1. `supabase/schema.sql` einmal im SQL-Editor des Supabase-Projekts ausführen
    (legt die Tabellen `events` und `answers` an, Anon-Key darf nur einfügen).
-2. Für den Fragebogen nach dem Spiel danach `supabase/post_questionnaire.sql` ausführen
-   (`item` wird Text, neue Spalte `value_text` für Textantworten).
-3. `.env.example` als `.env` kopieren und URL + Anon-Key eintragen.
+   Nur wenn ein älteres `schema.sql` (vor dem Fragebogen) schon lief: zusätzlich
+   `supabase/post_questionnaire.sql` ausführen (`item` wird Text, neue Spalte `value_text`).
+2. `.env.example` als `.env` kopieren und URL + Anon-Key eintragen.
 
 Ohne `.env` läuft das Spiel normal und loggt nur in die Browser-Konsole.
 Wenn Supabase nicht erreichbar ist, puffert die Hülle lokal und schickt nach.

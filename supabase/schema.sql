@@ -11,14 +11,23 @@ create table if not exists events (
   detail jsonb
 );
 
+-- Eine Zeile pro Antwort.
+-- item: Nummer des Items (Surveys im Spiel, als Text '1', '2', ...) oder id der Frage
+--       (Fragebogen nach dem Spiel, survey = 'post').
+-- value: Antwort als Zahl (Surveys, "scale", "number").
+-- value_text: Antwort als Text ("choice": Text der Option, "text": Freitext).
+-- Jede Zeile hat genau eins von beiden.
 create table if not exists answers (
   id bigint generated always as identity primary key,
   participant_id text not null,
   version text not null,
   t timestamptz not null,
   survey text not null,
-  item integer not null,
-  value integer not null
+  item text not null,
+  value integer,
+  value_text text,
+  constraint answers_one_value check ((value is null) <> (value_text is null)),
+  constraint answers_value_text_length check (value_text is null or char_length(value_text) <= 1000)
 );
 
 -- Der Anon-Key darf nur einfügen. Keine Leserechte für den Client:
