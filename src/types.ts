@@ -86,6 +86,8 @@ export interface Meta {
   consentText: string;
   debriefText: string;
   questionnaireUrl: string;
+  /** Variablen, deren Werte nie geloggt werden (z. B. ein eingegebener Name). */
+  doNotLog?: string[];
   surveys: Record<string, Survey>;
   ui: UiLabels;
 }

@@ -44,6 +44,10 @@ export function validateStory(story: Story): string[] {
     for (const name of Object.keys(cond)) checkVar(name, where);
   };
 
+  for (const name of story.meta.doNotLog ?? []) {
+    checkVar(name, "Einstellung „nicht loggen“");
+  }
+
   for (const scene of story.scenes) {
     const w = `Szene "${scene.id}"`;
     scene.text.forEach((block, i) => {

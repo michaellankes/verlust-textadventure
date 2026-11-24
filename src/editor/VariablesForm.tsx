@@ -6,10 +6,13 @@ import { parseValue } from "./fields";
 export function VariablesForm({
   story,
   onChange,
+  onChangeDoNotLog,
 }: {
   story: Story;
   onChange: (variables: Vars) => void;
+  onChangeDoNotLog: (names: string[]) => void;
 }) {
+  const doNotLog = story.meta.doNotLog ?? [];
   const [newName, setNewName] = useState("");
   const [newValue, setNewValue] = useState("");
   const entries = Object.entries(story.variables);
@@ -27,6 +30,7 @@ export function VariablesForm({
       <p className="ed-hint">
         Zahlen werden durch Effekte addiert, Texte gesetzt. Der Startwert bestimmt den Typ.
         Die Variable <code>returns</code> ist reserviert und zählt die Rückkehren zum Checkpoint.
+        Bei „nicht loggen“ verlässt der Wert nie den Browser (z. B. für einen eingegebenen Namen).
       </p>
       {entries.map(([name, value]) => (
         <div key={name} className="ed-row">
@@ -43,6 +47,22 @@ export function VariablesForm({
               })
             }
           />
+          {name !== "returns" && (
+            <label className="ed-check">
+              <input
+                type="checkbox"
+                checked={doNotLog.includes(name)}
+                onChange={(e) =>
+                  onChangeDoNotLog(
+                    e.target.checked
+                      ? [...doNotLog, name]
+                      : doNotLog.filter((n) => n !== name),
+                  )
+                }
+              />
+              nicht loggen
+            </label>
+          )}
           {name !== "returns" && (
             <button
               className="ed-mini"

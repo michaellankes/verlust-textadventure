@@ -46,8 +46,8 @@ export function Player({
 
   // Logging einmal initialisieren (Teilnehmer-ID und Version); Vorschau loggt nicht.
   useEffect(() => {
-    initLogging(getParticipantId(), version, !preview);
-  }, [version, preview]);
+    initLogging(getParticipantId(), version, !preview, story.meta.doNotLog ?? []);
+  }, [version, preview, story]);
 
   const scenesById = useMemo(() => {
     const map = new Map<string, Scene>();

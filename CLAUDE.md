@@ -220,6 +220,9 @@ Regeln zum Format:
   Bild an dieser Stelle. `overlay` funktioniert an denselben Stellen für eine Figur über dem Hintergrund.
   Alles optional.
 - Variablen werden alle in `variables` angelegt. `returns` ist reserviert und wird von der Hülle gezählt.
+- `meta.doNotLog` (optional) ist eine Liste von Variablennamen, deren Werte nie geloggt werden, zum Beispiel
+  `["playerName"]` für einen eingegebenen Namen. Sie fehlen im Variablenstand jedes Ereignisses; `choose`- und
+  `input`-Ereignisse zu diesen Variablen werden ohne Wert und mit `"redacted": true` geloggt.
 
 ## Editor (die Maske)
 

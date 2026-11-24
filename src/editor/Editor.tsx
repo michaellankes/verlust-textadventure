@@ -314,7 +314,16 @@ export function Editor() {
         <section className="ed-panel">
           <VariablesForm
             story={story}
-            onChange={(variables: Vars) => setStory({ ...story, variables })}
+            onChange={(variables: Vars) => {
+              // Gelöschte Variablen auch aus doNotLog entfernen.
+              const meta = story.meta.doNotLog
+                ? { ...story.meta, doNotLog: story.meta.doNotLog.filter((n) => n in variables) }
+                : story.meta;
+              setStory({ ...story, meta, variables });
+            }}
+            onChangeDoNotLog={(names) =>
+              setStory({ ...story, meta: { ...story.meta, doNotLog: names } })
+            }
           />
         </section>
       )}

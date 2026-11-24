@@ -38,12 +38,23 @@ let participantId = "";
 let version: Version = "A";
 let queue: QueueItem[] = loadQueue();
 let flushing = false;
+// Variablen aus meta.doNotLog: ihre Werte verlassen nie den Browser.
+let hidden = new Set<string>();
 
-/** Einmal beim Start aufrufen. `active: false` schaltet das Logging ab (Editor-Vorschau). */
-export function initLogging(pid: string, v: Version, active = true): void {
+/**
+ * Einmal beim Start aufrufen. `active: false` schaltet das Logging ab (Editor-Vorschau).
+ * `doNotLog` nennt Variablen, deren Werte nie geloggt werden (z. B. ein eingegebener Name).
+ */
+export function initLogging(
+  pid: string,
+  v: Version,
+  active = true,
+  doNotLog: string[] = [],
+): void {
   participantId = pid;
   version = v;
   loggingActive = active;
+  hidden = new Set(doNotLog);
   if (!loggingActive) return;
   window.addEventListener("online", () => void flush());
   window.setInterval(() => void flush(), 30_000);
@@ -62,15 +73,38 @@ export function logEvent(
     t: new Date().toISOString(),
     event,
     scene_id: sceneId,
-    detail,
+    detail: redact(detail),
   };
   if (!enabled) {
-    console.debug("[event]", event, sceneId, detail);
+    console.debug("[event]", event, sceneId, row.detail);
     return;
   }
   queue.push({ table: "events", row });
   saveQueue();
   void flush();
+}
+
+/**
+ * Entfernt die Werte der doNotLog-Variablen: aus dem Variablenstand und, bei
+ * choose/input-Ereignissen zu so einer Variable, die eingegebene oder gewählte
+ * Antwort. Das Ereignis selbst bleibt, mit `redacted: true` markiert.
+ */
+function redact(detail: Record<string, unknown> & { vars?: Vars }): Record<string, unknown> {
+  if (hidden.size === 0) return detail;
+  const out: Record<string, unknown> = { ...detail };
+  if (detail.vars) {
+    const vars: Vars = {};
+    for (const [name, value] of Object.entries(detail.vars)) {
+      if (!hidden.has(name)) vars[name] = value;
+    }
+    out.vars = vars;
+  }
+  if (typeof detail.variable === "string" && hidden.has(detail.variable)) {
+    delete out.value;
+    delete out.option;
+    out.redacted = true;
+  }
+  return out;
 }
 
 /** Eine Zeile pro Survey-Item, Items 1-basiert nummeriert. */
