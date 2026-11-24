@@ -191,6 +191,15 @@ export function SettingsForm({
             onChange={(e) => setUi("fullscreen", e.target.value)}
           />
         </label>
+        <label className="ed-label ed-grow">
+          Häkchen der Einwilligung
+          <input
+            className="ed-input"
+            value={meta.ui?.agree ?? ""}
+            placeholder={UI_DEFAULTS.agree}
+            onChange={(e) => setUi("agree", e.target.value)}
+          />
+        </label>
       </div>
 
       <h3 className="ed-heading">Surveys</h3>

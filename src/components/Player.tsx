@@ -547,7 +547,7 @@ function ConsentPage({
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
         />
-        <span>OK</span>
+        <span>{meta.ui.agree ?? UI_DEFAULTS.agree}</span>
       </label>
       <div className="page-actions">
         <button className="choice-button" disabled={!agreed} onClick={onStart}>

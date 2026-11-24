@@ -244,8 +244,8 @@ Regeln zum Format:
   `input`-Ereignisse zu diesen Variablen werden ohne Wert und mit `"redacted": true` geloggt.
 - `meta.ui` kann zusätzlich `progress` (Fortschritt im Fragebogen, `{current}` und `{total}` werden ersetzt,
   Standard "Page {current} of {total}"), `required` (Hinweis bei fehlenden Antworten, Standard "Please
-  answer the marked questions.") und `fullscreen` (Vollbild-Knopf auf der ersten Seite, Standard "Full
-  screen") enthalten.
+  answer the marked questions."), `fullscreen` (Vollbild-Knopf auf der ersten Seite, Standard "Full
+  screen") und `agree` (Beschriftung des Häkchens der Einwilligung, Standard "OK") enthalten.
 
 ## Fragebogen nach dem Spiel (`meta.questionnaire`, optional)
 
@@ -370,7 +370,7 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 
 ## Erste Seite und letzte Seite
 
-- Erste Seite: `meta.consentText`, ein Häkchen, der Start-Knopf. In B und C zusätzlich `meta.checkpointIntro`.
+- Erste Seite: `meta.consentText`, ein Häkchen (Beschriftung `meta.ui.agree`), der Start-Knopf. In B und C zusätzlich `meta.checkpointIntro`.
   Ohne Häkchen geht es nicht weiter. Daneben ein Knopf `meta.ui.fullscreen`, der das Spiel in den Vollbildmodus
   schaltet (Esc beendet ihn); er fehlt, wenn der Browser kein Vollbild kann oder es schon aktiv ist, und wird
   nicht geloggt.
