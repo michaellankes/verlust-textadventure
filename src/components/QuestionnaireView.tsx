@@ -11,18 +11,22 @@ import {
   type Answer,
   type Draft,
 } from "../questionnaire";
+import { PageTitle } from "./PageTitle";
 
 export function QuestionnaireIntro({
+  title,
   text,
   continueLabel,
   onContinue,
 }: {
+  title?: string;
   text: string;
   continueLabel: string;
   onContinue: () => void;
 }) {
   return (
     <div className="page">
+      <PageTitle title={title} />
       <p className="page-text">{text}</p>
       <button className="choice-button" onClick={onContinue}>
         {continueLabel}
@@ -33,6 +37,7 @@ export function QuestionnaireIntro({
 
 /** Eine Fragebogenseite. Kein Zurück; Weiter erst, wenn alle Pflichtfragen beantwortet sind. */
 export function QuestionnairePageView({
+  title,
   page,
   items,
   version,
@@ -45,6 +50,7 @@ export function QuestionnairePageView({
   onDraft,
   onSubmit,
 }: {
+  title?: string;
   page: QuestionPage;
   items: QuestionItem[];
   version: Version;
@@ -81,11 +87,23 @@ export function QuestionnairePageView({
   }
 
   const anyMarked = items.some((i) => showMarker(i.id));
+  const progressText = interpolate(progressLabel, { current: pageNumber, total });
 
   return (
     <div className="page questionnaire-page">
-      <div className="q-progress">
-        {interpolate(progressLabel, { current: pageNumber, total })}
+      <div className="q-head">
+        <PageTitle title={title} />
+        <div className="q-progress">{progressText}</div>
+      </div>
+      <div
+        className="q-bar"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={pageNumber}
+        aria-valuetext={progressText}
+      >
+        <div className="q-bar-fill" style={{ width: `${(100 * pageNumber) / Math.max(1, total)}%` }} />
       </div>
       <p className="page-text q-instruction">{page.instruction}</p>
 

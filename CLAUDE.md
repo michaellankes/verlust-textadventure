@@ -67,6 +67,10 @@ kein Scrollen über mehrere Bildschirme.
 - Tastatur: die Tasten 1 bis 9 wählen die Entscheidungen einer Szene bzw. die beiden Knöpfe der
   Prompt-Seite, wie ein Klick (nicht, solange ein Eingabefeld den Fokus hat). Die Nummern stehen klein vor
   den Knöpfen und fehlen auf Touch-Geräten. Der Checkpoint-Knopf hat bewusst keine Taste.
+- Einwilligung, Fragebogen und letzte Seite tragen oben `meta.title` in der Pixelschrift; der Fragebogen
+  zeigt zusätzlich einen schmalen Fortschrittsbalken neben dem Text aus `meta.ui.progress`.
+- Schmale Bildschirme (unter 600 px): Bild ohne Seitenrand (weiter ganzzahlig, deshalb nicht immer ganz
+  randlos), Text über die ganze Breite, Knöpfe mindestens 48 px hoch.
 - Figuren über dem Hintergrund (optional, derzeit nicht gebraucht): Eine Szene oder ein Textbaustein kann
   zusätzlich eine `overlay`-Grafik angeben (transparentes PNG) mit Position und Grösse, zum Beispiel
   `{ "overlay": { "file": "img/figure.png", "x": 0.42, "y": 0.70, "scale": 1 } }`. `x` und `y` sind Anteile
@@ -239,8 +243,9 @@ Regeln zum Format:
   `["playerName"]` für einen eingegebenen Namen. Sie fehlen im Variablenstand jedes Ereignisses; `choose`- und
   `input`-Ereignisse zu diesen Variablen werden ohne Wert und mit `"redacted": true` geloggt.
 - `meta.ui` kann zusätzlich `progress` (Fortschritt im Fragebogen, `{current}` und `{total}` werden ersetzt,
-  Standard "Page {current} of {total}") und `required` (Hinweis bei fehlenden Antworten, Standard "Please
-  answer the marked questions.") enthalten.
+  Standard "Page {current} of {total}"), `required` (Hinweis bei fehlenden Antworten, Standard "Please
+  answer the marked questions.") und `fullscreen` (Vollbild-Knopf auf der ersten Seite, Standard "Full
+  screen") enthalten.
 
 ## Fragebogen nach dem Spiel (`meta.questionnaire`, optional)
 
@@ -366,7 +371,9 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 ## Erste Seite und letzte Seite
 
 - Erste Seite: `meta.consentText`, ein Häkchen, der Start-Knopf. In B und C zusätzlich `meta.checkpointIntro`.
-  Ohne Häkchen geht es nicht weiter.
+  Ohne Häkchen geht es nicht weiter. Daneben ein Knopf `meta.ui.fullscreen`, der das Spiel in den Vollbildmodus
+  schaltet (Esc beendet ihn); er fehlt, wenn der Browser kein Vollbild kann oder es schon aktiv ist, und wird
+  nicht geloggt.
 - Letzte Seite: `meta.debriefText` und der Link zum Fragebogen. Mit `meta.questionnaire` kommt sie erst nach
   dem Fragebogen und zeigt nur `meta.debriefText`.
 

@@ -8,7 +8,12 @@ export interface Frame {
   height: number;
   /** Ganzzahliger Faktor in Geräte-Pixeln, oder null, wenn das Bild nicht einmal 1:1 passt. */
   scale: number | null;
+  /** Schmales Fenster (Handy): Bild ohne Seitenrand, Text über die ganze Breite. */
+  narrow: boolean;
 }
+
+/** Unter dieser Fensterbreite (CSS-Pixel) gilt das Layout für schmale Bildschirme (siehe styles.css). */
+export const NARROW_BELOW = 600;
 
 /** Höchstens so breit wird das Bild (CSS-Pixel). */
 export const MAX_IMAGE_WIDTH = 960;
@@ -39,18 +44,20 @@ export function frameSize(
   vp: Viewport,
   tallestBody?: (imageWidth: number) => number,
 ): Frame {
-  const availW = Math.max(1, Math.min(MAX_IMAGE_WIDTH, vp.w - GUTTER));
+  const narrow = vp.w < NARROW_BELOW;
+  const availW = Math.max(1, Math.min(MAX_IMAGE_WIDTH, vp.w - (narrow ? 0 : GUTTER)));
   const availH = Math.max(1, vp.h * IMAGE_HEIGHT_SHARE);
   const kMax = Math.floor(Math.min((availW * vp.dpr) / nativeW, (availH * vp.dpr) / nativeH));
   if (kMax < 1) {
     // Sehr grosses Bild oder sehr kleines Fenster: fliessend verkleinern statt abschneiden.
     const width = Math.min(availW, (availH * nativeW) / nativeH);
-    return { width, height: (width * nativeH) / nativeW, scale: null };
+    return { width, height: (width * nativeH) / nativeW, scale: null, narrow };
   }
   const at = (k: number): Frame => ({
     width: (k * nativeW) / vp.dpr,
     height: (k * nativeH) / vp.dpr,
     scale: k,
+    narrow,
   });
   if (!tallestBody) return at(kMax);
   const margins = Math.max(16, vp.h * 0.03) + 16;
@@ -67,10 +74,11 @@ export function frameSize(
  * denselben CSS-Klassen wie im Spiel. Bedingte Bausteine: nur der längste einer Szene
  * zählt mit (meist schliessen sie sich gegenseitig aus). Variablen zählen als 8 Zeichen.
  */
-export function measureTallestScene(scenes: Scene[], width: number): number {
-  const body = document.createElement("div");
-  body.className = "scene-body";
-  Object.assign(body.style, {
+export function measureTallestScene(scenes: Scene[], width: number, narrow = false): number {
+  // Hülle wie im Spiel, damit die Regeln für schmale Bildschirme (Abstände, Knopfhöhe) greifen.
+  const wrap = document.createElement("div");
+  wrap.className = narrow ? "player-narrow" : "";
+  Object.assign(wrap.style, {
     position: "absolute",
     visibility: "hidden",
     pointerEvents: "none",
@@ -78,12 +86,15 @@ export function measureTallestScene(scenes: Scene[], width: number): number {
     top: "0",
     width: `${width}px`,
   });
+  const body = document.createElement("div");
+  body.className = "scene-body";
+  wrap.append(body);
   const text = document.createElement("p");
   text.className = "scene-text";
   const choices = document.createElement("div");
   choices.className = "choices";
   body.append(text, choices);
-  document.body.append(body);
+  document.body.append(wrap);
   let tallest = 0;
   for (const scene of scenes) {
     const conditional = scene.text
@@ -113,7 +124,7 @@ export function measureTallestScene(scenes: Scene[], width: number): number {
     );
     tallest = Math.max(tallest, body.getBoundingClientRect().height);
   }
-  body.remove();
+  wrap.remove();
   return tallest;
 }
 
@@ -150,11 +161,14 @@ export function usePixelFrame(nativeW: number, nativeH: number, story: Story): F
 
   return useMemo(
     () =>
-      frameSize(nativeW, nativeH, vp, (width) => {
-        const key = Math.round(width);
+      frameSize(nativeW, nativeH, vp, (imageWidth) => {
+        // Auf schmalen Bildschirmen läuft der Text über die ganze Breite, nicht nur unter dem Bild.
+        const narrow = vp.w < NARROW_BELOW;
+        const width = narrow ? vp.w : imageWidth;
+        const key = Math.round(width) * (narrow ? -1 : 1);
         let h = cache.current.get(key);
         if (h === undefined) {
-          h = measureTallestScene(story.scenes, width);
+          h = measureTallestScene(story.scenes, width, narrow);
           cache.current.set(key, h);
         }
         return h;

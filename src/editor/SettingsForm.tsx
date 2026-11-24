@@ -181,6 +181,17 @@ export function SettingsForm({
           />
         </label>
       </div>
+      <div className="ed-row">
+        <label className="ed-label ed-grow">
+          Vollbild-Knopf auf der ersten Seite
+          <input
+            className="ed-input"
+            value={meta.ui?.fullscreen ?? ""}
+            placeholder={UI_DEFAULTS.fullscreen}
+            onChange={(e) => setUi("fullscreen", e.target.value)}
+          />
+        </label>
+      </div>
 
       <h3 className="ed-heading">Surveys</h3>
       {surveys.map(([name, survey], i) => (

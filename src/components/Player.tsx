@@ -16,6 +16,7 @@ import { SceneImage } from "./SceneImage";
 import { firstImage, preloadImages, usePixelFrame } from "./pixelFrame";
 import { TextBlocks } from "./TextBlocks";
 import { SurveyPage } from "./SurveyPage";
+import { PageTitle } from "./PageTitle";
 import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
 
 type Phase = "consent" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
@@ -411,6 +412,7 @@ export function Player({
       return (
         <>
           <QuestionnaireIntro
+            title={meta.title}
             text={meta.questionnaire!.intro}
             continueLabel={continueLabel}
             onContinue={() => goToQuestionnairePage(0)}
@@ -424,6 +426,7 @@ export function Player({
       <>
         <QuestionnairePageView
           key={page.id}
+          title={meta.title}
           page={page}
           items={orderedItems(page, qState.orders)}
           version={version}
@@ -454,7 +457,10 @@ export function Player({
 
   const { meta } = story;
   return (
-    <div className="player" style={{ width: frame.width + 32 }}>
+    <div
+      className={"player" + (frame.narrow ? " player-narrow" : "")}
+      style={{ width: frame.narrow ? "100%" : frame.width + 32 }}
+    >
       <div className="image-wrap">
         <SceneImage
           src={effectiveImage}
@@ -528,9 +534,11 @@ function ConsentPage({
   onStart: () => void;
 }) {
   const [agreed, setAgreed] = useState(false);
+  const fullscreen = useFullscreen();
   const { meta } = story;
   return (
     <div className="page">
+      <PageTitle title={meta.title} />
       <p className="page-text">{meta.consentText}</p>
       {version !== "A" && <p className="page-text">{meta.checkpointIntro}</p>}
       <label className="consent-check">
@@ -541,11 +549,41 @@ function ConsentPage({
         />
         <span>OK</span>
       </label>
-      <button className="choice-button" disabled={!agreed} onClick={onStart}>
-        {meta.ui.start}
-      </button>
+      <div className="page-actions">
+        <button className="choice-button" disabled={!agreed} onClick={onStart}>
+          {meta.ui.start}
+        </button>
+        {fullscreen.available && !fullscreen.active && (
+          <button className="secondary-button" onClick={fullscreen.enter}>
+            {meta.ui.fullscreen ?? UI_DEFAULTS.fullscreen}
+          </button>
+        )}
+      </div>
     </div>
   );
+}
+
+/**
+ * Vollbild für das ganze Spiel (Esc beendet es wie gewohnt). Auf Geräten ohne Vollbild,
+ * etwa dem iPhone, fehlt der Knopf. Wird nicht geloggt (kein Ereignis im Format).
+ */
+function useFullscreen() {
+  const available =
+    typeof document !== "undefined" &&
+    !!document.fullscreenEnabled &&
+    typeof document.documentElement.requestFullscreen === "function";
+  const [active, setActive] = useState(() => !!document.fullscreenElement);
+  useEffect(() => {
+    const update = () => setActive(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+  const enter = () => {
+    void document.documentElement.requestFullscreen().catch(() => {
+      // Vom Browser abgelehnt: dann eben ohne Vollbild weiter.
+    });
+  };
+  return { available, active, enter };
 }
 
 function EndPage({
@@ -562,6 +600,7 @@ function EndPage({
   if (meta.questionnaire) {
     return (
       <div className="page">
+        <PageTitle title={meta.title} />
         <p className="page-text">{meta.debriefText}</p>
       </div>
     );
@@ -570,6 +609,7 @@ function EndPage({
   const url = `${meta.questionnaireUrl}?pid=${pid}&v=${version}`;
   return (
     <div className="page">
+      <PageTitle title={meta.title} />
       <p className="page-text">{meta.debriefText}</p>
       <a
         className="choice-button questionnaire-link"

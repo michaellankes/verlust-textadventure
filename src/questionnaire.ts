@@ -8,6 +8,7 @@ export const TEXT_MAX = 1000;
 export const UI_DEFAULTS = {
   progress: "Page {current} of {total}",
   required: "Please answer the marked questions.",
+  fullscreen: "Full screen",
 };
 
 /** Roh-Eingaben pro Frage: Zahl bei "scale", sonst der eingegebene oder gewählte Text. */

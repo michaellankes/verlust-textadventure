@@ -53,8 +53,43 @@ body {
 
 .page {
   justify-content: center;
-  gap: 1.5rem;
+  gap: 1.75rem;
   min-height: 100vh;
+  min-height: 100dvh;
+  padding: 2.5rem 24px;
+}
+
+/* Titel der Geschichte oben auf Einwilligung, Fragebogen und letzter Seite */
+.page-title {
+  font-family: var(--ui-font);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Start-Knopf und Vollbild-Knopf nebeneinander */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.secondary-button {
+  font: inherit;
+  font-family: var(--ui-font);
+  font-size: 0.95rem;
+  padding: 0.6rem 1rem;
+  background: none;
+  color: var(--muted);
+  border: 1px solid #333640;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  color: var(--text);
+  border-color: var(--accent);
 }
 
 /* Spielszene: so breit wie das ganzzahlig vergrösserte Bild (Breite setzt der Player). */
@@ -296,10 +331,32 @@ body {
   padding-bottom: 3rem;
 }
 
+.q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: -1rem;
+}
+
 .q-progress {
+  margin-left: auto;
   font-family: var(--ui-font);
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* Schmaler Fortschrittsbalken; springt seitenweise, ohne Animation */
+.q-bar {
+  height: 4px;
+  background: var(--surface);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.q-bar-fill {
+  height: 100%;
+  background: var(--accent);
 }
 
 .q-instruction {
@@ -418,6 +475,51 @@ body {
 
 .questionnaire-link {
   word-break: break-all;
+}
+
+/* Schmale Bildschirme (Handy, unter 600 px, siehe NARROW_BELOW in pixelFrame.ts):
+   Bild ohne Seitenrand, Text über die ganze Breite, grössere Knöpfe zum Tippen. */
+@media (max-width: 599.98px) {
+  .player-narrow {
+    padding: 0 0 16px;
+  }
+
+  .player-narrow .image-wrap {
+    align-self: center;
+  }
+
+  .player-narrow .scene-image {
+    border-radius: 0;
+  }
+
+  .player-narrow .scene-body {
+    max-width: none;
+    padding: 1.25rem 16px 0;
+  }
+
+  .page {
+    padding: 1.5rem 16px;
+  }
+
+  .choice-button,
+  .secondary-button {
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+  }
+
+  .scale-button {
+    min-height: 44px;
+  }
+
+  .q-option {
+    min-height: 40px;
+  }
+
+  .consent-check input,
+  .q-option input {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
 }
 
 .load-error {
