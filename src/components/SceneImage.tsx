@@ -24,6 +24,10 @@ export function SceneImage({
   // Natürliche Breiten, um das Overlay in derselben Pixelgrösse zu zeigen.
   const [bgWidth, setBgWidth] = useState<number | null>(null);
   const [overlayWidth, setOverlayWidth] = useState<number | null>(null);
+  // Bilder, die nicht geladen werden konnten: statt Browser-Fehlersymbol bleibt die ruhige Fläche.
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  const markFailed = (file: string) =>
+    setFailed((prev) => (prev.has(file) ? prev : new Set(prev).add(file)));
 
   useEffect(() => {
     setLayers((prev) => {
@@ -45,22 +49,26 @@ export function SceneImage({
         onClickPosition(Math.round(x * 100) / 100, Math.round(y * 100) / 100);
       }}
     >
-      {layers.map((layer) => (
-        <img
-          key={layer.key}
-          src={layer.src}
-          alt=""
-          className="scene-image-layer"
-          onLoad={(e) => setBgWidth(e.currentTarget.naturalWidth)}
-        />
-      ))}
-      {overlay && (
+      {layers.map((layer) =>
+        failed.has(layer.src) ? null : (
+          <img
+            key={layer.key}
+            src={layer.src}
+            alt=""
+            className="scene-image-layer"
+            onLoad={(e) => setBgWidth(e.currentTarget.naturalWidth)}
+            onError={() => markFailed(layer.src)}
+          />
+        ),
+      )}
+      {overlay && !failed.has(overlay.file) && (
         <img
           key={overlay.file}
           src={overlay.file}
           alt=""
           className="overlay-layer"
           onLoad={(e) => setOverlayWidth(e.currentTarget.naturalWidth)}
+          onError={() => markFailed(overlay.file)}
           style={{
             left: `${overlay.x * 100}%`,
             top: `${overlay.y * 100}%`,
