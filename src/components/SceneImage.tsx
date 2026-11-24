@@ -11,11 +11,17 @@ export function SceneImage({
   src,
   overlay,
   onClickPosition,
+  frame,
+  onNativeSize,
 }: {
   src: string | null;
   overlay?: Overlay | null;
   /** Für den Editor: Klick in das Bild liefert (x, y) als Anteile 0..1. */
   onClickPosition?: (x: number, y: number) => void;
+  /** Feste Grösse der Bildfläche (Player, ganzzahlig vergrössert); ohne: volle Breite. */
+  frame?: { width: number; height: number };
+  /** Meldet die Originalgrösse des geladenen Hintergrunds. */
+  onNativeSize?: (width: number, height: number) => void;
 }) {
   // Zwei Ebenen für das Überblenden: die alte bleibt kurz unter der neuen sichtbar.
   const [layers, setLayers] = useState<{ src: string; key: number }[]>(
@@ -41,6 +47,7 @@ export function SceneImage({
   return (
     <div
       className={"scene-image" + (onClickPosition ? " scene-image-clickable" : "")}
+      style={frame ? { width: frame.width, height: frame.height } : undefined}
       onClick={(e) => {
         if (!onClickPosition) return;
         const rect = e.currentTarget.getBoundingClientRect();
@@ -56,7 +63,11 @@ export function SceneImage({
             src={layer.src}
             alt=""
             className="scene-image-layer"
-            onLoad={(e) => setBgWidth(e.currentTarget.naturalWidth)}
+            onLoad={(e) => {
+              const { naturalWidth, naturalHeight } = e.currentTarget;
+              setBgWidth(naturalWidth);
+              onNativeSize?.(naturalWidth, naturalHeight);
+            }}
             onError={() => markFailed(layer.src)}
           />
         ),

@@ -13,6 +13,7 @@ import {
   type QuestionnaireState,
 } from "../questionnaire";
 import { SceneImage } from "./SceneImage";
+import { firstImage, preloadImages, usePixelFrame } from "./pixelFrame";
 import { TextBlocks } from "./TextBlocks";
 import { SurveyPage } from "./SurveyPage";
 import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
@@ -83,6 +84,36 @@ export function Player({
   }, [story]);
 
   const scene = scenesById.get(sceneId);
+
+  // Originalgrösse der Bilder: bestimmt die ganzzahlige Vergrösserung der Bildfläche.
+  // Bis das erste Bild geladen ist, gilt 160 x 90 (nur für die Grösse der leeren Fläche).
+  const [nativeSize, setNativeSize] = useState({ w: 160, h: 90 });
+  const updateNativeSize = (w: number, h: number) =>
+    setNativeSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+  const frame = usePixelFrame(nativeSize.w, nativeSize.h, story);
+  useEffect(() => {
+    const file = firstImage(story);
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => updateNativeSize(img.naturalWidth, img.naturalHeight);
+    img.src = file;
+  }, [story]);
+
+  // Bilder der möglichen nächsten Szenen vorladen.
+  useEffect(() => {
+    if (!scene) return;
+    const targets = scene.choices.flatMap((c) =>
+      typeof c.next === "string" ? [c.next] : c.next.map((rule) => rule.goto),
+    );
+    const files: (string | null | undefined)[] = [];
+    for (const id of [scene.id, ...targets]) {
+      const s = scenesById.get(id);
+      if (!s) continue;
+      files.push(s.image, s.overlay?.file);
+      for (const block of s.text) files.push(block.image, block.overlay?.file);
+    }
+    preloadImages(files);
+  }, [scene, scenesById]);
 
   // Wirksames Bild: das Szenenbild, überschrieben vom letzten sichtbaren Textbaustein mit Bild.
   const effectiveImage = useMemo(() => {
@@ -257,6 +288,61 @@ export function Player({
     });
   }
 
+  function promptBack() {
+    logEvent("prompt_answer", sceneId, { answer: "back", vars });
+    if (checkpoint) {
+      returnToCheckpoint();
+    } else if (pendingTarget) {
+      // Ohne gesetzten Checkpoint gibt es nichts, wohin man zurück könnte.
+      goTo(pendingTarget, vars, image, overlay);
+    }
+  }
+
+  function promptContinue() {
+    logEvent("prompt_answer", sceneId, { answer: "continue", vars });
+    if (pendingTarget) goTo(pendingTarget, vars, image, overlay);
+  }
+
+  // Eingabefelder im Text sind Pflicht: weiter erst, wenn etwas eingetippt ist.
+  const inputMissing =
+    !!scene &&
+    scene.text.some(
+      (block) =>
+        block.input !== undefined &&
+        checkCondition(block.if, vars) &&
+        String(vars[block.input] ?? "").trim() === "",
+    );
+
+  // Tastatur: 1 bis 9 wählen die Knöpfe einer Szene oder der Prompt-Seite, wie ein Klick.
+  // Der Checkpoint-Knopf hat bewusst keine Taste.
+  const numberKey = useRef<(index: number) => boolean>(() => false);
+  numberKey.current = (index) => {
+    if (phase === "scene" && scene) {
+      const choice = scene.choices[index];
+      if (!choice || inputMissing) return false;
+      handleChoice(choice);
+      return true;
+    }
+    if (phase === "prompt") {
+      if (index === 0) promptBack();
+      else if (index === 1) promptContinue();
+      else return false;
+      return true;
+    }
+    return false;
+  };
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      if (!/^[1-9]$/.test(e.key)) return;
+      if (numberKey.current(Number(e.key) - 1)) e.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const varsPanel = preview ? <VarsPanel vars={vars} version={version} /> : null;
 
   if (phase === "consent") {
@@ -302,27 +388,12 @@ export function Player({
         <div className="page">
           <p className="page-text">{meta.prompt}</p>
           <div className="choices">
-            <button
-              className="choice-button"
-              onClick={() => {
-                logEvent("prompt_answer", sceneId, { answer: "back", vars });
-                if (checkpoint) {
-                  returnToCheckpoint();
-                } else if (pendingTarget) {
-                  // Ohne gesetzten Checkpoint gibt es nichts, wohin man zurück könnte.
-                  goTo(pendingTarget, vars, image, overlay);
-                }
-              }}
-            >
+            <button className="choice-button" onClick={promptBack}>
+              <span className="choice-key">1</span>
               {meta.promptBack}
             </button>
-            <button
-              className="choice-button"
-              onClick={() => {
-                logEvent("prompt_answer", sceneId, { answer: "continue", vars });
-                if (pendingTarget) goTo(pendingTarget, vars, image, overlay);
-              }}
-            >
+            <button className="choice-button" onClick={promptContinue}>
+              <span className="choice-key">2</span>
               {meta.promptContinue}
             </button>
           </div>
@@ -382,17 +453,15 @@ export function Player({
   }
 
   const { meta } = story;
-  // Eingabefelder im Text sind Pflicht: weiter erst, wenn etwas eingetippt ist.
-  const inputMissing = scene.text.some(
-    (block) =>
-      block.input !== undefined &&
-      checkCondition(block.if, vars) &&
-      String(vars[block.input] ?? "").trim() === "",
-  );
   return (
-    <div className="player">
+    <div className="player" style={{ width: frame.width + 32 }}>
       <div className="image-wrap">
-        <SceneImage src={effectiveImage} overlay={effectiveOverlay} />
+        <SceneImage
+          src={effectiveImage}
+          overlay={effectiveOverlay}
+          frame={frame}
+          onNativeSize={updateNativeSize}
+        />
         {version !== "A" && (
           <button
             className={"checkpoint-button" + (checkpoint ? " checkpoint-active" : "")}
@@ -423,6 +492,7 @@ export function Player({
               disabled={inputMissing}
               onClick={() => handleChoice(choice)}
             >
+              {i < 9 && <span className="choice-key">{i + 1}</span>}
               {interpolate(choice.label, vars)}
             </button>
           ))}

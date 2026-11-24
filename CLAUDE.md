@@ -55,6 +55,18 @@ kein Scrollen über mehrere Bildschirme.
   160 x 90, also 16:9 bei derselben Pixelgrösse wie ein 160 x 120-Bild; Figuren etwa 20 Pixel hoch, Tiere 10 bis 12;
   kleine Palette). Der Player skaliert Bilder ganzzahlig und ohne Glättung hoch (`image-rendering:
   pixelated`), damit die Pixel scharf bleiben. Kein Filter, kein Rahmen.
+- So wird die Vergrösserung gewählt: der grösste ganzzahlige Faktor (in Geräte-Pixeln, damit es auch bei
+  125 % oder 150 % Windows-Skalierung scharf bleibt), bei dem das Bild höchstens 960 px breit ist, höchstens
+  62 % der Fensterhöhe einnimmt und Bild plus die längste Szene der Geschichte (Text und Knöpfe; von
+  bedingten Bausteinen zählt nur der längste) ohne Scrollen auf den Bildschirm passen. Der Faktor hängt nur
+  von Fenster, Bildgrösse und Geschichte ab und springt nicht von Szene zu Szene. Die Textspalte ist
+  höchstens 40em breit. Bilder der möglichen nächsten Szenen werden im Hintergrund vorgeladen.
+- Schriften liegen im Projekt (npm-Pakete `@fontsource/...`, kein Aufruf an Google Fonts): Fliesstext in
+  Literata, Beschriftungen der Hülle (Entscheidungsknöpfe, Checkpoint-Knopf, Skalen, Fortschritt) in
+  Pixelify Sans.
+- Tastatur: die Tasten 1 bis 9 wählen die Entscheidungen einer Szene bzw. die beiden Knöpfe der
+  Prompt-Seite, wie ein Klick (nicht, solange ein Eingabefeld den Fokus hat). Die Nummern stehen klein vor
+  den Knöpfen und fehlen auf Touch-Geräten. Der Checkpoint-Knopf hat bewusst keine Taste.
 - Figuren über dem Hintergrund (optional, derzeit nicht gebraucht): Eine Szene oder ein Textbaustein kann
   zusätzlich eine `overlay`-Grafik angeben (transparentes PNG) mit Position und Grösse, zum Beispiel
   `{ "overlay": { "file": "img/figure.png", "x": 0.42, "y": 0.70, "scale": 1 } }`. `x` und `y` sind Anteile

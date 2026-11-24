@@ -6,7 +6,19 @@
   --accent: #c9a86a;
   --accent-text: #15161a;
   --image-fallback: #23252c;
+  /* Fliesstext: Leseschrift. Beschriftungen der Hülle (Knöpfe, Checkpoint, Fortschritt): Pixelschrift. */
+  --text-font: "Literata", Georgia, "Times New Roman", serif;
+  --ui-font: "Pixelify Sans", system-ui, sans-serif;
   color-scheme: dark;
+}
+
+/* Sichtbarer Fokus für Tastaturbedienung */
+button:focus-visible,
+a:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 * {
@@ -19,7 +31,7 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--text-font);
   font-size: 18px;
   line-height: 1.6;
 }
@@ -45,8 +57,15 @@ body {
   min-height: 100vh;
 }
 
+/* Spielszene: so breit wie das ganzzahlig vergrösserte Bild (Breite setzt der Player). */
+.player {
+  max-width: 100%;
+  padding-top: max(16px, 3vh);
+}
+
 .image-wrap {
   position: relative;
+  align-self: flex-start;
 }
 
 /* Checkpoint-Knopf (nur B und C): oben rechts über dem Bild, halbtransparent, immer lesbar */
@@ -56,6 +75,7 @@ body {
   right: 10px;
   z-index: 2;
   font: inherit;
+  font-family: var(--ui-font);
   font-size: 0.85rem;
   padding: 0.35rem 0.75rem;
   border-radius: 4px;
@@ -124,8 +144,10 @@ body {
 .scene-body {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding-top: 1.5rem;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  /* angenehme Zeilenlänge, auch wenn das Bild breiter ist */
+  max-width: 40em;
 }
 
 .scene-text {
@@ -147,6 +169,9 @@ body {
 
 .choice-button {
   font: inherit;
+  font-family: var(--ui-font);
+  font-size: 1.05rem;
+  line-height: 1.4;
   text-align: left;
   padding: 0.6rem 1rem;
   background: var(--surface);
@@ -164,6 +189,20 @@ body {
 .choice-button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* Taste zur Entscheidung (1 bis 9); auf Touch-Geräten ohne Tastatur ausgeblendet */
+.choice-key {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-right: 0.6rem;
+  color: var(--muted);
+}
+
+@media (hover: none) {
+  .choice-key {
+    display: none;
+  }
 }
 
 /* choose: anklickbare Wörter im Fliesstext */
@@ -230,6 +269,7 @@ body {
 
 .scale-button {
   font: inherit;
+  font-family: var(--ui-font);
   min-width: 2.4rem;
   padding: 0.35rem 0;
   background: var(--surface);
@@ -257,6 +297,7 @@ body {
 }
 
 .q-progress {
+  font-family: var(--ui-font);
   font-size: 0.85rem;
   color: var(--muted);
 }

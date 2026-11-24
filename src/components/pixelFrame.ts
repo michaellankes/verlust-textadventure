@@ -1,0 +1,185 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Scene, Story } from "../types";
+
+/** Grösse der Bildfläche im Player. */
+export interface Frame {
+  /** CSS-Pixel */
+  width: number;
+  height: number;
+  /** Ganzzahliger Faktor in Geräte-Pixeln, oder null, wenn das Bild nicht einmal 1:1 passt. */
+  scale: number | null;
+}
+
+/** Höchstens so breit wird das Bild (CSS-Pixel). */
+export const MAX_IMAGE_WIDTH = 960;
+/** Anteil der Fensterhöhe, den das Bild höchstens einnimmt. */
+export const IMAGE_HEIGHT_SHARE = 0.62;
+/** Passt selbst das kleinste Bild nicht zur längsten Szene, bekommt das Bild höchstens diesen Anteil. */
+const FALLBACK_HEIGHT_SHARE = 0.4;
+/** Seitenränder des Players links und rechts zusammen (CSS-Pixel). */
+const GUTTER = 32;
+
+interface Viewport {
+  w: number;
+  h: number;
+  dpr: number;
+}
+
+/**
+ * Wählt den grössten ganzzahligen Vergrösserungsfaktor, bei dem
+ * - das Bild in die verfügbare Breite und in den Höhenanteil passt und
+ * - Bild plus die längste Szene der Geschichte (Text und Knöpfe) auf einen Bildschirm passen.
+ * Gerechnet wird in Geräte-Pixeln: bei 125 % oder 150 % Windows-Skalierung landet jeder
+ * Bildpixel trotzdem auf gleich vielen Bildschirmpunkten. Der Faktor hängt nur vom Fenster
+ * und von der Geschichte ab, die Bildgrösse springt also nicht von Szene zu Szene.
+ */
+export function frameSize(
+  nativeW: number,
+  nativeH: number,
+  vp: Viewport,
+  tallestBody?: (imageWidth: number) => number,
+): Frame {
+  const availW = Math.max(1, Math.min(MAX_IMAGE_WIDTH, vp.w - GUTTER));
+  const availH = Math.max(1, vp.h * IMAGE_HEIGHT_SHARE);
+  const kMax = Math.floor(Math.min((availW * vp.dpr) / nativeW, (availH * vp.dpr) / nativeH));
+  if (kMax < 1) {
+    // Sehr grosses Bild oder sehr kleines Fenster: fliessend verkleinern statt abschneiden.
+    const width = Math.min(availW, (availH * nativeW) / nativeH);
+    return { width, height: (width * nativeH) / nativeW, scale: null };
+  }
+  const at = (k: number): Frame => ({
+    width: (k * nativeW) / vp.dpr,
+    height: (k * nativeH) / vp.dpr,
+    scale: k,
+  });
+  if (!tallestBody) return at(kMax);
+  const margins = Math.max(16, vp.h * 0.03) + 16;
+  for (let k = kMax; k >= 1; k--) {
+    const f = at(k);
+    if (f.height + tallestBody(f.width) + margins <= vp.h) return f;
+  }
+  const kFallback = Math.floor((vp.h * FALLBACK_HEIGHT_SHARE * vp.dpr) / nativeH);
+  return at(Math.max(1, Math.min(kMax, kFallback)));
+}
+
+/**
+ * Höhe des längsten Szenentexts samt Knöpfen bei gegebener Bildbreite, gemessen mit
+ * denselben CSS-Klassen wie im Spiel. Bedingte Bausteine: nur der längste einer Szene
+ * zählt mit (meist schliessen sie sich gegenseitig aus). Variablen zählen als 8 Zeichen.
+ */
+export function measureTallestScene(scenes: Scene[], width: number): number {
+  const body = document.createElement("div");
+  body.className = "scene-body";
+  Object.assign(body.style, {
+    position: "absolute",
+    visibility: "hidden",
+    pointerEvents: "none",
+    left: "0",
+    top: "0",
+    width: `${width}px`,
+  });
+  const text = document.createElement("p");
+  text.className = "scene-text";
+  const choices = document.createElement("div");
+  choices.className = "choices";
+  body.append(text, choices);
+  document.body.append(body);
+  let tallest = 0;
+  for (const scene of scenes) {
+    const conditional = scene.text
+      .filter((b) => b.if && b.say)
+      .sort((a, b) => (b.say?.length ?? 0) - (a.say?.length ?? 0))[0];
+    text.replaceChildren();
+    for (const block of scene.text) {
+      if (block.if && block !== conditional) continue;
+      if (block.say) text.append(block.say.replace(/\{[^}]+\}/g, "XXXXXXXX"));
+      if (block.choose) text.append(block.options?.join(" / ") ?? "");
+      if (block.input !== undefined) {
+        const input = document.createElement("input");
+        input.className = "inline-input";
+        text.append(input);
+      }
+    }
+    choices.replaceChildren(
+      ...scene.choices.map((choice, i) => {
+        const button = document.createElement("button");
+        button.className = "choice-button";
+        const key = document.createElement("span");
+        key.className = "choice-key";
+        key.textContent = String(i + 1);
+        button.append(key, choice.label.replace(/\{[^}]+\}/g, "XXXXXXXX"));
+        return button;
+      }),
+    );
+    tallest = Math.max(tallest, body.getBoundingClientRect().height);
+  }
+  body.remove();
+  return tallest;
+}
+
+function readViewport(): Viewport {
+  return { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 };
+}
+
+/** Bildfläche passend zu Fenster und Geschichte; rechnet bei Grössen- oder Zoomänderung neu. */
+export function usePixelFrame(nativeW: number, nativeH: number, story: Story): Frame {
+  const [vp, setVp] = useState<Viewport>(readViewport);
+  const [fontsReady, setFontsReady] = useState(false);
+
+  useEffect(() => {
+    const update = () =>
+      setVp((prev) => {
+        const next = readViewport();
+        return prev.w === next.w && prev.h === next.h && prev.dpr === next.dpr ? prev : next;
+      });
+    // resize deckt Fenstergrösse und Browser-Zoom ab; der ResizeObserver zusätzlich Fälle,
+    // in denen sich der sichtbare Bereich ohne resize-Ereignis ändert.
+    window.addEventListener("resize", update);
+    const observer = new ResizeObserver(update);
+    observer.observe(document.documentElement);
+    void document.fonts?.ready.then(() => setFontsReady(true));
+    return () => {
+      window.removeEventListener("resize", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  // Gemessene Höhen je Bildbreite; neu, wenn sich Geschichte oder Schriften ändern.
+  const cache = useRef(new Map<number, number>());
+  useMemo(() => cache.current.clear(), [story, fontsReady]);
+
+  return useMemo(
+    () =>
+      frameSize(nativeW, nativeH, vp, (width) => {
+        const key = Math.round(width);
+        let h = cache.current.get(key);
+        if (h === undefined) {
+          h = measureTallestScene(story.scenes, width);
+          cache.current.set(key, h);
+        }
+        return h;
+      }),
+    [nativeW, nativeH, vp, story, fontsReady],
+  );
+}
+
+/** Erstes Bild der Geschichte, um die Bildgrösse schon vor der ersten Szene zu kennen. */
+export function firstImage(story: Story): string | null {
+  for (const scene of story.scenes) {
+    if (scene.image) return scene.image;
+    for (const block of scene.text) if (block.image) return block.image;
+  }
+  return null;
+}
+
+const preloaded = new Set<string>();
+
+/** Lädt Bilder im Hintergrund vor, damit beim Szenenwechsel nichts aufblitzt. */
+export function preloadImages(files: (string | null | undefined)[]): void {
+  for (const file of files) {
+    if (!file || preloaded.has(file)) continue;
+    preloaded.add(file);
+    const img = new Image();
+    img.src = file;
+  }
+}
