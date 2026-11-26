@@ -459,8 +459,10 @@ shapes, quiet and lonely.
   („The first snow comes“). Vorne steht dann `01_road_frost.png`.
 - **`04_house.png`** zeigt warmes Licht in einem Fenster. Der Text sagt aber, dass niemand da ist und der Ofen
   kalt ist („The ash in the stove is cold“); das Feuer macht man erst in `s04_house_4` selbst. Das Licht
-  legt nahe, dass jemand zu Hause ist. Wer das ändern will, nimmt den bisherigen Prompt und ersetzt „warm
-  orange firelight glows in one window“ durch „all windows are dark“.
+  legt nahe, dass jemand zu Hause ist. **Erledigt:** Fenster, offene Tür und der Lichtfleck auf dem Schnee
+  davor sind im PNG mit Farben der Palette abgedunkelt; sonst ist das Bild unverändert. Wer es lieber neu
+  erzeugt, nimmt den bisherigen Prompt und ersetzt „warm orange firelight glows in one window“ durch „all
+  windows are dark“.
 
 ## Bewusst ohne eigenes Bild
 
