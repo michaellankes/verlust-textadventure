@@ -7,25 +7,43 @@ Ein Bild bleibt im Spiel stehen, bis eine Szene oder ein Textbaustein ein neues 
 nicht, welche Szene ein Bild braucht, sondern wo das stehende Bild nicht mehr zum Text passt oder wo ein
 neues Bild beim Hineinversetzen hilft.
 
-## Aktueller Stand: alle 31 Bilder aus einem Guss
+## Aktueller Stand: leere Hintergründe plus feste Figur und fester Hund
 
-Die erste Bildserie mischte zwei Bildsprachen (flächig und ruhig gegen kleinteilig), man sah, dass die
-Bilder nicht von einer Hand stammen. Deshalb sind alle 31 Bilder neu erzeugt, mit **einem** Verfahren:
+Wenn die KI Figur und Hund in jedem Bild neu zeichnet, sehen sie jedes Mal anders aus (Fellfarbe,
+Proportionen, Grössenverhältnis), und weil jeder Prompt „seen from behind“ verlangte, wandte sich die Figur
+oft vom Hund ab. Deshalb entstehen die Bilder jetzt in zwei Teilen:
 
-- Retro Diffusion, RD Pro, Stil „Default“, 160 × 90, für alle dieselbe Seed-Zahl (867258166), Palette aus
-  `06_market.png` (die 16 Farben, die alle Bilder verwenden).
-- Jeder Prompt endet mit demselben Stilblock, der die flächige, ruhige Bildsprache festlegt; pro Szene
-  höchstens drei Gegenstände. Figur und Hund sind in jedem Prompt gleich beschrieben.
-- Bilder, die zusammengehören, haben ihr Gegenstück als Referenzbild: Strasse Frost/Schnee, Bus mit und
-  ohne Hund, Haus und Ofen mit und ohne Hund. `10_river_empty.png` ist aus `10_river.png` retuschiert,
-  damit die Ansicht gleich bleibt.
-- Kontrolle: alle Bilder nur in den 16 Farben; Detaildichte (Anteil der Farbwechsel zwischen
-  Nachbarpixeln) 6 bis 33 %, im Mittel 15 %; vorher 9 bis 43 %.
+1. **Leere Hintergründe** (ohne Menschen und Tiere) aus Retro Diffusion: RD Pro, Stil „Default“, 160 × 90,
+   Seed 867258166, Palette aus `06_market.png`, derselbe Stilblock am Ende jedes Prompts. Sie liegen in
+   [`tools/bilder/hintergruende/`](../tools/bilder/hintergruende/). Zusammengehörige Szenen teilen sich einen
+   Hintergrund: die ganze Wegserie (`bg_way.png`), Bus mit und ohne Hund, Haus am Ende, Ofen.
+   `bg_river.png` ist der retuschierte leere Fluss.
+2. **Figur und Hund** sind einmal von Hand als Pixel gezeichnet, in festen Posen und zwei Grössen
+   ([`tools/bilder/sprites.mjs`](../tools/bilder/sprites.mjs)): draussen Figur 20 Pixel, Hund etwa 9 Pixel
+   hoch; in nahen Innenräumen Figur 30, Hund etwa 12 Pixel. Nur Farben aus der Palette. Wo beide zusammen
+   sind, wenden sie sich einander zu; die Figur ist dann schräg von hinten zu sehen, das Gesicht bleibt
+   unter der Kapuze.
+3. **Zusammensetzen:** [`tools/bilder/scenes.mjs`](../tools/bilder/scenes.mjs) legt pro Szene fest, welcher
+   Hintergrund, welche Posen, wo und in welche Richtung. In dunklen Szenen bekommen die Umrisse eine
+   hellere Kante (`glow`), damit Figur und Hund nicht verschwinden. Ein Aufruf erzeugt alle Bilder neu:
 
-Alle Prompts, Referenzen und Einstellungen stehen in [`bild_prompts.json`](bild_prompts.json). Wer ein Bild
-ersetzt, nimmt denselben Prompt und dieselben Einstellungen, dann passt es zu den anderen. Die Abschnitte
-unten (Regeln, Begründungen, welches Bild an welche Szene) gelten weiter; die Prompts weiter unten sind die
-der ersten Serie und nur noch zur Nachvollziehbarkeit da.
+   ```
+   node tools/bilder/scenes.mjs              (alle)
+   node tools/bilder/scenes.mjs 07_way_3     (nur diese Szene)
+   ```
+
+   Die Ergebnisse landen direkt in `public/img/`, unter den Namen, die `story.json` schon verwendet.
+
+Ohne Figur und Hund und deshalb unverändert: `02_bowl.png`, `08_wall.png`, `10_river_empty.png`.
+
+**Etwas ändern:** Position oder Richtung in `scenes.mjs` anpassen (x und y sind die linke untere Ecke des
+Sprites in Bildpixeln, `flip: true` spiegelt) und das Skript laufen lassen. Eine Pose ändern: die Zeilen in
+`sprites.mjs` bearbeiten; ein Zeichen ist ein Pixel, die Buchstaben stehen oben in `COLORS`. Einen
+Hintergrund ersetzen: neues 160 × 90-Bild ohne Menschen und Tiere unter demselben Namen nach
+`tools/bilder/hintergruende/` legen.
+
+Die Prompts der KI-Bilder davor stehen in [`bild_prompts.json`](bild_prompts.json) und weiter unten. Die
+Abschnitte unten (Regeln, Begründungen, welches Bild an welche Szene) gelten weiter.
 
 ## Regeln für alle Bilder
 
