@@ -314,13 +314,24 @@ export function Player({
         String(vars[block.input] ?? "").trim() === "",
     );
 
+  // Wer auf einen grauen Knopf klickt (oder seine Taste drückt), landet im leeren Pflichtfeld.
+  const sceneBodyRef = useRef<HTMLDivElement>(null);
+  function focusEmptyInput(): boolean {
+    const empty = [...(sceneBodyRef.current?.querySelectorAll<HTMLInputElement>(".inline-input") ?? [])].find(
+      (input) => input.value.trim() === "",
+    );
+    empty?.focus();
+    return !!empty;
+  }
+
   // Tastatur: 1 bis 9 wählen die Knöpfe einer Szene oder der Prompt-Seite, wie ein Klick.
   // Der Checkpoint-Knopf hat bewusst keine Taste.
   const numberKey = useRef<(index: number) => boolean>(() => false);
   numberKey.current = (index) => {
     if (phase === "scene" && scene) {
       const choice = scene.choices[index];
-      if (!choice || inputMissing) return false;
+      if (!choice) return false;
+      if (inputMissing) return focusEmptyInput();
       handleChoice(choice);
       return true;
     }
@@ -483,14 +494,15 @@ export function Player({
           <div className="checkpoint-toast">{meta.checkpointMessage}</div>
         )}
       </div>
-      <div className="scene-body">
+      <div className="scene-body" ref={sceneBodyRef}>
         <TextBlocks
           blocks={scene.text}
           vars={vars}
           onSetVariable={setVariable}
           onCommitInput={commitInput}
         />
-        <div className="choices">
+        {/* Graue Knöpfe lassen Klicks durch (pointer-events: none), damit hier das leere Feld den Fokus bekommt. */}
+        <div className="choices" onClick={() => inputMissing && focusEmptyInput()}>
           {scene.choices.map((choice, i) => (
             <button
               key={i}

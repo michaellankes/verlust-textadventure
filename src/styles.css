@@ -283,6 +283,22 @@ body {
   border-bottom-color: var(--text);
 }
 
+/* Leeres Pflichtfeld: deutlich sichtbar, damit niemand vor grauen Knöpfen hängen bleibt */
+.inline-input-empty {
+  background: rgba(201, 168, 106, 0.14);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.inline-input::placeholder {
+  color: var(--accent);
+  opacity: 0.75;
+}
+
+/* Graue Knöpfe lassen den Klick zur Knopfleiste durch; die setzt den Cursor ins leere Feld. */
+.choices .choice-button:disabled {
+  pointer-events: none;
+}
+
 /* Survey: Items mit Skala 1 bis N */
 .survey-page {
   gap: 2rem;

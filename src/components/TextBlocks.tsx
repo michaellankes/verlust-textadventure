@@ -47,12 +47,14 @@ export function TextBlocks({
 
         if (block.input) {
           const varName = block.input;
+          const value = String(vars[varName] ?? "");
           return (
             <input
               key={i}
-              className="inline-input"
+              // Leeres Pflichtfeld (nur Leerzeichen zählen als leer) wird hervorgehoben.
+              className={"inline-input" + (value.trim() === "" ? " inline-input-empty" : "")}
               type="text"
-              value={String(vars[varName] ?? "")}
+              value={value}
               placeholder={block.placeholder ?? ""}
               onChange={(e) => onSetVariable(varName, e.target.value)}
               onBlur={() => onCommitInput(varName)}

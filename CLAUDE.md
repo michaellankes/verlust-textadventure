@@ -223,7 +223,8 @@ Regeln zum Format:
   den Baustein nur, wenn die Bedingung stimmt. In jedem Text kann `{variablenname}` stehen und wird ersetzt.
 - Ein doppelter Zeilenumbruch (`\n\n`) in einem `say`-Baustein wird als Absatz angezeigt.
 - Eingabefelder (`input`) sind Pflicht: Die Knöpfe zur nächsten Szene sind erst aktiv, wenn in jedem
-  sichtbaren Eingabefeld der Szene etwas steht (nur Leerzeichen zählen nicht).
+  sichtbaren Eingabefeld der Szene etwas steht (nur Leerzeichen zählen nicht). Ein leeres Feld ist farbig
+  hinterlegt; ein Klick auf einen grauen Knopf oder seine Zahlentaste setzt den Cursor ins erste leere Feld.
 - `if` ist ein Objekt aus Variable und Wert. Für Zahlen gibt es `gte` und `lte`. Mehrere Bedingungen in einem
   `if` gelten als UND. Mehr Logik braucht es nicht.
 - `choices` sind Knöpfe unter dem Text. `effects` addieren auf Zahlen oder setzen Text. `next` ist entweder
