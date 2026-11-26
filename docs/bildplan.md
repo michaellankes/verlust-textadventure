@@ -23,31 +23,38 @@ neues Bild beim Hineinversetzen hilft.
 4. **Die Figur von hinten oder von weitem, ohne Gesicht.** So wie in den bisherigen Bildern. Alle Spielenden
    sollen sich darin wiederfinden können.
 5. **Der Hund sieht überall gleich aus.** Das ist bei KI-Bildern am schwierigsten und für die Bindung an den
-   Hund am wichtigsten. Dafür die feste Beschreibung unten wörtlich in jede Anweisung übernehmen.
+   Hund am wichtigsten. Dafür die festen Bausteine unten wörtlich in jeden Prompt übernehmen.
 6. **Keine lesbare Schrift im Bild.** Zettel, Zeitung, Wandzeichnung und Schild bleiben unleserlich. Der Text
    sagt ausdrücklich, dass man sie nicht liest oder nicht lesen kann.
 7. **Einheitlich machen:** jedes Bild im Editor unter „Bilder umrechnen“ auf 160 × 90 bringen, mit derselben
    festen Palette. So passen auch Bilder aus verschiedenen KI-Durchläufen zusammen.
 
-## Feste Beschreibungen für die KI-Anweisungen
+## Feste Bausteine für die Prompts
 
-In jede Anweisung wörtlich übernehmen, damit Figur und Hund gleich bleiben. Englisch, weil die meisten
-Bildmodelle damit verlässlicher arbeiten.
+Die ersten 12 Bilder sind mit Retro Diffusion und Prompts nach demselben Muster entstanden. Damit alles
+zusammenpasst, kehren diese Sätze in jedem Prompt wörtlich wieder:
 
-**Stil**
+| Baustein | Wortlaut |
+| --- | --- |
+| Figur | `One small lone figure seen from behind ..., long dark coat, hood up.` |
+| Hund | `a thin brown dog` |
+| Schluss | `Wide empty space, few objects, large flat shapes, quiet and lonely.` |
 
-> Low-resolution pixel art landscape, 16:9, muted desaturated palette of grey-blue, olive and dusty rose,
-> no pure black, no pure white, soft winter light, painterly horizontal clusters of pixels, no outlines,
-> no text, no lettering.
+Dazu jedes Mal dieselben Einstellungen in Retro Diffusion wie bei den ersten 12 Bildern (Modell, Stil,
+Grösse 160 × 90, Palette). Wenn eine Seed-Zahl einstellbar ist, für die Wegserie (Abschnitt 5) immer dieselbe
+nehmen, das hält den Bildaufbau gleich.
 
-**Figur**
+## Benennung, damit nichts durcheinanderkommt
 
-> A lone small figure in a long dark hooded coat with a shoulder bag, seen from behind or from the side,
-> face never visible, about one fifth of the image height.
-
-**Hund**
-
-> A thin medium-sized dog with a short plain brown coat, no collar, about half the height of the figure.
+- **Endgültige Namen** stehen unten bei jedem Bild und in der Checkliste am Ende. Kleinbuchstaben, keine
+  Leerzeichen. Die Zahl vorne ist das Kapitel und entspricht dem Anfang der Szenen-ID (`s03_bus_2` →
+  `03_...`). So sortiert der Ordner die Bilder in der Reihenfolge der Geschichte.
+- **Entwürfe** liegen nicht im Repo, sondern in einem eigenen Ordner, etwa `Desktop/south_entwuerfe/`. Sie
+  heissen wie das Ziel plus Nummer: `03_bus_seat__v1.png`, `03_bus_seat__v2.png` und so weiter. Gleich nach
+  dem Herunterladen umbenennen, nicht erst später.
+- **Nur der gewählte Entwurf** kommt nach `public/img/`, umbenannt auf den endgültigen Namen ohne `__v…`.
+- **Ein vorhandenes Bild ersetzen:** neue Datei mit demselben Namen nach `public/img/` legen. Die Geschichte
+  muss dann nicht geändert werden.
 
 ## Die neuen Bilder
 
@@ -219,6 +226,242 @@ wollen und in der Methode erwähnen.
 Beide Bilder sollten denselben Raum zeigen. Die letzten Bilder vor dem Fragebogen wirken am stärksten nach;
 deshalb entweder beide Enden mit Innenbild oder keines.
 
+## Prompts zum Kopieren
+
+Im selben Muster wie die ersten 12 Prompts. Ein Block pro Bild; der Name darüber ist der endgültige
+Dateiname.
+
+### `01_road_frost.png`
+
+Am besten als Abwandlung von `01_road.png` erzeugen (Bild-zu-Bild, falls Retro Diffusion das anbietet), damit
+es dieselbe Strasse bleibt.
+
+```text
+A straight empty country road between two rows of bare winter trees. Two
+abandoned cars stand at the roadside with open doors. One small lone figure
+seen from behind walks down the middle of the road, long dark coat, hood up.
+White frost on the grass and on the road, no snow on the ground, no
+snowflakes in the air. Low heavy grey sky, cold flat dull morning light.
+Wide empty space, few objects, large flat shapes, quiet and lonely.
+```
+
+### `01_sign.png`
+
+```text
+A road sign on a metal post where a narrow field path leaves an empty
+country road. A rain-soaked sheet of paper is taped over the sign, the
+writing washed out and unreadable, only a dark arrow is visible. Bare frosty
+fields, far away the small roofs of a village. One small lone figure seen
+from behind stands in front of the sign, long dark coat, hood up. Low grey
+sky, no snow, flat dull morning light. Wide empty space, few objects, large
+flat shapes, quiet and lonely.
+```
+
+### `02_shop.png`
+
+```text
+Inside a small dim petrol station shop. The shelves have been pushed over,
+empty packaging lies on the floor. A counter with a folded newspaper on it,
+a fridge with a small paper note on its door. Through the open shop door
+grey daylight and a few snowflakes outside. One small lone figure seen from
+behind stands among the fallen shelves, long dark coat, hood up. No animals,
+no dog bowl. Cold grey light, deep shadows. Few objects, large flat shapes,
+quiet and lonely.
+```
+
+### `02_bowl.png` (optional)
+
+```text
+The floor beside the open door of a small petrol station shop, seen from
+close up. An empty metal dog bowl stands on the floor. Through the open door
+the empty road, grey sky and a few snowflakes. No animals, no people. Cold
+grey light. Few objects, large flat shapes, quiet and lonely.
+```
+
+### `03_bus_seat.png`
+
+Blick aus den Augen der Figur, deshalb ohne Figur im Bild. Der Hund liegt ruhig da, ohne erkennbare Stimmung,
+weil die Spielenden in dieser Szene selbst wählen, wie er reagiert.
+
+```text
+Inside an empty city bus, seen from the open front door. A thin brown dog
+lies on the driver's seat, calm, head slightly raised, looking toward the
+viewer. Next to him lies a worn rucksack. A little snow has blown in over
+the first step. Cold grey daylight through the bus windows. Few objects,
+large flat shapes, quiet and lonely.
+```
+
+### Wegserie: `03_way_1.png`, `05_way_2.png`, `07_way_3.png`, `08_way_4.png`, `10_way_alone.png`
+
+Alle fünf beginnen mit demselben Satz zum Bildaufbau. Nur der zweite Teil ändert sich. Wenn möglich dieselbe
+Seed-Zahl verwenden, oder die späteren Bilder als Abwandlung von `03_way_1.png` erzeugen.
+
+`03_way_1.png`
+
+```text
+An empty straight country road leads south across flat white fields to a
+low horizon, a few bare trees, a wooden fence along the left side, the road
+in the middle of the image. One small lone figure seen from behind walks on
+the road, long dark coat, hood up. A thin brown dog follows several steps
+behind the figure, head low. Late afternoon, a thin layer of snow, the light
+is fading, dusky grey-blue sky. Wide empty space, few objects, large flat
+shapes, quiet and lonely.
+```
+
+`05_way_2.png`
+
+```text
+An empty straight country road leads south across flat white fields to a
+low horizon, a few bare trees, a wooden fence along the left side, the road
+in the middle of the image. One small lone figure seen from behind walks on
+the road, long dark coat, hood up. A thin brown dog walks close beside the
+figure, on the side away from the wind. Strong wind, snow blowing sideways
+across the road, grey sky, flat daylight. Wide empty space, few objects,
+large flat shapes, quiet and lonely.
+```
+
+`07_way_3.png`
+
+Der Hund sitzt, damit seine Vorderpfote nicht auffällt (je nach Weg hat er einen Verband oder nicht).
+
+```text
+An empty straight country road leads south across flat white fields to a
+low horizon, a few bare trees, a wooden fence along the left side, the road
+in the middle of the image. One small lone figure seen from behind has
+stopped on the road and drinks from a bottle, long dark coat, hood up. A
+thin brown dog sits on the road in front of the figure and looks up at the
+bottle. Before noon, deep snow on the fields, no wind, pale grey sky. Wide
+empty space, few objects, large flat shapes, quiet and lonely.
+```
+
+`08_way_4.png`
+
+```text
+An empty straight country road leads south across flat white fields to a
+low horizon, a few bare trees, a wooden fence along the left side, the road
+in the middle of the image. One small lone figure seen from behind walks on
+the road, long dark coat, hood up. A thin brown dog walks right beside the
+figure, the figure's hand rests on the dog's head. Afternoon, the snowfall
+has stopped, deep snow, a thin lighter strip in the grey sky. Wide empty
+space, few objects, large flat shapes, quiet and lonely.
+```
+
+`10_way_alone.png`
+
+```text
+An empty straight country road leads south across flat white fields to a
+low horizon, a few bare trees, a wooden fence along the left side, the road
+in the middle of the image. One small lone figure seen from behind walks on
+the road alone, long dark coat, hood up, hands in the coat pockets. No
+animals. Deep snow, no wind, pale grey sky, flat daylight. Wide empty space,
+few objects, large flat shapes, quiet and lonely.
+```
+
+### `04_kitchen.png`
+
+```text
+Inside a dark cold farmhouse kitchen in the evening. A cold iron stove with
+no fire, a wooden cupboard beside it, a wall calendar, a table with two
+chairs. Through the window heavy snowfall in the dusk. One small lone figure
+seen from behind stands in the kitchen doorway, long dark coat, hood up. A
+thin brown dog walks across the room. No fire, no lamp, dim blue-grey light
+from the window. Few objects, large flat shapes, quiet and lonely.
+```
+
+### `05_snow_run.png`
+
+Hier bewusst ein anderer Schluss: Das ist der einzige fröhliche Moment der Geschichte.
+
+```text
+A wide village street on a bright winter morning, fresh untouched snow
+everywhere. A thin brown dog runs in a wide curve through the snow and
+leaves a looping track behind him. One small lone figure seen from behind
+stands in the open front door of a house, long dark coat, hood up. The
+snowfall has stopped, pale bright sky. Wide empty space, few objects, large
+flat shapes, quiet, a brief moment of joy.
+```
+
+### `07_barn_inside.png`
+
+```text
+Inside an old wooden barn at dusk, full of loose hay. A feeding trough with
+empty chains hanging from it. An old radio hangs from a nail on a wooden
+post. Through the open barn door the snowy dusk outside. One small lone
+figure seen from behind stands in the hay, long dark coat, hood up. A thin
+brown dog sniffs at the hay. Dim blue-grey light. Few objects, large flat
+shapes, quiet and lonely.
+```
+
+### `07_hollows.png`
+
+```text
+Inside a dark barn at night. In the hay there are two hollows side by side.
+In the larger hollow a thin brown dog lies curled up asleep, nose under his
+tail. The second hollow next to it is small and empty. Very little light,
+deep blue darkness, a faint pale glow through a gap in the wooden wall. Few
+objects, large flat shapes, quiet and lonely.
+```
+
+### `08_wall.png`
+
+```text
+Under a concrete road bridge. On the grey concrete wall a simple drawing
+made with a burnt stick: an arrow, and a bridge with a gap in the middle,
+an unreadable scribble below it. On the ground in front of the wall a ring
+of stones with cold ash, and next to it one small child's shoe. Outside the
+underpass snow blows sideways. No people, no animals, no readable letters.
+Dim grey light. Few objects, large flat shapes, quiet and lonely.
+```
+
+### `10_river_empty.png`
+
+Am besten nicht neu erzeugen, sondern aus `10_river.png` Figur und Hund entfernen, damit die Ansicht exakt
+gleich bleibt. Das geht in jedem Pixelprogramm oder durch Claude. Falls doch neu:
+
+```text
+A wide brown river in winter with ice along both banks. A concrete motorway
+bridge crosses it, the middle part of the bridge is missing, a fallen metal
+sign mast lies across the gap. The snowy near bank is empty. No people, no
+animals. Grey morning sky, deep snow. Wide empty space, few objects, large
+flat shapes, quiet and lonely.
+```
+
+### `11_stove_without.png` und `11_stove_with.png` (optional, dann beide)
+
+Beide zeigen denselben Raum; am besten das zweite als Abwandlung des ersten erzeugen.
+
+`11_stove_without.png`
+
+```text
+Inside a small bare room of a farmhouse in the afternoon. An iron stove with
+a fire burning, warm orange light on the wooden floor. One small lone figure
+seen from behind sits on the floor in front of the stove, long dark coat,
+hood up. Through the window the white empty road runs on between snowy
+fields. No animals. Warm light inside, pale grey light outside. Few objects,
+large flat shapes, quiet and lonely.
+```
+
+`11_stove_with.png`
+
+```text
+Inside a small bare room of a farmhouse in the afternoon. An iron stove with
+a fire burning, warm orange light on the wooden floor. One small lone figure
+seen from behind sits on the floor in front of the stove, long dark coat,
+hood up. A thin brown dog trots back across the floor with a single glove in
+his mouth. Through the window the white empty road runs on between snowy
+fields. Warm light inside, pale grey light outside. Few objects, large flat
+shapes, quiet and lonely.
+```
+
+### Vorhandene Bilder, die nicht ganz zum Text passen
+
+- **`01_road.png`** zeigt Schneeflocken. Das ist in Ordnung, weil es nach diesem Plan an `s01_road_6` wandert
+  („The first snow comes“). Vorne steht dann `01_road_frost.png`.
+- **`04_house.png`** zeigt warmes Licht in einem Fenster. Der Text sagt aber, dass niemand da ist und der Ofen
+  kalt ist („The ash in the stove is cold“); das Feuer macht man erst in `s04_house_4` selbst. Das Licht
+  legt nahe, dass jemand zu Hause ist. Wer das ändern will, nimmt den bisherigen Prompt und ersetzt „warm
+  orange firelight glows in one window“ durch „all windows are dark“.
+
 ## Bewusst ohne eigenes Bild
 
 - **Der Moment, in dem der Hund stirbt** (`s10_mast_death`, `s10_ford_death`): Der Text und der leere Fluss
@@ -248,6 +491,29 @@ deshalb entweder beide Enden mit Innenbild oder keines.
 
 Mit allen Bildern sind es 13 vorhandene und 18 neue, also 31. Nur die fett markierten sind 12 neue,
 zusammen 25. Das Bild wechselt dann etwa alle drei bis vier Szenen.
+
+## Checkliste
+
+Abhaken, sobald die Datei mit dem endgültigen Namen in `public/img/` liegt. Fett = wichtig.
+
+- [ ] **`01_road_frost.png`**
+- [ ] `01_sign.png`
+- [ ] `02_shop.png`
+- [ ] `02_bowl.png`
+- [ ] **`03_bus_seat.png`**
+- [ ] **`03_way_1.png`**
+- [ ] **`04_kitchen.png`**
+- [ ] **`05_snow_run.png`**
+- [ ] **`05_way_2.png`**
+- [ ] `07_barn_inside.png`
+- [ ] **`07_hollows.png`**
+- [ ] **`07_way_3.png`**
+- [ ] **`08_wall.png`**
+- [ ] **`08_way_4.png`**
+- [ ] **`10_river_empty.png`**
+- [ ] **`10_way_alone.png`**
+- [ ] `11_stove_with.png`
+- [ ] `11_stove_without.png`
 
 ## Einbau
 
