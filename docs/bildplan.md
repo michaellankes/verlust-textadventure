@@ -7,6 +7,26 @@ Ein Bild bleibt im Spiel stehen, bis eine Szene oder ein Textbaustein ein neues 
 nicht, welche Szene ein Bild braucht, sondern wo das stehende Bild nicht mehr zum Text passt oder wo ein
 neues Bild beim Hineinversetzen hilft.
 
+## Aktueller Stand: alle 31 Bilder aus einem Guss
+
+Die erste Bildserie mischte zwei Bildsprachen (flächig und ruhig gegen kleinteilig), man sah, dass die
+Bilder nicht von einer Hand stammen. Deshalb sind alle 31 Bilder neu erzeugt, mit **einem** Verfahren:
+
+- Retro Diffusion, RD Pro, Stil „Default“, 160 × 90, für alle dieselbe Seed-Zahl (867258166), Palette aus
+  `06_market.png` (die 16 Farben, die alle Bilder verwenden).
+- Jeder Prompt endet mit demselben Stilblock, der die flächige, ruhige Bildsprache festlegt; pro Szene
+  höchstens drei Gegenstände. Figur und Hund sind in jedem Prompt gleich beschrieben.
+- Bilder, die zusammengehören, haben ihr Gegenstück als Referenzbild: Strasse Frost/Schnee, Bus mit und
+  ohne Hund, Haus und Ofen mit und ohne Hund. `10_river_empty.png` ist aus `10_river.png` retuschiert,
+  damit die Ansicht gleich bleibt.
+- Kontrolle: alle Bilder nur in den 16 Farben; Detaildichte (Anteil der Farbwechsel zwischen
+  Nachbarpixeln) 6 bis 33 %, im Mittel 15 %; vorher 9 bis 43 %.
+
+Alle Prompts, Referenzen und Einstellungen stehen in [`bild_prompts.json`](bild_prompts.json). Wer ein Bild
+ersetzt, nimmt denselben Prompt und dieselben Einstellungen, dann passt es zu den anderen. Die Abschnitte
+unten (Regeln, Begründungen, welches Bild an welche Szene) gelten weiter; die Prompts weiter unten sind die
+der ersten Serie und nur noch zur Nachvollziehbarkeit da.
+
 ## Regeln für alle Bilder
 
 1. **Nur zeigen, was der Text schon gesagt hat.** Kein Hund, bevor er im Text auftaucht. Kein Ergebnis einer

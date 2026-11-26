@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "model": "RD Pro",
+    "style": "Default",
+    "size": "160 x 90",
+    "seed": 867258166,
+    "palette": "06_market.png (die 16 Farben aller Bilder)",
+    "hinweis": "{fig} und {dog} durch die Texte unten ersetzen, dann den Stilblock anhängen."
+  },
+  "style": "Minimalist pixel art, every scene painted by the same artist: large flat areas of colour, simple clear silhouettes, very little detail, no texture noise, no dithering, no small clutter, calm soft light. Wide empty space, few objects, quiet and lonely.",
+  "fig": "One small lone figure seen from behind, long dark coat, hood up, small in the image.",
+  "dog": "a thin brown dog",
+  "references": {
+    "01_road": "01_road_frost",
+    "03_bus_dog": "03_bus",
+    "11_house_with": "11_house_without",
+    "11_house_without": "11_house_with (zweiter Durchgang, damit beide Häuser gleich aussehen)",
+    "11_stove_with": "11_stove_without"
+  },
+  "retouched": {
+    "10_river_empty": "aus 10_river.png: Figur und Hund entlang der Uferneigung mit der Umgebung gefüllt (kein eigener Prompt)"
+  },
+  "prompts": {
+    "01_road_frost": "A straight empty country road between two rows of bare winter trees, two abandoned cars with open doors at the roadside. White frost on the grass, no snow, no snowflakes. Low grey morning sky. {fig}",
+    "01_sign": "A road sign on a metal post where a narrow field path leaves an empty country road, a washed-out sheet of paper taped over it with only a dark arrow visible. Bare frosty fields as large smooth flat areas, far away the small roofs of a village. Low grey morning sky, no snow. {fig}",
+    "01_road": "A straight empty country road between two rows of bare winter trees, two abandoned cars with open doors at the roadside. The first snow is falling slowly, a thin white layer on the ground. Low grey sky. {fig}",
+    "02_station": "A small petrol station by an empty country road, two fuel pumps under a flat roof, dark shop windows, the shop door open. Light snowfall, grey midday sky. {fig}",
+    "02_shop": "Inside a small dim petrol station shop: the shelves lie knocked over on the floor, a counter with a newspaper, the open door with grey daylight and snowflakes outside. No animals, no dog bowl. {fig}",
+    "02_bowl": "The floor beside the open door of a small petrol station shop, an empty metal dog bowl on the floor, through the door the empty road and light snowfall. No people, no animals.",
+    "03_bus": "A city bus stands across an empty country road, both doors open, a thin layer of snow on the ground. Grey sky, light snowfall. {fig} The figure stands a few steps away from the bus.",
+    "03_bus_dog": "A city bus stands across an empty country road, both doors open, a thin layer of snow on the ground. Grey sky, light snowfall. {fig} The figure stands a few steps away from the bus. {dog} stands on the lowest step of the front door.",
+    "03_bus_seat": "Inside an empty city bus, seen from the open front door: {dog} lies calmly on the driver's seat, head slightly raised, next to a worn rucksack. A little snow on the first step, cold grey daylight through the windows. Simple solid surfaces, few seats, no small details.",
+    "03_way_1": "An empty straight country road leads south across flat white fields to a low horizon, a wooden fence along the left side, a few bare trees, the road in the middle of the image. {fig} {dog} follows several steps behind the figure, head low. Late afternoon, thin snow, fading dusky light.",
+    "04_house": "A single small wooden house at the edge of a village at dusk, heavy snowfall, the front door open and dark inside, all windows dark, no light anywhere. {dog} sits at the open door. {fig} The figure walks toward the house. Dark blue-grey evening sky.",
+    "04_kitchen": "Inside a dark cold farmhouse kitchen in the evening: a cold iron stove, a table with two chairs, a window with snowfall outside. {dog} walks across the room. {fig} The figure stands in the doorway with its back to the viewer, face not visible. No fire, no lamp, dim blue-grey light.",
+    "05_snow_run": "A wide village street on a bright winter morning, fresh untouched snow everywhere. {dog} runs in a wide curve through the snow and leaves a looping track. {fig} The figure stands by the open front door of a house. Pale bright sky, a brief moment of joy.",
+    "05_estate": "A street of terraced houses on a bright winter morning, all front doors open, parked cars are rounded white shapes under snow. {dog} stands in the middle of the street. {fig} Pale grey sky.",
+    "05_way_2": "An empty straight country road leads south across flat white fields to a low horizon, a wooden fence along the left side, a few bare trees, the road in the middle of the image. {fig} {dog} walks close beside the figure. Strong wind, snow blowing sideways, grey sky.",
+    "06_market": "A flat supermarket building in winter, the roof sagged and collapsed in the middle, a wide white car park in front. {dog} stands at the dark entrance. {fig} The figure stands on the car park. Overcast grey sky.",
+    "07_barn": "A wooden barn in the snow at dusk, its big door open a gap, beside it the black walls of a burned-down farmhouse. {dog} stands at the barn door with one front paw lifted. {fig} The figure walks toward the barn. Dark blue-grey evening sky. Simple solid surfaces, no wood grain, no planks texture.",
+    "07_barn_inside": "Inside an old wooden barn at dusk, loose hay on the floor, a feeding trough with empty chains, an old radio hanging from a nail. Through the open door the snowy dusk. {fig} {dog} sniffs at the hay. Dim blue-grey light. Simple solid surfaces, no wood grain, no hay texture.",
+    "07_hollows": "Inside a dark barn at night, seen from a distance: in the middle of the image two hollows pressed into the hay side by side, in the larger one {dog} lies curled up asleep, the second hollow next to it is small and empty. Very little light, a faint pale glow through a gap in the wall. No people. Simple solid surfaces, no wood grain, no hay texture.",
+    "07_way_3": "An empty straight country road leads south across flat white fields to a low horizon, a wooden fence along the left side, a few bare trees, the road in the middle of the image. {fig} The figure has stopped and drinks from a bottle. {dog} sits on the road in front of the figure and looks up. Before noon, deep snow, no wind.",
+    "08_underpass": "A concrete road underpass in a snowstorm, snow blowing sideways, shallow dark meltwater with ice at the edges covers the ground inside. {fig} {dog} stands next to the figure at the entrance. Grey sky.",
+    "08_wall": "Under a concrete road bridge: on the grey wall one simple charcoal drawing, an arrow pointing at a single bridge whose middle part is missing, in front of the wall a ring of stones with cold ash and one small child's shoe. Snow blowing outside. No people, no animals, no letters.",
+    "08_way_4": "An empty straight country road leads south across flat white fields to a low horizon, a wooden fence along the left side, a few bare trees, the road in the middle of the image. {fig} {dog} walks right beside the figure, the figure's hand rests on the dog's head. Afternoon, the snow has stopped, deep snow.",
+    "09_warehouse": "Inside a dark empty warehouse hall at night, a small fire burning in an oil drum throws warm orange light on the floor. {fig} The figure sits on the floor against a stack of wooden pallets, {dog} lies pressed against the figure. Deep shadows, bare walls. Simple solid surfaces, no roof beams, no small details.",
+    "10_river": "A wide brown river in winter with ice along both banks, a concrete motorway bridge crosses it with the middle part missing, a fallen metal sign mast lies across the gap. {fig} {dog} stands next to the figure on the snowy near bank. Grey morning sky, deep snow.",
+    "10_way_alone": "An empty straight country road leads south across flat white fields to a low horizon, a wooden fence along the left side, a few bare trees, the road in the middle of the image. One small lone figure seen from behind, long dark coat, hood up, very small and far away in the middle of the road. The figure walks alone, hands in the coat pockets. No animals. Deep snow, pale grey sky.",
+    "11_house_without": "A single house beside an empty road in the afternoon, white snow-covered fields all around, the front door closed, the road runs on to the horizon. {fig} The figure stands alone in front of the closed door. No animals. Pale grey sky, deep snow.",
+    "11_house_with": "A single house beside an empty road in the afternoon, white snow-covered fields all around, the front door closed, the road runs on to the horizon. {fig} The figure stands in front of the closed door, {dog} sits beside the figure. Pale grey sky, deep snow.",
+    "11_stove_without": "Inside a small bare farmhouse room in the afternoon, an iron stove with a fire burning, warm orange light on the wooden floor, a window with the white empty road outside. {fig} The figure sits on the floor in front of the stove. No animals.",
+    "11_stove_with": "Inside a small bare farmhouse room in the afternoon, an iron stove with a fire burning, warm orange light on the wooden floor, a window with the white empty road outside. {fig} The figure sits on the floor in front of the stove. {dog} trots across the floor with a single glove in his mouth."
+  }
+}
