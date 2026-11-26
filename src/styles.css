@@ -95,7 +95,9 @@ body {
 /* Spielszene: so breit wie das ganzzahlig vergrösserte Bild (Breite setzt der Player). */
 .player {
   max-width: 100%;
-  padding-top: max(16px, 3vh);
+  /* oben und unten zusammen 24px; dieselbe Zahl steht in pixelFrame.ts (VERTICAL_PADDING) */
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .image-wrap {
@@ -180,7 +182,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding-top: 1.25rem;
+  padding-top: 1rem;
   /* angenehme Zeilenlänge, auch wenn das Bild breiter ist */
   max-width: 40em;
 }

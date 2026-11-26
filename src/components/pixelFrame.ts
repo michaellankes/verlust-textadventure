@@ -23,6 +23,8 @@ export const IMAGE_HEIGHT_SHARE = 0.62;
 const FALLBACK_HEIGHT_SHARE = 0.4;
 /** Seitenränder des Players links und rechts zusammen (CSS-Pixel). */
 const GUTTER = 32;
+/** Abstand des Players oben und unten zusammen (CSS-Pixel, .player in styles.css). */
+const VERTICAL_PADDING = 24;
 
 interface Viewport {
   w: number;
@@ -60,10 +62,9 @@ export function frameSize(
     narrow,
   });
   if (!tallestBody) return at(kMax);
-  const margins = Math.max(16, vp.h * 0.03) + 16;
   for (let k = kMax; k >= 1; k--) {
     const f = at(k);
-    if (f.height + tallestBody(f.width) + margins <= vp.h) return f;
+    if (f.height + tallestBody(f.width) + VERTICAL_PADDING <= vp.h) return f;
   }
   const kFallback = Math.floor((vp.h * FALLBACK_HEIGHT_SHARE * vp.dpr) / nativeH);
   return at(Math.max(1, Math.min(kMax, kFallback)));
