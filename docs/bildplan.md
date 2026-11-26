@@ -496,24 +496,31 @@ zusammen 25. Das Bild wechselt dann etwa alle drei bis vier Szenen.
 
 Abhaken, sobald die Datei mit dem endgültigen Namen in `public/img/` liegt. Fett = wichtig.
 
-- [ ] **`01_road_frost.png`**
-- [ ] `01_sign.png`
-- [ ] `02_shop.png`
-- [ ] `02_bowl.png`
-- [ ] **`03_bus_seat.png`**
-- [ ] **`03_way_1.png`**
-- [ ] **`04_kitchen.png`**
-- [ ] **`05_snow_run.png`**
-- [ ] **`05_way_2.png`**
-- [ ] `07_barn_inside.png`
-- [ ] **`07_hollows.png`**
-- [ ] **`07_way_3.png`**
-- [ ] **`08_wall.png`**
-- [ ] **`08_way_4.png`**
-- [ ] **`10_river_empty.png`**
-- [ ] **`10_way_alone.png`**
-- [ ] `11_stove_with.png`
-- [ ] `11_stove_without.png`
+Stand: alle 18 erzeugt und in `story.json` eingetragen. Einstellungen in Retro Diffusion: RD Pro, Stil
+„Default“, 160 × 90, Palette aus `06_market.png` (die 16 Farben aller Bilder), für alle dieselbe Seed-Zahl.
+Referenzbilder nur, wo derselbe Ort gezeigt wird (`03_bus_seat` mit `03_bus`, `01_road_frost` mit `01_road`,
+`02_shop` und `02_bowl` mit `02_station`, `11_stove_with` mit `11_stove_without`); sonst übernimmt die KI
+das Referenzbild fast unverändert. `10_river_empty.png` ist aus `10_river.png` retuschiert. Zusätzlich zum
+Plan zeigt `s03_bus_8b` (man geht ohne den Hund los) wieder `03_bus.png` statt des Hundes auf dem Sitz.
+
+- [x] **`01_road_frost.png`**
+- [x] `01_sign.png`
+- [x] `02_shop.png`
+- [x] `02_bowl.png`
+- [x] **`03_bus_seat.png`**
+- [x] **`03_way_1.png`**
+- [x] **`04_kitchen.png`**
+- [x] **`05_snow_run.png`**
+- [x] **`05_way_2.png`**
+- [x] `07_barn_inside.png`
+- [x] **`07_hollows.png`**
+- [x] **`07_way_3.png`**
+- [x] **`08_wall.png`**
+- [x] **`08_way_4.png`**
+- [x] **`10_river_empty.png`**
+- [x] **`10_way_alone.png`**
+- [x] `11_stove_with.png`
+- [x] `11_stove_without.png`
 
 ## Einbau
 

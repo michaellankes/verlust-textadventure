@@ -335,7 +335,7 @@
     {
       "id": "s01_road_1",
       "title": "The road, morning",
-      "image": "img/01_road.png",
+      "image": "img/01_road_frost.png",
       "text": [
         {
           "say": "The road runs straight between bare trees. You have been walking since it got light. Nothing moves."
@@ -477,6 +477,7 @@
     {
       "id": "s01_road_5",
       "title": "The sign",
+      "image": "img/01_sign.png",
       "text": [
         {
           "say": "Where a field path leaves the road, there is a road sign. Someone has taped a sheet of paper over it. The rain has washed out the writing."
@@ -519,6 +520,7 @@
     {
       "id": "s01_road_6",
       "title": "South",
+      "image": "img/01_road.png",
       "text": [
         {
           "say": "The road goes on south. Somewhere ahead there is a river, and after the river the coast. You have heard that there are still people at the coast. You do not know if it is true."
@@ -558,6 +560,7 @@
     {
       "id": "s02_station_2",
       "title": "The shop",
+      "image": "img/02_shop.png",
       "text": [
         {
           "say": "A newspaper lies on the counter. The front page shows a road full of cars, all pointing the same way."
@@ -600,6 +603,7 @@
     {
       "id": "s02_station_4",
       "title": "The bowl",
+      "image": "img/02_bowl.png",
       "text": [
         {
           "say": "By the door there is a bowl on the floor, the kind you put down for a dog. It is empty. There is no dog."
@@ -639,6 +643,7 @@
     {
       "id": "s03_bus_2",
       "title": "The driver's seat",
+      "image": "img/03_bus_seat.png",
       "text": [
         {
           "say": "There is a dog on the driver's seat. He is brown and thin. He lies next to a rucksack that cannot be his."
@@ -854,6 +859,7 @@
     {
       "id": "s03_bus_8b",
       "title": "A hundred steps",
+      "image": "img/03_bus.png",
       "text": [
         {
           "say": "You climb out and walk. After fifty steps you hear something behind you. You do not turn around. After a hundred steps he is there, a little way behind you."
@@ -873,6 +879,7 @@
     {
       "id": "s03_road_1",
       "title": "The afternoon",
+      "image": "img/03_way_1.png",
       "text": [
         {
           "say": "You walk through the afternoon. He stays a few steps behind you. When you stop, he stops. When you look back, he looks at the ground."
@@ -952,6 +959,7 @@
     {
       "id": "s04_house_2",
       "title": "Inside",
+      "image": "img/04_kitchen.png",
       "text": [
         {
           "say": "Inside it is cold but dry. In the bedroom the bed is made. On the kitchen wall hangs a calendar. The days are crossed out, one by one, up to a Thursday."
@@ -1199,7 +1207,7 @@
     {
       "id": "s05_estate_1",
       "title": "First snow",
-      "image": "img/05_estate.png",
+      "image": "img/05_snow_run.png",
       "text": [
         {
           "say": "In the morning everything is white. The snow has stopped. You open the door and {dogName} pushes past your legs."
@@ -1271,6 +1279,7 @@
     {
       "id": "s05_estate_3",
       "title": "The puddle",
+      "image": "img/05_estate.png",
       "text": [
         {
           "say": "The road leads through an estate of terraced houses. All the doors are open. The cars are white shapes. Your bottle is nearly empty."
@@ -1378,6 +1387,7 @@
     {
       "id": "s05_road_1",
       "title": "Open road",
+      "image": "img/05_way_2.png",
       "text": [
         {
           "say": "Between the estate and the next town the road is open and the wind is hard. He walks on the side away from the wind, close to you. Every few minutes he runs ahead, digs at something under the snow and waits for you to catch up."
@@ -1651,6 +1661,7 @@
     {
       "id": "s07_barn_2",
       "title": "The barn",
+      "image": "img/07_barn_inside.png",
       "text": [
         {
           "say": "The barn is full of hay. It is dry, and warmer than outside. Chains hang at the feeding trough, with nothing on them. A radio hangs from a nail."
@@ -1691,6 +1702,7 @@
     {
       "id": "s07_barn_3",
       "title": "Two hollows",
+      "image": "img/07_hollows.png",
       "text": [
         {
           "say": "{dogName} turns three times in the hay and digs himself a hollow. Next to it there is another hollow, already pressed into the hay. It is small. The hay in it has not turned grey yet."
@@ -1881,6 +1893,7 @@
     {
       "id": "s07_road_1",
       "title": "Before noon",
+      "image": "img/07_way_3.png",
       "text": [
         {
           "say": "Before noon you stop and drink. He sits down in front of you and watches the bottle."
@@ -2013,6 +2026,7 @@
     {
       "id": "s08_under_3",
       "title": "The wall",
+      "image": "img/08_wall.png",
       "text": [
         {
           "say": "On the dry side someone has drawn on the wall with a burnt stick: an arrow, and next to it a bridge. Under the bridge there is one word. You do not read it."
@@ -2056,6 +2070,7 @@
     {
       "id": "s08_road_1",
       "title": "The afternoon",
+      "image": "img/08_way_4.png",
       "text": [
         {
           "say": "In the afternoon the snow stops for an hour. He does not walk behind you any more. He walks beside you, and when your hand hangs down, his head is under it."
@@ -2426,6 +2441,7 @@
     {
       "id": "s10_mast_death",
       "title": "The mast",
+      "image": "img/10_river_empty.png",
       "text": [
         {
           "if": {
@@ -2456,6 +2472,7 @@
     {
       "id": "s10_ford_death",
       "title": "The ford",
+      "image": "img/10_river_empty.png",
       "text": [
         {
           "if": {
@@ -2589,6 +2606,7 @@
     {
       "id": "s10_bank_3",
       "title": "The glove",
+      "image": "img/10_way_alone.png",
       "promptAfter": true,
       "text": [
         {
@@ -2648,6 +2666,7 @@
     {
       "id": "s11_without_3",
       "title": "The stove",
+      "image": "img/11_stove_without.png",
       "text": [
         {
           "say": "Inside you test the floor with one foot before you put your weight on it. It holds. You light the stove."
@@ -2725,6 +2744,7 @@
     {
       "id": "s11_with_3",
       "title": "The stove",
+      "image": "img/11_stove_with.png",
       "text": [
         {
           "say": "Inside he goes ahead of you and tests the floor with his nose. It holds. You light the stove."
