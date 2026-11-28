@@ -75,3 +75,12 @@ einer anderen Grösse umgerechnet.
 Die Fussunterkante des Sprites auf den Boden der Szene setzen. In hellem Schnee genügt das; in dunklen
 Szenen (Scheune, Lagerhalle, Nacht) verschwimmen die dunklen Mäntel mit dem Hintergrund, dort hilft ein
 heller Rand oder ein Lichtfleck dahinter.
+
+## Welcher Text zu welchem Bild gehört
+
+Bei laufendem Dev-Server (`npm run dev`) zeigt
+<http://localhost:5173/tools/bilder/figuren/platzierung.html> für jedes Szenenbild alle Szenen, in denen
+es zu sehen ist (mit allen bedingten Textstellen, direkt aus `public/story.json`), dazu einen
+Platzierungsvorschlag als Vorschau mit Sprite, Ebenenposition links oben, Fusslinie und Spiegelung.
+Die Vorschläge stehen in [`platzierung.json`](platzierung.json) und lassen sich dort ändern; die Seite
+zeigt den Stand nach dem Neuladen. Die Mausposition über dem Bild wird in Bildpixeln angezeigt.

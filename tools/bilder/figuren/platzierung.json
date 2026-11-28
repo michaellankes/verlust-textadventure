@@ -1,0 +1,385 @@
+{
+  "_info": "Vorschläge zum Einsetzen von Figur und Hund. cx = Mitte des Sprites in Bildpixeln, fuss = unterste Pixelreihe (dort stehen die Füsse), spiegeln = horizontal gespiegelt. Wer später im Bild weiter vorn steht, kommt später in der Liste (wird darübergelegt).",
+  "bilder": {
+    "01_road_frost": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_geht_weg",
+          "cx": 80,
+          "fuss": 84
+        }
+      ],
+      "hinweis": "Allein auf der Strasse, von hinten, auf dem Weg zu den Autos. Kein Hund: er kommt erst im Bus vor."
+    },
+    "01_sign": {
+      "items": [
+        {
+          "sprite": "3_gross/figur_steht_seitlich",
+          "cx": 94,
+          "fuss": 68
+        }
+      ],
+      "hinweis": "Steht vor dem Schild und schaut es an (nach rechts). Das Schild ist etwa 50 Pixel hoch, deshalb die grosse Figur."
+    },
+    "01_road": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_geht_weg",
+          "cx": 80,
+          "fuss": 84
+        }
+      ],
+      "hinweis": "Wie beim Frostbild: allein, von hinten, geht weiter nach Süden."
+    },
+    "02_station": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_seitlich",
+          "cx": 36,
+          "fuss": 80
+        }
+      ],
+      "hinweis": "Steht auf der Strasse und schaut zur Tankstelle mit der offenen Tür (nach rechts)."
+    },
+    "02_shop": {
+      "items": [
+        {
+          "sprite": "3_gross/figur_steht_seitlich",
+          "cx": 76,
+          "fuss": 70,
+          "spiegeln": true
+        }
+      ],
+      "hinweis": "Im Laden, wendet sich dem Tresen mit der Zeitung zu (nach links). Später sucht sie unter dem Regal; das Bild zeigt den Moment beim Hereinkommen."
+    },
+    "03_bus": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_seitlich",
+          "cx": 34,
+          "fuss": 76
+        }
+      ],
+      "hinweis": "Ein paar Schritte vor dem Bus, schaut hin. Kein Hund: er liegt drinnen und ist noch nicht gesehen. Dasselbe Bild steht auch bei s03_bus_8b (sie geht los, der Hund folgt hinter ihr, wird aber nicht gezeigt)."
+    },
+    "03_bus_seat": {
+      "items": [
+        {
+          "sprite": "4_nah/hund_liegt",
+          "cx": 34,
+          "fuss": 64
+        }
+      ],
+      "hinweis": "Nur der Hund, liegend auf dem Fahrersitz neben dem Rucksack, Kopf zum Rucksack bzw. zur Tür. Die Figur ist die Kamera. Das Bild steht über acht Szenen; der Hund liegt in allen."
+    },
+    "03_bus_dog": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_seitlich",
+          "cx": 100,
+          "fuss": 76
+        },
+        {
+          "sprite": "2_mittel/hund_steht",
+          "cx": 116,
+          "fuss": 77,
+          "spiegeln": true
+        }
+      ],
+      "hinweis": "Vor der vorderen Tür. Der Hund ist herausgekommen und steht neben ihr, beide einander zugewandt."
+    },
+    "03_way_1": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_geht_weg",
+          "cx": 78,
+          "fuss": 72
+        },
+        {
+          "sprite": "3_gross/hund_hinten",
+          "cx": 84,
+          "fuss": 86
+        }
+      ],
+      "hinweis": "Der Hund bleibt ein paar Schritte hinter ihr; weil er näher an der Kamera ist, die grössere Hundegrösse. Erst in den Folgeszenen kommt er näher, das Bild zeigt den Anfang."
+    },
+    "04_house": {
+      "items": [
+        {
+          "sprite": "2_mittel/hund_hinten",
+          "cx": 102,
+          "fuss": 76
+        },
+        {
+          "sprite": "2_mittel/figur_geht_weg",
+          "cx": 74,
+          "fuss": 86
+        }
+      ],
+      "hinweis": "Der Hund geht vor ihr auf die offene Tür zu. Genau an der Tür wäre er zu gross: die Tür ist nur 13 Pixel hoch, ein Hund dort bräuchte etwa 5 Pixel, die gibt es nicht."
+    },
+    "04_kitchen": {
+      "items": [
+        {
+          "sprite": "4_nah/figur_steht_hinten",
+          "cx": 62,
+          "fuss": 78
+        },
+        {
+          "sprite": "4_nah/hund_geht",
+          "cx": 104,
+          "fuss": 86,
+          "spiegeln": true
+        }
+      ],
+      "hinweis": "Sie steht im Raum und schaut sich um (von hinten), der Hund geht durch den Raum. Dunkler Raum: wenn der Mantel verschwindet, eine Pixelreihe hellere Kante oben an Kopf und Schultern."
+    },
+    "05_snow_run": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_seitlich",
+          "cx": 120,
+          "fuss": 64,
+          "spiegeln": true
+        },
+        {
+          "sprite": "2_mittel/hund_rennt",
+          "cx": 40,
+          "fuss": 72
+        }
+      ],
+      "hinweis": "Sie steht vor der offenen Haustür und schaut nach links zum Hund, der auf seiner Spur im Kreis rennt."
+    },
+    "05_estate": {
+      "items": [
+        {
+          "sprite": "2_mittel/hund_schnueffelt",
+          "cx": 58,
+          "fuss": 70,
+          "spiegeln": true
+        },
+        {
+          "sprite": "2_mittel/figur_steht_seitlich",
+          "cx": 98,
+          "fuss": 82,
+          "spiegeln": true
+        }
+      ],
+      "hinweis": "Der Hund trinkt unter einem Vordach (Schnüffel-Pose = Nase unten). Sie steht auf der Strasse und schaut zu ihm."
+    },
+    "05_way_2": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_geht_weg",
+          "cx": 76,
+          "fuss": 80
+        },
+        {
+          "sprite": "2_mittel/hund_hinten",
+          "cx": 88,
+          "fuss": 81
+        }
+      ],
+      "hinweis": "Beide gehen weg, der Hund dicht neben ihr auf der windabgewandten Seite (Wind von links)."
+    },
+    "06_market": {
+      "items": [
+        {
+          "sprite": "2_mittel/hund_geht",
+          "cx": 122,
+          "fuss": 64,
+          "spiegeln": true
+        },
+        {
+          "sprite": "2_mittel/figur_steht_seitlich",
+          "cx": 70,
+          "fuss": 82
+        }
+      ],
+      "hinweis": "Der Hund läuft vor dem Eingang auf und ab und geht nicht hinein. Sie steht auf dem Parkplatz und schaut hin."
+    },
+    "07_barn": {
+      "items": [
+        {
+          "sprite": "2_mittel/hund_pfote_hoch",
+          "cx": 104,
+          "fuss": 74
+        },
+        {
+          "sprite": "2_mittel/figur_geht_weg",
+          "cx": 74,
+          "fuss": 86
+        }
+      ],
+      "hinweis": "Der Hund mit der verletzten Pfote (angehoben) vor der Scheune, sie kommt langsam nach. Direkt an der Scheunentür wäre er zu gross."
+    },
+    "07_barn_inside": {
+      "items": [
+        {
+          "sprite": "3_gross/figur_steht_seitlich",
+          "cx": 40,
+          "fuss": 80
+        },
+        {
+          "sprite": "4_nah/hund_schnueffelt",
+          "cx": 84,
+          "fuss": 70
+        }
+      ],
+      "hinweis": "Sie steht beim Tor (vor dem hellen Ausschnitt gut sichtbar) und schaut in die Scheune, der Hund riecht am Heu. Der dunklere nahe Hund, weil der helle mittlere im Heu verschwindet."
+    },
+    "07_hollows": {
+      "items": [
+        {
+          "sprite": "4_nah/hund_eingerollt",
+          "cx": 96,
+          "fuss": 60
+        }
+      ],
+      "hinweis": "Nur der Hund, eingerollt in der grösseren Mulde; die kleine Mulde bleibt leer. Sehr dunkel: helle Kante oben am Fell oder etwas Licht aus dem Spalt."
+    },
+    "07_way_3": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_trinkt",
+          "cx": 74,
+          "fuss": 78
+        },
+        {
+          "sprite": "2_mittel/hund_sitzt",
+          "cx": 90,
+          "fuss": 79,
+          "spiegeln": true
+        }
+      ],
+      "hinweis": "Sie trinkt, der Hund sitzt vor ihr und schaut zu ihr hoch (einander zugewandt)."
+    },
+    "08_underpass": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_hinten",
+          "cx": 70,
+          "fuss": 82
+        },
+        {
+          "sprite": "2_mittel/hund_hinten",
+          "cx": 84,
+          "fuss": 82
+        }
+      ],
+      "hinweis": "Beide von hinten am Rand des Wassers, schauen in die Unterführung."
+    },
+    "08_way_4": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_greift_runter",
+          "cx": 70,
+          "fuss": 80
+        },
+        {
+          "sprite": "2_mittel/hund_steht",
+          "cx": 86,
+          "fuss": 80,
+          "spiegeln": true
+        }
+      ],
+      "hinweis": "Er ist dicht bei ihr, ihre Hand liegt auf seinem Kopf. Der Hund steht ihr zugewandt, sein Kopf genau unter ihrer Hand; so liest man die Berührung, ohne dass die beiden zu einem Klumpen werden."
+    },
+    "09_warehouse": {
+      "items": [
+        {
+          "sprite": "3_gross/hund_schnueffelt",
+          "cx": 96,
+          "fuss": 84
+        },
+        {
+          "sprite": "3_gross/figur_steht_seitlich",
+          "cx": 120,
+          "fuss": 82
+        }
+      ],
+      "hinweis": "Ankunft: sie steht am Ölfass und hält die Hand darüber, der Hund riecht am Fass bzw. in der Luft. Das Bild bleibt über sechs Szenen; dass sie sich hinsetzen, kommt erst danach im Text."
+    },
+    "10_river": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_seitlich",
+          "cx": 26,
+          "fuss": 86
+        },
+        {
+          "sprite": "2_mittel/hund_steht",
+          "cx": 54,
+          "fuss": 82,
+          "spiegeln": true
+        }
+      ],
+      "hinweis": "Sie am diesseitigen Ufer, der Hund ein Stück voraus, dreht sich nach ihr um und wartet."
+    },
+    "10_way_alone": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_geht_weg",
+          "cx": 78,
+          "fuss": 78
+        }
+      ],
+      "hinweis": "Allein, von hinten. Kein Hund."
+    },
+    "11_house_without": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_hinten",
+          "cx": 80,
+          "fuss": 74
+        }
+      ],
+      "hinweis": "Steht vor der geschlossenen Tür und wartet, von hinten."
+    },
+    "11_house_with": {
+      "items": [
+        {
+          "sprite": "2_mittel/figur_steht_hinten",
+          "cx": 76,
+          "fuss": 74
+        },
+        {
+          "sprite": "2_mittel/hund_hinten",
+          "cx": 88,
+          "fuss": 74
+        }
+      ],
+      "hinweis": "Wie ohne Hund, er steht neben ihr vor der Tür und wartet mit ihr."
+    },
+    "11_stove_without": {
+      "items": [
+        {
+          "sprite": "4_nah/figur_hockt",
+          "cx": 90,
+          "fuss": 82
+        }
+      ],
+      "hinweis": "Sie hockt vor dem Ofen und zündet ihn an. Kein Hund."
+    },
+    "11_stove_with": {
+      "items": [
+        {
+          "sprite": "4_nah/figur_hockt",
+          "cx": 90,
+          "fuss": 82
+        },
+        {
+          "sprite": "4_nah/hund_mit_handschuh",
+          "cx": 40,
+          "fuss": 86
+        }
+      ],
+      "hinweis": "Wie ohne Hund; dazu bringt der Hund den Handschuh zu ihr zurück."
+    }
+  },
+  "ohne_figuren": {
+    "02_bowl": "Nur der leere Napf, kein Hund (der Text sagt: There is no dog).",
+    "08_wall": "Nur Wand, Feuerstelle und Schuh. Der Hund kommt erst in der zweiten Szene dazu; das Bild zeigt den Anfang.",
+    "10_river_empty": "Leerer Fluss nach dem Unglück, niemand im Bild."
+  }
+}

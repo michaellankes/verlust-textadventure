@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figuren platzieren</title>
+<style>
+  :root { --bg: #f4efec; --card: #fff; --ink: #1d1a1a; --muted: #6b625e; --line: #ddd2cc; --accent: #8a3b2e; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 8px 0; }
+  .intro { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .intro p, .intro li { margin: 4px 0; }
+  .bar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); }
+  .bar select { font: inherit; }
+  section.img { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin: 16px 0; padding: 12px 16px; }
+  section.img h2 { font-size: 18px; margin: 0 0 8px; font-family: ui-monospace, monospace; }
+  .cols { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 16px; }
+  td.n { white-space: nowrap; }
+  td.f { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }
+  .view { position: relative; width: 640px; max-width: 100%; }
+  canvas { width: 640px; max-width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; display: block; border: 1px solid var(--line); cursor: crosshair; }
+  .coord { font: 13px ui-monospace, monospace; color: var(--muted); height: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  td.n { font-family: ui-monospace, monospace; }
+  img.spr { image-rendering: pixelated; vertical-align: middle; background: #e8ddd6; }
+  .hint { margin: 8px 0; padding: 8px 10px; background: #f7f1ee; border-left: 3px solid var(--accent); }
+  .scenes { margin-top: 10px; }
+  .scene { padding: 8px 0; border-top: 1px dashed var(--line); }
+  .scene .head { font-family: ui-monospace, monospace; font-size: 13px; color: var(--muted); }
+  .scene .head b { color: var(--ink); }
+  .cond { color: var(--accent); font-size: 13px; }
+  .var { background: #efe6e1; border-radius: 3px; padding: 0 3px; }
+  .switch { color: var(--accent); font-weight: 600; }
+  .choices { color: var(--muted); font-size: 13px; }
+  .nofig { color: var(--muted); }
+  .err { color: #b00; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Figuren platzieren: welcher Text zu welchem Bild gehört</h1>
+  <div class="intro">
+    <p>Diese Seite liest <code>public/story.json</code> und <code>tools/bilder/figuren/platzierung.json</code>. Pro Bild: der Vorschlag als Vorschau, die Sprites mit Koordinaten und alle Szenen, in denen das Bild zu sehen ist (in Spielreihenfolge, mit allen bedingten Textstellen).</p>
+    <ul>
+      <li><b>Koordinaten</b> in Bildpixeln des 160 × 90-Bildes. <b>Links oben</b> ist die Ebenenposition für ein Bildprogramm (Aseprite, Photoshop: Sprite 1:1 einfügen und dorthin schieben). <b>Fuss</b> ist die Reihe, auf der die Füsse stehen. Mit der Maus über dem Bild steht die Pixelposition darunter.</li>
+      <li><b>Nie skalieren.</b> Grösse ergibt sich aus der Entfernung: je tiefer im Bild die Füsse stehen (näher an der Kamera), desto grösser der Ordner. Draussen grob: Füsse bei 60–70 <code>1_fern</code>, 70–86 <code>2_mittel</code>, ganz unten oder in Innenräumen <code>3_gross</code>/<code>4_nah</code>. Figur und Hund in gleicher Tiefe aus demselben Ordner.</li>
+      <li><b>Spiegeln</b> ist erlaubt (alle Sprites schauen nach rechts). Wer weiter vorn steht, kommt als oberste Ebene.</li>
+      <li><b>Was ins Bild darf:</b> nur, was der Text der <i>ersten</i> Szene des Bildes schon gesagt hat. Das Bild bleibt aber über alle aufgeführten Szenen stehen; es darf also keiner von ihnen widersprechen.</li>
+    </ul>
+  </div>
+  <div class="bar">
+    <label><input type="checkbox" id="show" checked> Vorschlag einblenden</label>
+    <label>Hintergrund <select id="bgsrc"><option value="img">public/img (wie im Spiel)</option><option value="plate">tools/bilder/hintergruende (leere Platte)</option></select></label>
+    <span class="nofig" id="status"></span>
+  </div>
+  <div id="list"></div>
+</main>
+<script type="module">
+const ROOT = "/"; // Vite-Dev-Server: Projektwurzel; public/ liegt unter /
+const PLATES = { "01_road_frost": "road_frost", "01_sign": "sign", "01_road": "road_snow", "02_station": "station", "02_shop": "shop", "03_bus": "bus", "03_bus_seat": "bus_interior", "03_bus_dog": "bus", "03_way_1": "way", "04_house": "house_dusk", "04_kitchen": "kitchen", "05_snow_run": "village", "05_estate": "estate", "05_way_2": "way", "06_market": "market", "07_barn": "barn_ext", "07_barn_inside": "barn", "07_hollows": "hollows", "07_way_3": "way", "08_underpass": "underpass", "08_way_4": "way", "09_warehouse": "warehouse", "10_river": "river", "10_way_alone": "way", "11_house_without": "house_end", "11_house_with": "house_end", "11_stove_without": "stove", "11_stove_with": "stove" };
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
+const bare = (p) => p.replace(/^img\//, "").replace(/\.png$/, "");
+
+const [story, plan] = await Promise.all([fetch(ROOT + "story.json", { cache: "no-store" }).then((r) => r.json()), fetch(ROOT + "tools/bilder/figuren/platzierung.json", { cache: "no-store" }).then((r) => r.json())]);
+const scenes = story.scenes, byId = Object.fromEntries(scenes.map((s) => [s.id, s]));
+const nexts = (sc) => (sc.choices || []).flatMap((c) => (typeof c.next === "string" ? [c.next] : (c.next || []).map((g) => g.goto))).filter((n) => n && n !== "END" && byId[n]);
+
+// Welches Bild ist beim Betreten jeder Szene zu sehen? (Bild bleibt stehen, bis ein neues kommt)
+const entry = {}, exit = {}; for (const s of scenes) { entry[s.id] = new Set(); exit[s.id] = new Set(); }
+let changed = true;
+while (changed) { changed = false;
+  for (const s of scenes) { const en = s.image ? new Set([s.image]) : entry[s.id]; let ex = new Set(en);
+    for (const t of s.text || []) if (t.image) { if (t.if) ex.add(t.image); else ex = new Set([t.image]); }
+    for (const v of ex) if (!exit[s.id].has(v)) { exit[s.id].add(v); changed = true; }
+    for (const n of nexts(s)) if (!byId[n].image) for (const v of exit[s.id]) if (!entry[n].has(v)) { entry[n].add(v); changed = true; } } }
+const groups = new Map();
+for (const s of scenes) { const imgs = new Set(s.image ? [s.image] : entry[s.id]); for (const t of s.text || []) if (t.image) imgs.add(t.image);
+  for (const i of imgs) { if (!groups.has(i)) groups.set(i, []); groups.get(i).push(s.id); } }
+
+const condText = (c) => Object.entries(c).map(([k, v]) => typeof v === "object" ? Object.entries(v).map(([op, n]) => `${k} ${op === "gte" ? "≥" : "≤"} ${n}`).join(" und ") : `${k} = „${v}“`).join(" und ");
+const vars = (s) => esc(s).replace(/\{(\w+)\}/g, '<span class="var">{$1}</span>').replace(/\n\n/g, "<br><br>");
+function sceneHtml(s, img) {
+  const blocks = (s.text || []).map((t) => { let h = "";
+    if (t.if) h += `<span class="cond">[nur wenn ${esc(condText(t.if))}]</span> `;
+    if (t.say != null) h += vars(t.say);
+    if (t.choose) h += `<span class="var">[${t.options.map(esc).join(" / ")}]</span>`;
+    if (t.input) h += `<span class="var">[Eingabe ${esc(t.input)}]</span>`;
+    if (t.image) h += ` <span class="switch">→ Bild wechselt zu ${esc(bare(t.image))}</span>`;
+    return h; }).join("");
+  const other = !s.image && entry[s.id].size > 1 ? ` <span class="cond">(je nach Weg anderes Bild: ${[...entry[s.id]].map(bare).join(", ")})</span>` : "";
+  const flags = [s.checkpoint && "Checkpoint", s.promptAfter && "Prompt danach (C)", s.survey && "Survey " + s.survey].filter(Boolean).join(", ");
+  return `<div class="scene"><div class="head"><b>${esc(s.id)}</b> · ${esc(s.title || "")}${s.image === img ? " · <b>setzt das Bild</b>" : " · Bild bleibt stehen"}${flags ? " · " + esc(flags) : ""}${other}</div>
+    <div>${blocks}</div><div class="choices">Knöpfe: ${(s.choices || []).map((c) => esc(c.label)).join(" · ")}</div></div>`;
+}
+
+const sprites = {}; const getSprite = async (n) => (sprites[n] ||= await load(`${ROOT}tools/bilder/figuren/${n}.png`));
+const list = document.getElementById("list"); const show = document.getElementById("show"), bgsrc = document.getElementById("bgsrc");
+const draws = [];
+for (const [img, ids] of groups) {
+  const name = bare(img); const p = plan.bilder[name]; const sec = document.createElement("section"); sec.className = "img";
+  const items = p ? p.items : [];
+  const rows = [];
+  for (const it of items) { let sp; try { sp = await getSprite(it.sprite); } catch { rows.push(`<tr><td colspan="6" class="err">Sprite fehlt: ${esc(it.sprite)}</td></tr>`); continue; }
+    const x0 = Math.round(it.cx - sp.width / 2), y0 = it.fuss - sp.height + 1; it._sp = sp; it._x = x0; it._y = y0;
+    rows.push(`<tr><td><img class="spr" src="${sp.src}" width="${sp.width * 2}" height="${sp.height * 2}" style="${it.spiegeln ? "transform:scaleX(-1)" : ""}"></td><td class="f">${esc(it.sprite)}.png</td><td class="n">${sp.width} × ${sp.height}</td><td class="n">${x0}, ${y0}</td><td class="n">${it.fuss}</td><td>${it.spiegeln ? "ja" : "nein"}</td></tr>`); }
+  const noFig = plan.ohne_figuren && plan.ohne_figuren[name];
+  sec.innerHTML = `<h2>${esc(name)}.png <span class="nofig">· ${ids.length} Szene${ids.length > 1 ? "n" : ""}</span></h2>
+    <div class="cols"><div><div class="view"><canvas width="160" height="90"></canvas></div><div class="coord"></div></div>
+    <div>${items.length ? `<table><tr><th></th><th>Sprite</th><th>Grösse</th><th>links oben (x, y)</th><th>Fuss</th><th>spiegeln</th></tr>${rows.join("")}</table>` : `<p class="nofig">Keine Figuren.</p>`}
+    ${p?.hinweis ? `<div class="hint">${esc(p.hinweis)}</div>` : noFig ? `<div class="hint">${esc(noFig)}</div>` : !p ? `<div class="hint">Noch kein Vorschlag in platzierung.json.</div>` : ""}</div></div>
+    <div class="scenes">${ids.map((id) => sceneHtml(byId[id], img)).join("")}</div>`;
+  list.append(sec);
+  const cv = sec.querySelector("canvas"), ctx = cv.getContext("2d"), coord = sec.querySelector(".coord");
+  ctx.imageSmoothingEnabled = false;
+  cv.addEventListener("mousemove", (e) => { const r = cv.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * 160), y = Math.floor((e.clientY - r.top) / r.height * 90); coord.textContent = `x ${x}, y ${y}`; });
+  cv.addEventListener("mouseleave", () => (coord.textContent = ""));
+  const draw = async () => { const src = bgsrc.value === "plate" && PLATES[name] ? `${ROOT}tools/bilder/hintergruende/bg_${PLATES[name]}.png` : `${ROOT}${img}`;
+    let bg; try { bg = await load(src + "?t=" + Date.now()); } catch { ctx.fillStyle = "#ccc"; ctx.fillRect(0, 0, 160, 90); return; }
+    ctx.clearRect(0, 0, 160, 90); ctx.drawImage(bg, 0, 0, 160, 90);
+    if (show.checked) for (const it of items) { if (!it._sp) continue; ctx.save(); if (it.spiegeln) { ctx.translate(it._x + it._sp.width, it._y); ctx.scale(-1, 1); ctx.drawImage(it._sp, 0, 0); } else ctx.drawImage(it._sp, it._x, it._y); ctx.restore(); } };
+  draws.push(draw); draw();
+}
+show.addEventListener("change", () => draws.forEach((d) => d()));
+bgsrc.addEventListener("change", () => draws.forEach((d) => d()));
+document.getElementById("status").textContent = `${groups.size} Bilder, ${scenes.length} Szenen`;
+</script>
+</body>
+</html>
