@@ -18,11 +18,12 @@ oft vom Hund ab. Deshalb entstehen die Bilder jetzt in zwei Teilen:
    [`tools/bilder/hintergruende/`](../tools/bilder/hintergruende/). Zusammengehörige Szenen teilen sich einen
    Hintergrund: die ganze Wegserie (`bg_way.png`), Bus mit und ohne Hund, Haus am Ende, Ofen.
    `bg_river.png` ist der retuschierte leere Fluss.
-2. **Figur und Hund** sind einmal von Hand als Pixel gezeichnet, in festen Posen und zwei Grössen
-   ([`tools/bilder/sprites.mjs`](../tools/bilder/sprites.mjs)): draussen Figur 20 Pixel, Hund etwa 9 Pixel
-   hoch; in nahen Innenräumen Figur 30, Hund etwa 12 Pixel. Nur Farben aus der Palette. Wo beide zusammen
-   sind, wenden sie sich einander zu; die Figur ist dann schräg von hinten zu sehen, das Gesicht bleibt
-   unter der Kapuze.
+2. **Figur und Hund** gibt es als Einzelsprites aus Retro Diffusion in
+   [`tools/bilder/figuren/`](../tools/bilder/figuren/): Figur nach Entwurf 4, Hund nach Entwurf 2, viele
+   Posen, vier Grössen (fern, mittel, gross, nah), jede in ihrer Pixelhöhe erzeugt und nie skaliert.
+   Welche Pose in welcher Grösse vorliegt, steht im [README](../tools/bilder/figuren/README.md). Diese
+   Sprites setzen die Forschenden selbst in die Szenen. Die früheren, von Hand gezeichneten Sprites in
+   `sprites.mjs` sind verworfen; die Bilder in `public/img/` enthalten sie noch, bis sie ersetzt sind.
 3. **Zusammensetzen:** [`tools/bilder/scenes.mjs`](../tools/bilder/scenes.mjs) legt pro Szene fest, welcher
    Hintergrund, welche Posen, wo und in welche Richtung. In dunklen Szenen bekommen die Umrisse eine
    hellere Kante (`glow`), damit Figur und Hund nicht verschwinden. Ein Aufruf erzeugt alle Bilder neu:
