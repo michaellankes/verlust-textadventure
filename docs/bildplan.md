@@ -23,7 +23,9 @@ oft vom Hund ab. Deshalb entstehen die Bilder jetzt in zwei Teilen:
    Posen, vier Grössen (fern, mittel, gross, nah), jede in ihrer Pixelhöhe erzeugt und nie skaliert.
    Welche Pose in welcher Grösse vorliegt, steht im [README](../tools/bilder/figuren/README.md). Diese
    Sprites setzen die Forschenden selbst in die Szenen. Die früheren, von Hand gezeichneten Sprites in
-   `sprites.mjs` sind verworfen; die Bilder in `public/img/` enthalten sie noch, bis sie ersetzt sind.
+   `sprites.mjs` sind verworfen. Bis dahin stehen in `public/img/` die leeren Hintergründe (Kopien aus
+   `tools/bilder/hintergruende/`, Zuordnung wie in `scenes.mjs`); Szenenpaare mit und ohne Hund zeigen
+   deshalb vorerst dasselbe Bild.
 3. **Zusammensetzen:** [`tools/bilder/scenes.mjs`](../tools/bilder/scenes.mjs) legt pro Szene fest, welcher
    Hintergrund, welche Posen, wo und in welche Richtung. In dunklen Szenen bekommen die Umrisse eine
    hellere Kante (`glow`), damit Figur und Hund nicht verschwinden. Ein Aufruf erzeugt alle Bilder neu:
