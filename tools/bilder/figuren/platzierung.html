@@ -37,6 +37,21 @@
   .choices { color: var(--muted); font-size: 13px; }
   .nofig { color: var(--muted); }
   .err { color: #b00; }
+  .printonly { display: none; }
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    body { background: #fff; font-size: 10pt; }
+    main { max-width: none; padding: 0; }
+    .bar, .coord { display: none; }
+    .printonly { display: block; }
+    .intro { border: none; padding: 0; }
+    section.img { break-before: page; border: none; padding: 0; margin: 0; }
+    .cols { grid-template-columns: 125mm 1fr; gap: 6mm; }
+    canvas { width: 125mm; border: 1px solid #999; }
+    .scene { break-inside: avoid; padding: 4px 0; }
+    .hint { break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
@@ -51,8 +66,10 @@
       <li><b>Was ins Bild darf:</b> nur, was der Text der <i>ersten</i> Szene des Bildes schon gesagt hat. Das Bild bleibt aber über alle aufgeführten Szenen stehen; es darf also keiner von ihnen widersprechen.</li>
     </ul>
   </div>
+  <p class="printonly">Raster im Bild: rote Linien alle 10 Pixel (kräftiger alle 50), Zahlen = Pixelkoordinate im 160 × 90-Bild. Stand: <span id="stand"></span>.</p>
   <div class="bar">
     <label><input type="checkbox" id="show" checked> Vorschlag einblenden</label>
+    <label><input type="checkbox" id="grid"> Raster (alle 10 Pixel)</label>
     <label>Hintergrund <select id="bgsrc"><option value="img">public/img (wie im Spiel)</option><option value="plate">tools/bilder/hintergruende (leere Platte)</option></select></label>
     <span class="nofig" id="status"></span>
   </div>
@@ -98,7 +115,8 @@ function sceneHtml(s, img) {
 }
 
 const sprites = {}; const getSprite = async (n) => (sprites[n] ||= await load(`${ROOT}tools/bilder/figuren/${n}.png`));
-const list = document.getElementById("list"); const show = document.getElementById("show"), bgsrc = document.getElementById("bgsrc");
+const list = document.getElementById("list"); const show = document.getElementById("show"), bgsrc = document.getElementById("bgsrc"), grid = document.getElementById("grid");
+if (new URLSearchParams(location.search).has("druck")) grid.checked = true;
 const draws = [];
 for (const [img, ids] of groups) {
   const name = bare(img); const p = plan.bilder[name]; const sec = document.createElement("section"); sec.className = "img";
@@ -109,7 +127,7 @@ for (const [img, ids] of groups) {
     rows.push(`<tr><td><img class="spr" src="${sp.src}" width="${sp.width * 2}" height="${sp.height * 2}" style="${it.spiegeln ? "transform:scaleX(-1)" : ""}"></td><td class="f">${esc(it.sprite)}.png</td><td class="n">${sp.width} × ${sp.height}</td><td class="n">${x0}, ${y0}</td><td class="n">${it.fuss}</td><td>${it.spiegeln ? "ja" : "nein"}</td></tr>`); }
   const noFig = plan.ohne_figuren && plan.ohne_figuren[name];
   sec.innerHTML = `<h2>${esc(name)}.png <span class="nofig">· ${ids.length} Szene${ids.length > 1 ? "n" : ""}</span></h2>
-    <div class="cols"><div><div class="view"><canvas width="160" height="90"></canvas></div><div class="coord"></div></div>
+    <div class="cols"><div><div class="view"><canvas width="640" height="360"></canvas></div><div class="coord"></div></div>
     <div>${items.length ? `<table><tr><th></th><th>Sprite</th><th>Grösse</th><th>links oben (x, y)</th><th>Fuss</th><th>spiegeln</th></tr>${rows.join("")}</table>` : `<p class="nofig">Keine Figuren.</p>`}
     ${p?.hinweis ? `<div class="hint">${esc(p.hinweis)}</div>` : noFig ? `<div class="hint">${esc(noFig)}</div>` : !p ? `<div class="hint">Noch kein Vorschlag in platzierung.json.</div>` : ""}</div></div>
     <div class="scenes">${ids.map((id) => sceneHtml(byId[id], img)).join("")}</div>`;
@@ -120,12 +138,20 @@ for (const [img, ids] of groups) {
   cv.addEventListener("mouseleave", () => (coord.textContent = ""));
   const draw = async () => { const src = bgsrc.value === "plate" && PLATES[name] ? `${ROOT}tools/bilder/hintergruende/bg_${PLATES[name]}.png` : `${ROOT}${img}`;
     let bg; try { bg = await load(src + "?t=" + Date.now()); } catch { ctx.fillStyle = "#ccc"; ctx.fillRect(0, 0, 160, 90); return; }
+    ctx.setTransform(4, 0, 0, 4, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, 160, 90); ctx.drawImage(bg, 0, 0, 160, 90);
-    if (show.checked) for (const it of items) { if (!it._sp) continue; ctx.save(); if (it.spiegeln) { ctx.translate(it._x + it._sp.width, it._y); ctx.scale(-1, 1); ctx.drawImage(it._sp, 0, 0); } else ctx.drawImage(it._sp, it._x, it._y); ctx.restore(); } };
+    if (show.checked) for (const it of items) { if (!it._sp) continue; ctx.save(); if (it.spiegeln) { ctx.translate(it._x + it._sp.width, it._y); ctx.scale(-1, 1); ctx.drawImage(it._sp, 0, 0); } else ctx.drawImage(it._sp, it._x, it._y); ctx.restore(); }
+    if (grid.checked) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = "10px ui-monospace, monospace"; ctx.textBaseline = "top";
+      for (let v = 10; v < 160; v += 10) { ctx.fillStyle = v % 50 ? "rgba(255,40,40,0.35)" : "rgba(255,40,40,0.8)"; ctx.fillRect(v * 4, 0, 1, 360); if (v < 90) ctx.fillRect(0, v * 4, 640, 1); }
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(0,0,0,0.8)"; ctx.lineWidth = 2;
+      for (let v = 10; v < 160; v += 10) { ctx.strokeText(v, v * 4 + 2, 2); ctx.fillText(v, v * 4 + 2, 2); if (v < 90) { ctx.strokeText(v, 2, v * 4 + 2); ctx.fillText(v, 2, v * 4 + 2); } } }
+    sec.dataset.drawn = "1"; };
   draws.push(draw); draw();
 }
 show.addEventListener("change", () => draws.forEach((d) => d()));
 bgsrc.addEventListener("change", () => draws.forEach((d) => d()));
+grid.addEventListener("change", () => draws.forEach((d) => d()));
+document.getElementById("stand").textContent = new Date().toLocaleDateString("de-AT");
 document.getElementById("status").textContent = `${groups.size} Bilder, ${scenes.length} Szenen`;
 </script>
 </body>

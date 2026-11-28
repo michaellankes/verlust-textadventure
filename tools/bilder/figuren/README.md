@@ -84,3 +84,8 @@ es zu sehen ist (mit allen bedingten Textstellen, direkt aus `public/story.json`
 Platzierungsvorschlag als Vorschau mit Sprite, Ebenenposition links oben, Fusslinie und Spiegelung.
 Die Vorschläge stehen in [`platzierung.json`](platzierung.json) und lassen sich dort ändern; die Seite
 zeigt den Stand nach dem Neuladen. Die Mausposition über dem Bild wird in Bildpixeln angezeigt.
+
+Als PDF zum Nachschlagen in Photoshop: [`platzierung.pdf`](platzierung.pdf) (A4 quer, ein Bild pro Seite, mit
+Raster alle 10 Pixel). Neu erzeugen, wenn sich Geschichte oder Vorschläge ändern: Seite mit `?druck` öffnen
+(<http://localhost:5173/tools/bilder/figuren/platzierung.html?druck>, schaltet das Raster ein) und im
+Browser als PDF drucken (A4 quer, ohne Kopf- und Fusszeilen).
