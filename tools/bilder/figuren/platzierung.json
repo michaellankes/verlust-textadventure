@@ -66,8 +66,8 @@
       "items": [
         {
           "sprite": "4_nah/hund_liegt",
-          "cx": 34,
-          "fuss": 64
+          "cx": 50,
+          "fuss": 58
         }
       ],
       "hinweis": "Nur der Hund, liegend auf dem Fahrersitz neben dem Rucksack, Kopf zum Rucksack bzw. zur Tür. Die Figur ist die Kamera. Das Bild steht über acht Szenen; der Hund liegt in allen."
@@ -107,8 +107,8 @@
       "items": [
         {
           "sprite": "2_mittel/hund_hinten",
-          "cx": 102,
-          "fuss": 76
+          "cx": 94,
+          "fuss": 72
         },
         {
           "sprite": "2_mittel/figur_geht_weg",
@@ -116,7 +116,7 @@
           "fuss": 86
         }
       ],
-      "hinweis": "Der Hund geht vor ihr auf die offene Tür zu. Genau an der Tür wäre er zu gross: die Tür ist nur 13 Pixel hoch, ein Hund dort bräuchte etwa 5 Pixel, die gibt es nicht."
+      "hinweis": "Der Hund geht vor ihr auf die offene Tür zu und ist schon fast dort. Ganz an der Tür wäre er im Verhältnis zur Tür zu gross."
     },
     "04_kitchen": {
       "items": [
