@@ -23,7 +23,7 @@ hoch wie der stehende Hund mit Ohren).
 | --- | --- | --- | --- |
 | `1_fern` | 18 px | – | Figur weit hinten, allein |
 | `2_mittel` | 22–26 px | 11–12 px | Normalfall draussen |
-| `3_gross` | 36 px | 13–15 px | etwas näher, Innenräume |
+| `3_gross` | 32–40 px | 13–15 px | etwas näher, Innenräume |
 | `4_nah` | 39–44 px | 15–19 px | ganz nah an der Kamera |
 
 Für `1_fern` gibt es keinen Hund: Retro Diffusion erzeugt keinen Hund unter etwa 11 Pixeln (die Leinwand
@@ -33,6 +33,12 @@ Wenn beide weit weg sein sollen, `2_mittel` nehmen.
 Kleine Abweichungen innerhalb eines Ordners: In `2_mittel` sind `geht_seitlich`, `steht_seitlich` und
 `steht_hinten` 22 Pixel hoch, die übrigen stehenden Posen 24 bis 26. In einem Bild nebeneinander nicht
 mischen.
+
+In `3_gross` sind Gehen, Stehen und von hinten 39–40 Pixel hoch, die drei Stehvarianten 32–36 (gesenkter
+Kopf am kleinsten).
+
+Retro Diffusion füllt die Leinwand fast ganz aus. Wo Ohrspitzen genau am oberen Rand lagen und dort das
+Umrisspixel fehlte, ist es von Hand ergänzt (eine Pixelreihe, nur Umrissfarbe).
 
 Eingerollt (schlafend) gibt es nur in `3_gross` und `4_nah`: kleiner als 12 Pixel erzeugt Retro Diffusion
 ihn nicht, und in `2_mittel` wäre er dann so hoch wie der stehende Hund.
@@ -66,7 +72,7 @@ Nicht jede Pose gibt es in jeder Grösse:
 | hund_geht, hund_trabt, hund_rennt | | x | x | x |
 | hund_steht | | x | | |
 | hund_sitzt | | x | x | x |
-| hund_sitzt_schaut_hoch | | | x | x |
+| hund_sitzt_schaut_hoch | | x | x | x |
 | hund_liegt | | x | x | x |
 | hund_liegt_kopf_hoch | | | | x |
 | hund_vorn, hund_hinten, hund_schnueffelt | | x | x | x |

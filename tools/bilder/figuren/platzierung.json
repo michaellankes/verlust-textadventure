@@ -246,7 +246,7 @@
           "fuss": 78
         },
         {
-          "sprite": "2_mittel/hund_sitzt",
+          "sprite": "2_mittel/hund_sitzt_schaut_hoch",
           "cx": 90,
           "fuss": 79,
           "spiegeln": true
