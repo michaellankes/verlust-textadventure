@@ -16,26 +16,32 @@ voll durchsichtig, alle Farben stammen aus der 16er-Palette der Hintergründe.
 
 ## Grössen
 
-Figur und Hund aus demselben Ordner passen im Grössenverhältnis zusammen (stehende Figur etwa doppelt so
-hoch wie der Hund mit Ohren).
+Figur und Hund aus demselben Ordner passen im Grössenverhältnis zusammen (stehende Figur gut doppelt so
+hoch wie der stehende Hund mit Ohren).
 
 | Ordner | Figur stehend | Hund | Wofür |
 | --- | --- | --- | --- |
 | `1_fern` | 18 px | – | Figur weit hinten, allein |
-| `2_mittel` | 22–25 px | 11–12 px | Normalfall draussen |
-| `3_gross` | 28 px | 13–15 px | etwas näher, Innenräume |
-| `4_nah` | 41 px | 15–20 px | ganz nah an der Kamera |
+| `2_mittel` | 22–26 px | 11–12 px | Normalfall draussen |
+| `3_gross` | 36 px | 13–15 px | etwas näher, Innenräume |
+| `4_nah` | 39–44 px | 15–19 px | ganz nah an der Kamera |
 
 Für `1_fern` gibt es keinen Hund: Retro Diffusion erzeugt keinen Hund unter etwa 11 Pixeln (die Leinwand
 ist mindestens 12 Pixel hoch), und ein 11-Pixel-Hund wäre neben einer 18-Pixel-Figur viel zu gross.
 Wenn beide weit weg sein sollen, `2_mittel` nehmen.
 
-Kleine Abweichungen innerhalb eines Ordners: In `2_mittel` sind die Seitenansichten und die Ansicht von
-hinten 22 Pixel hoch, Gehen von vorn und von hinten 25. In einem Bild nebeneinander nicht mischen.
+Kleine Abweichungen innerhalb eines Ordners: In `2_mittel` sind `geht_seitlich`, `steht_seitlich` und
+`steht_hinten` 22 Pixel hoch, die übrigen stehenden Posen 24 bis 26. In einem Bild nebeneinander nicht
+mischen.
+
+Eingerollt (schlafend) gibt es nur in `3_gross` und `4_nah`: kleiner als 12 Pixel erzeugt Retro Diffusion
+ihn nicht, und in `2_mittel` wäre er dann so hoch wie der stehende Hund.
 
 ## Posen
 
 Figur: `geht_weg` (von hinten), `geht_seitlich`, `geht_her` (von vorn), `steht_seitlich`, `steht_hinten`,
+`steht_seitlich_haende_taschen`, `steht_seitlich_kopf_gesenkt`, `steht_seitlich_blick_weit` (drei Varianten
+seitlich stehend),
 `trinkt` (aus der Flasche), `greift_runter` (Hand zum Kopf des Hundes), `hockt`, `sitzt` (Knie hoch),
 `sitzt_hinten`.
 
@@ -50,6 +56,7 @@ Nicht jede Pose gibt es in jeder Grösse:
 | figur_geht_seitlich | x | x | x | x |
 | figur_geht_her | x | x | | x |
 | figur_steht_seitlich | | x | x | |
+| figur_steht_seitlich_haende_taschen, _kopf_gesenkt, _blick_weit | x | x | x | x |
 | figur_steht_hinten | | x | x | x |
 | figur_trinkt | | x | | x |
 | figur_greift_runter | | x | | x |
@@ -63,7 +70,7 @@ Nicht jede Pose gibt es in jeder Grösse:
 | hund_liegt | | x | x | x |
 | hund_liegt_kopf_hoch | | | | x |
 | hund_vorn, hund_hinten, hund_schnueffelt | | x | x | x |
-| hund_eingerollt | | x | x (2) | x |
+| hund_eingerollt | | | x (2) | x |
 | hund_mit_handschuh | | x | x | x |
 | hund_pfote_hoch | | x | x | |
 
