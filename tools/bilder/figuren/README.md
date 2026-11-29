@@ -4,7 +4,8 @@ Figur nach Entwurf 4 (dunkler Wollmantel, Kapuze über Mütze, Deckenrolle auf d
 Gesicht ohne Augen, Nase und Mund) und Hund nach Entwurf 2 (schlanker Mischling, Stehohren, dunklerer
 Sattel, helle Schnauze). Erzeugt mit Retro Diffusion (RD Pro, Stil „Default“, Palette aus `06_market.png`,
 Hintergrund entfernt, Entwurf als Referenzbild). Die Farben sind danach an die Entwürfe angeglichen (Farbtausch
-innerhalb der Palette, kein Pixel verschoben): Mantel braun, Hund grau-beige mit dunklem Sattel.
+innerhalb der Palette, kein Pixel verschoben): Mantel braun, Hund grau-beige mit dunklem Sattel. Der Umriss
+ist bei allen Sprites 1 Pixel breit und hat überall dieselbe Farbe (`001418`).
 
 **Jede Datei hat schon ihre endgültige Grösse: 1 Pixel im Sprite = 1 Pixel im 160 × 90-Hintergrund.**
 Nicht skalieren. Jede Grösse ist eigens in dieser Pixelhöhe erzeugt worden, nicht verkleinert. Erlaubt ist
