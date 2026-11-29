@@ -24,12 +24,12 @@
     "01_road": {
       "items": [
         {
-          "sprite": "2_mittel/figur_geht_weg",
+          "sprite": "4_nah/figur_geht_weg",
           "cx": 80,
-          "fuss": 84
+          "fuss": 89
         }
       ],
-      "hinweis": "Wie beim Frostbild: allein, von hinten, geht weiter nach Süden."
+      "hinweis": "Allein, von hinten, geht zwischen den beiden Autos weiter nach Süden. Die Autos stehen hier näher als im Frostbild, deshalb die nahe Figur."
     },
     "02_station": {
       "items": [
@@ -45,8 +45,8 @@
       "items": [
         {
           "sprite": "3_gross/figur_steht_seitlich",
-          "cx": 76,
-          "fuss": 70,
+          "cx": 74,
+          "fuss": 80,
           "spiegeln": true
         }
       ],
