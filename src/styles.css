@@ -1099,3 +1099,191 @@ body {
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
+
+/* ------------------------------------------------------------------
+   Röhrenfernseher (Ende der 80er): Gehäuse, gewölbte Bildröhre, Scanlines,
+   leichtes Nachleuchten der Schrift. Nur Darstellung, keine Animation.
+   Der Innenabstand je Seite (--crt-bezel + --crt-pad) steht auch in
+   pixelFrame.ts (CRT_INSET, CRT_INSET_NARROW), damit Bildgrösse und
+   längste Szene weiter ohne Scrollen auf den Bildschirm passen.
+   ------------------------------------------------------------------ */
+.crt {
+  --crt-bezel: 22px;
+  --crt-pad: 14px;
+  --crt-radius: 42px / 34px;
+  position: fixed;
+  inset: 0;
+  padding: var(--crt-bezel);
+  /* Gehäuse: dunkler, leicht warmer Kunststoff */
+  background:
+    radial-gradient(ellipse at 50% 40%, #2b2723 0%, #181614 60%, #0b0a09 100%);
+}
+
+.crt-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: var(--crt-pad);
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  border-radius: var(--crt-radius);
+  /* Bildröhre im ausgeschalteten Zustand: fast schwarz, minimal grünlich */
+  background: radial-gradient(ellipse at 50% 45%, #1a1c1d 0%, #121314 70%, #0a0b0b 100%);
+  /* Kante der Röhre im Gehäuse */
+  box-shadow:
+    0 0 0 2px #050505,
+    0 0 0 5px #24211e,
+    0 0 26px 6px rgba(0, 0, 0, 0.9);
+  scrollbar-width: none;
+}
+
+.crt-screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* Inhalt mittig in der Röhre; ist er höher als der Bildschirm, beginnt er oben und scrollt. */
+.crt-screen > * {
+  margin-block: auto;
+}
+
+/* Glas über dem Bild: Scanlines, Randabdunklung (Wölbung), Lichtreflex. Lässt Klicks durch. */
+.crt-glass {
+  position: absolute;
+  inset: var(--crt-bezel);
+  border-radius: var(--crt-radius);
+  pointer-events: none;
+  z-index: 50;
+  background:
+    /* Scanlines: jede dritte Bildschirmzeile etwas dunkler */
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.2) 0px,
+      rgba(0, 0, 0, 0.2) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    /* Wölbung: zum Rand hin dunkler */
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.28) 82%, rgba(0, 0, 0, 0.7) 100%),
+    /* Lichtreflex auf dem gewölbten Glas, oben links */
+    radial-gradient(ellipse 60% 45% at 28% 18%, rgba(255, 245, 230, 0.07), transparent 70%);
+  box-shadow:
+    inset 0 0 40px 10px rgba(0, 0, 0, 0.55),
+    inset 0 0 4px 1px rgba(0, 0, 0, 0.8);
+}
+
+/* Schrift im Fernseher: Terminalschrift der 80er, leicht nachleuchtend */
+.crt-type {
+  --text-font: "VT323", "Courier New", monospace;
+  --ui-font: "VT323", "Courier New", monospace;
+  font-family: var(--text-font);
+  font-size: 25px;
+  line-height: 1.3;
+  color: #ece6da;
+  text-shadow:
+    0 0 1px rgba(236, 230, 218, 0.6),
+    0 0 6px rgba(236, 200, 150, 0.22);
+}
+
+.crt-type .page,
+.crt-type .player {
+  min-height: 0;
+}
+
+.crt-type .page {
+  min-height: 100%;
+}
+
+.crt-type .page-title {
+  font-size: 1.3em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 1px rgba(201, 168, 106, 0.8),
+    0 0 8px rgba(201, 168, 106, 0.45);
+}
+
+.crt-type .choice-button,
+.crt-type .secondary-button {
+  font-size: 0.95em;
+  line-height: 1.2;
+  border-radius: 0;
+  text-shadow: inherit;
+}
+
+.crt-type .choice-button {
+  padding: 0.35em 0.7em;
+  border-color: #3a3a38;
+  background: rgba(30, 32, 36, 0.85);
+}
+
+.crt-type .choice-button:hover:not(:disabled),
+.crt-type .choice-button:focus-visible {
+  color: #15161a;
+  background: var(--accent);
+  border-color: var(--accent);
+  text-shadow: none;
+}
+
+.crt-type .choice-button:hover:not(:disabled) .choice-key,
+.crt-type .choice-button:focus-visible .choice-key {
+  color: #15161a;
+}
+
+.crt-type .checkpoint-button {
+  font-size: 0.8em;
+  border-radius: 0;
+}
+
+.crt-type .checkpoint-toast {
+  font-size: 0.8em;
+  border-radius: 0;
+}
+
+.crt-type .scene-image {
+  border-radius: 0;
+}
+
+.crt-type .scene-body {
+  gap: 0.9em;
+  padding-top: 0.7em;
+}
+
+.crt-type .scale-button,
+.crt-type .q-number,
+.crt-type .q-textarea,
+.crt-type .inline-input {
+  border-radius: 0;
+}
+
+.crt-type .q-progress,
+.crt-type .q-scale-labels,
+.crt-type .q-counter,
+.crt-type .q-required-hint {
+  font-size: 0.8em;
+}
+
+.crt-type .q-instruction {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+/* Vorschau-Fenster des Editors bleibt nüchtern und ausserhalb der Röhre lesbar */
+.crt-type .vars-panel {
+  z-index: 60;
+  font-size: 13px;
+  text-shadow: none;
+  line-height: 1.3;
+}
+
+@media (max-width: 599.98px) {
+  .crt {
+    --crt-bezel: 6px;
+    --crt-pad: 4px;
+    --crt-radius: 18px / 14px;
+  }
+
+  .crt-type {
+    font-size: 22px;
+  }
+}

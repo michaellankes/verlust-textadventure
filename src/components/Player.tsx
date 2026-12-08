@@ -470,7 +470,7 @@ export function Player({
   return (
     <div
       className={"player" + (frame.narrow ? " player-narrow" : "")}
-      style={{ width: frame.narrow ? "100%" : frame.width + 32 }}
+      style={{ width: frame.narrow ? "100%" : frame.width + 32, minHeight: frame.blockHeight }}
     >
       <div className="image-wrap">
         <SceneImage

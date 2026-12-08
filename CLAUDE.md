@@ -54,16 +54,25 @@ kein Scrollen über mehrere Bildschirme.
 - Stil der Bilder ist Sache der Forschenden. Geplant ist Pixelart in sehr niedriger Auflösung (Hintergründe
   160 x 90, also 16:9 bei derselben Pixelgrösse wie ein 160 x 120-Bild; Figuren etwa 20 Pixel hoch, Tiere 10 bis 12;
   kleine Palette). Der Player skaliert Bilder ganzzahlig und ohne Glättung hoch (`image-rendering:
-  pixelated`), damit die Pixel scharf bleiben. Kein Filter, kein Rahmen.
+  pixelated`), damit die Pixel scharf bleiben. Kein Filter auf dem Bild selbst; die Röhre (siehe unten)
+  liegt als Glas über dem ganzen Bildschirm.
+- Röhrenfernseher-Look (Ende der 80er): Der Player läuft in einem alten Fernseher. Dunkles Gehäuse als Rand,
+  Bildröhre mit gerundeten Ecken, zum Rand hin dunkler (Wölbung), schwacher Lichtreflex oben links, feine
+  Scanlines über allem (jede dritte Bildschirmzeile leicht dunkler) und ein leichtes Nachleuchten der
+  Schrift. Nur CSS, keine Animation, kein Flimmern, keine echte Verzerrung (die würde Pixel und Schrift
+  verschmieren). Gilt für alle Seiten des Players, nicht für den Editor. Der Inhalt steht mittig in der
+  Röhre; der Spielbereich ist immer so hoch wie Bild plus längste Szene, damit das Bild nicht springt.
 - So wird die Vergrösserung gewählt: der grösste ganzzahlige Faktor (in Geräte-Pixeln, damit es auch bei
   125 % oder 150 % Windows-Skalierung scharf bleibt), bei dem das Bild höchstens 960 px breit ist, höchstens
-  62 % der Fensterhöhe einnimmt und Bild plus die längste Szene der Geschichte (Text und Knöpfe; von
-  bedingten Bausteinen zählt nur der längste) ohne Scrollen auf den Bildschirm passen. Der Faktor hängt nur
-  von Fenster, Bildgrösse und Geschichte ab und springt nicht von Szene zu Szene. Die Textspalte ist
-  höchstens 40em breit. Bilder der möglichen nächsten Szenen werden im Hintergrund vorgeladen.
-- Schriften liegen im Projekt (npm-Pakete `@fontsource/...`, kein Aufruf an Google Fonts): Fliesstext in
-  Literata, Beschriftungen der Hülle (Entscheidungsknöpfe, Checkpoint-Knopf, Skalen, Fortschritt) in
-  Pixelify Sans.
+  62 % der Bildschirmhöhe einnimmt und Bild plus die längste Szene der Geschichte (Text und Knöpfe; von
+  bedingten Bausteinen zählt nur der längste) ohne Scrollen auf den Bildschirm passen. Bildschirm heisst hier
+  die Fläche in der Röhre: Fenster minus Gehäuse und Innenabstand (je Seite 36 px, unter 600 px 10 px;
+  `CRT_INSET` in `pixelFrame.ts` und `--crt-bezel` + `--crt-pad` in `styles.css` müssen übereinstimmen).
+  Der Faktor hängt nur von Fenster, Bildgrösse und Geschichte ab und springt nicht von Szene zu Szene. Die
+  Textspalte ist höchstens 40em breit. Bilder der möglichen nächsten Szenen werden im Hintergrund vorgeladen.
+- Schriften liegen im Projekt (npm-Pakete `@fontsource/...`, kein Aufruf an Google Fonts): Im Fernseher alles
+  in VT323 (Terminalschrift der 80er), Fliesstext 25 px, unter 600 px 22 px. Der Editor nutzt weiter
+  Systemschrift; Literata und Pixelify Sans sind noch eingebunden, im Player aber nicht mehr in Gebrauch.
 - Tastatur: die Tasten 1 bis 9 wählen die Entscheidungen einer Szene bzw. die beiden Knöpfe der
   Prompt-Seite, wie ein Klick (nicht, solange ein Eingabefeld den Fokus hat). Die Nummern stehen klein vor
   den Knöpfen und fehlen auf Touch-Geräten. Der Checkpoint-Knopf hat bewusst keine Taste.

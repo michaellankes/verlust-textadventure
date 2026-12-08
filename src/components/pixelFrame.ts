@@ -10,6 +10,9 @@ export interface Frame {
   scale: number | null;
   /** Schmales Fenster (Handy): Bild ohne Seitenrand, Text über die ganze Breite. */
   narrow: boolean;
+  /** Höhe von Bild plus längster Szene (CSS-Pixel), falls gemessen: der Spielbereich bleibt so hoch,
+   *  damit das Bild in der Röhre nicht von Szene zu Szene springt. */
+  blockHeight?: number;
 }
 
 /** Unter dieser Fensterbreite (CSS-Pixel) gilt das Layout für schmale Bildschirme (siehe styles.css). */
@@ -30,6 +33,8 @@ interface Viewport {
   w: number;
   h: number;
   dpr: number;
+  /** Schmales Fenster; nach der Fensterbreite, nicht nach der Fläche im Röhrenrahmen. */
+  narrow?: boolean;
 }
 
 /**
@@ -46,7 +51,7 @@ export function frameSize(
   vp: Viewport,
   tallestBody?: (imageWidth: number) => number,
 ): Frame {
-  const narrow = vp.w < NARROW_BELOW;
+  const narrow = vp.narrow ?? vp.w < NARROW_BELOW;
   const availW = Math.max(1, Math.min(MAX_IMAGE_WIDTH, vp.w - (narrow ? 0 : GUTTER)));
   const availH = Math.max(1, vp.h * IMAGE_HEIGHT_SHARE);
   const kMax = Math.floor(Math.min((availW * vp.dpr) / nativeW, (availH * vp.dpr) / nativeH));
@@ -64,7 +69,8 @@ export function frameSize(
   if (!tallestBody) return at(kMax);
   for (let k = kMax; k >= 1; k--) {
     const f = at(k);
-    if (f.height + tallestBody(f.width) + VERTICAL_PADDING <= vp.h) return f;
+    const block = f.height + tallestBody(f.width) + VERTICAL_PADDING;
+    if (block <= vp.h) return { ...f, blockHeight: block };
   }
   const kFallback = Math.floor((vp.h * FALLBACK_HEIGHT_SHARE * vp.dpr) / nativeH);
   return at(Math.max(1, Math.min(kMax, kFallback)));
@@ -78,7 +84,7 @@ export function frameSize(
 export function measureTallestScene(scenes: Scene[], width: number, narrow = false): number {
   // Hülle wie im Spiel, damit die Regeln für schmale Bildschirme (Abstände, Knopfhöhe) greifen.
   const wrap = document.createElement("div");
-  wrap.className = narrow ? "player-narrow" : "";
+  wrap.className = "crt-type" + (narrow ? " player-narrow" : "");
   Object.assign(wrap.style, {
     position: "absolute",
     visibility: "hidden",
@@ -129,8 +135,22 @@ export function measureTallestScene(scenes: Scene[], width: number, narrow = fal
   return tallest;
 }
 
+/**
+ * Röhrenfernseher-Rahmen (styles.css, .crt und .crt-screen): Gehäuse plus Innenabstand des
+ * Bildschirms, je Seite in CSS-Pixeln. Muss zu --crt-bezel + --crt-pad passen.
+ */
+export const CRT_INSET = 36;
+export const CRT_INSET_NARROW = 10;
+
 function readViewport(): Viewport {
-  return { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 };
+  const w = window.innerWidth;
+  const inset = w < NARROW_BELOW ? CRT_INSET_NARROW : CRT_INSET;
+  return {
+    w: Math.max(1, w - 2 * inset),
+    h: Math.max(1, window.innerHeight - 2 * inset),
+    dpr: window.devicePixelRatio || 1,
+    narrow: w < NARROW_BELOW,
+  };
 }
 
 /** Bildfläche passend zu Fenster und Geschichte; rechnet bei Grössen- oder Zoomänderung neu. */
@@ -142,7 +162,7 @@ export function usePixelFrame(nativeW: number, nativeH: number, story: Story): F
     const update = () =>
       setVp((prev) => {
         const next = readViewport();
-        return prev.w === next.w && prev.h === next.h && prev.dpr === next.dpr ? prev : next;
+        return prev.w === next.w && prev.h === next.h && prev.dpr === next.dpr && prev.narrow === next.narrow ? prev : next;
       });
     // resize deckt Fenstergrösse und Browser-Zoom ab; der ResizeObserver zusätzlich Fälle,
     // in denen sich der sichtbare Bereich ohne resize-Ereignis ändert.
@@ -164,7 +184,7 @@ export function usePixelFrame(nativeW: number, nativeH: number, story: Story): F
     () =>
       frameSize(nativeW, nativeH, vp, (imageWidth) => {
         // Auf schmalen Bildschirmen läuft der Text über die ganze Breite, nicht nur unter dem Bild.
-        const narrow = vp.w < NARROW_BELOW;
+        const narrow = vp.narrow ?? vp.w < NARROW_BELOW;
         const width = narrow ? vp.w : imageWidth;
         const key = Math.round(width) * (narrow ? -1 : 1);
         let h = cache.current.get(key);

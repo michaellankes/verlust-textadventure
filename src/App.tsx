@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Story } from "./types";
 import { Player } from "./components/Player";
 import { Editor } from "./editor/Editor";
@@ -41,11 +41,23 @@ function PlayerLoader({ preview }: { preview: boolean }) {
       .catch((err: Error) => setError(err.message));
   }, [preview]);
 
-  if (error) {
-    return <div className="load-error">Story konnte nicht geladen werden: {error}</div>;
-  }
-  if (!story) {
-    return null;
-  }
-  return <Player story={story} preview={preview} />;
+  return (
+    <CrtScreen>
+      {error ? (
+        <div className="load-error">Story konnte nicht geladen werden: {error}</div>
+      ) : story ? (
+        <Player story={story} preview={preview} />
+      ) : null}
+    </CrtScreen>
+  );
+}
+
+/** Alter Röhrenfernseher: Gehäuse, gewölbter Bildschirm, Scanlines (nur Darstellung, nur CSS). */
+function CrtScreen({ children }: { children: ReactNode }) {
+  return (
+    <div className="crt">
+      <div className="crt-screen crt-type">{children}</div>
+      <div className="crt-glass" aria-hidden="true" />
+    </div>
+  );
 }
