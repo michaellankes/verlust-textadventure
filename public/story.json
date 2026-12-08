@@ -23,9 +23,13 @@
       "attachment": {
         "scale": 7,
         "items": [
+          "The story holds my attention.",
           "Looking after the dog has made him important to me.",
-          "I have put something of myself into caring for the dog.",
+          "I can picture the places in the story.",
           "I like the dog for the way he is.",
+          "The English text is easy for me to read.",
+          "I have put something of myself into caring for the dog.",
+          "I want to know how the journey ends.",
           "I feel close to the dog."
         ]
       }
@@ -198,6 +202,22 @@
           ]
         },
         {
+          "id": "q5b_belief",
+          "type": "choice",
+          "instruction": "One question about the river.",
+          "items": [
+            {
+              "id": "belief_dead",
+              "text": "Right after the first river crossing, what did you believe?",
+              "options": [
+                "The dog was dead",
+                "The dog might still be alive",
+                "I was not sure"
+              ]
+            }
+          ]
+        },
+        {
           "id": "q6_awareness",
           "type": "choice",
           "versions": [
@@ -364,7 +384,7 @@
       "title": "Two cars",
       "text": [
         {
-          "say": "Two cars stand at the side of the road. Their doors are open. It is cold enough for snow, but there is none yet."
+          "say": "Two cars stand at the side of the road. Their doors are open. Thin old snow lies along the side of the road."
         },
         {
           "say": " Your mouth is dry. You have one bottle, half full. It has to last."
@@ -526,7 +546,7 @@
           "say": "The road goes on south. Somewhere ahead there is a river, and after the river the coast. You have heard that there are still people at the coast. You do not know if it is true."
         },
         {
-          "say": " The first snow comes. It falls slowly."
+          "say": " It starts to snow again. It falls slowly."
         }
       ],
       "choices": [
@@ -1501,7 +1521,7 @@
       "title": "The car park",
       "text": [
         {
-          "say": "You look at the roof for a while, and then you walk on. {dogName} comes at once, as if he had been waiting for you to decide."
+          "say": "You look at the roof for a while, and then you walk on. {dogName} comes at once, as if he had been waiting for you to decide. Behind you something inside the building gives way with a long crack."
         },
         {
           "say": " On the car park there is glass under the snow. He stops and lifts his front paw. There is blood on it."
@@ -1613,6 +1633,12 @@
             "wentIn": "yes"
           },
           "say": "He had known about the floor. You do not know how. "
+        },
+        {
+          "if": {
+            "wentIn": "no"
+          },
+          "say": "He would not go near that building. You think about the sound it made. "
         },
         {
           "say": "Through the front window you can see one shelf near the door. It is empty in a different way from the others. Someone has cleared it tidily, row by row."
@@ -1969,7 +1995,7 @@
           "next": "s08_under_2a"
         },
         {
-          "label": "Let him wade",
+          "label": "Let him walk through",
           "effects": {
             "carried": "no"
           },
@@ -1982,7 +2008,7 @@
       "title": "You carry him",
       "text": [
         {
-          "say": "He is heavier than he looks. He goes stiff when you lift him. Then he hangs over your arm and lets you. Your back feels every step."
+          "say": "He is heavier than he looks. He goes stiff when you lift him. Then he hangs over your arm and lets you. The water is so cold that your feet hurt through your boots."
         },
         {
           "if": {
@@ -2006,7 +2032,7 @@
     },
     {
       "id": "s08_under_2b",
-      "title": "He wades",
+      "title": "He walks through",
       "text": [
         {
           "say": "He goes in after you. Halfway through he is already slower. When he comes out he shakes, and he goes on shaking after the water is gone from his coat."
@@ -2093,7 +2119,7 @@
       "image": "img/09_warehouse.png",
       "text": [
         {
-          "say": "By evening you are shaking with cold. There is a warehouse by the road, a long hall without windows. Inside it is dry."
+          "say": "By evening you are shaking with cold. There is a warehouse by the road, a long empty hall. Inside it is dry."
         },
         {
           "say": " In an oil drum near the door there is ash. You hold your hand over it. It is still warm."
@@ -2218,7 +2244,7 @@
       "survey": "attachment",
       "text": [
         {
-          "say": "A short pause in the story. Please answer four questions about the dog. There are no right or wrong answers."
+          "say": "A short pause in the story. Please answer a few questions about the journey so far. There are no right or wrong answers."
         }
       ],
       "choices": [
@@ -2331,7 +2357,7 @@
       "title": "Two ways",
       "text": [
         {
-          "say": "A motorway bridge crosses the river. The middle part of the bridge is gone. Across the gap lies a fallen sign mast, covered in snow. You cannot tell if it will hold."
+          "say": "A motorway bridge crosses the river. The middle part of the bridge is gone. Where it is missing, a fallen sign mast lies across the water, covered in snow. You cannot tell if it will hold."
         },
         {
           "say": " Below the bridge, between the pillars, the river is wide and shallow. The water runs fast there. It is as cold as the water in the underpass."
@@ -2393,7 +2419,7 @@
       ],
       "choices": [
         {
-          "label": "Cross on the mast",
+          "label": "Cross on the fallen mast",
           "effects": {},
           "remember": "firstPath",
           "next": [
@@ -2405,7 +2431,7 @@
             },
             {
               "if": {
-                "firstPath": "Cross on the mast"
+                "firstPath": "Cross on the fallen mast"
               },
               "goto": "s10_mast_death"
             },
@@ -2415,7 +2441,7 @@
           ]
         },
         {
-          "label": "Wade through the ford",
+          "label": "Walk through the shallow water",
           "effects": {},
           "remember": "firstPath",
           "next": [
@@ -2427,7 +2453,7 @@
             },
             {
               "if": {
-                "firstPath": "Wade through the ford"
+                "firstPath": "Walk through the shallow water"
               },
               "goto": "s10_ford_death"
             },
@@ -2478,7 +2504,7 @@
           "if": {
             "returns": 0
           },
-          "say": "You go down to the ford and step in. The cold takes your breath. {dogName} comes in after you and stays at your side. By the middle he is swimming, and the cold has made him slow."
+          "say": "You go down to the shallow water and step in. The cold takes your breath. {dogName} comes in after you and stays at your side. By the middle he is swimming, and the cold has made him slow."
         },
         {
           "if": {
@@ -2486,7 +2512,7 @@
               "gte": 1
             }
           },
-          "say": "You take the ford again. This time you lift him and carry him. In the middle the ground is gone under your foot, and he is out of your arms."
+          "say": "You take the shallow water again. This time you lift him and carry him. In the middle the ground is gone under your foot, and he is out of your arms."
         },
         {
           "say": " The current turns him and carries him away from you. You reach for him, and he is already too far."
@@ -2527,7 +2553,7 @@
       "title": "The ford",
       "text": [
         {
-          "say": "You go down to the ford. At the edge you pick him up"
+          "say": "You go down to the shallow water. At the edge you pick him up"
         },
         {
           "if": {
@@ -2555,7 +2581,7 @@
       "title": "The other side",
       "text": [
         {
-          "say": "You stand on the other side. Nothing moves on the water."
+          "say": "You stand on the other side. Further down, the river turns him once against the ice at the bank. He does not move. He is dead. Then the water takes him on."
         }
       ],
       "choices": [
