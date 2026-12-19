@@ -355,7 +355,6 @@
     {
       "id": "s01_road_1",
       "title": "The road, morning",
-      "image": "img/01_road_frost.png",
       "text": [
         {
           "say": "The road runs straight between bare trees. You have been walking since it got light. Nothing moves."
@@ -377,7 +376,8 @@
           "effects": {},
           "next": "s01_road_2"
         }
-      ]
+      ],
+      "image": "img/01_road_1_allein.png"
     },
     {
       "id": "s01_road_2",
@@ -403,7 +403,8 @@
           "effects": {},
           "next": "s01_road_3"
         }
-      ]
+      ],
+      "image": "img/01_road_2_autos.png"
     },
     {
       "id": "s01_road_3",
@@ -434,7 +435,8 @@
           "effects": {},
           "next": "s01_road_4"
         }
-      ]
+      ],
+      "image": "img/01_car_map.png"
     },
     {
       "id": "s01_road_3b",
@@ -476,7 +478,8 @@
           "effects": {},
           "next": "s01_road_5"
         }
-      ]
+      ],
+      "image": "img/01_suitcase.png"
     },
     {
       "id": "s01_road_4b",
@@ -497,7 +500,6 @@
     {
       "id": "s01_road_5",
       "title": "The sign",
-      "image": "img/01_sign.png",
       "text": [
         {
           "say": "Where a field path leaves the road, there is a road sign. Someone has taped a sheet of paper over it. The rain has washed out the writing."
@@ -519,7 +521,8 @@
           "effects": {},
           "next": "s01_road_6"
         }
-      ]
+      ],
+      "image": "img/01_sign.png"
     },
     {
       "id": "s01_road_5b",
@@ -540,7 +543,6 @@
     {
       "id": "s01_road_6",
       "title": "South",
-      "image": "img/01_road.png",
       "text": [
         {
           "say": "The road goes on south. Somewhere ahead there is a river, and after the river the coast. You have heard that there are still people at the coast. You do not know if it is true."
@@ -555,12 +557,12 @@
           "effects": {},
           "next": "s02_station_1"
         }
-      ]
+      ],
+      "image": "img/01_road_south.png"
     },
     {
       "id": "s02_station_1",
       "title": "The petrol station",
-      "image": "img/02_station.png",
       "text": [
         {
           "say": "Before noon you reach a petrol station. The pumps stand under a flat roof. The shop door hangs open."
@@ -575,12 +577,12 @@
           "effects": {},
           "next": "s02_station_2"
         }
-      ]
+      ],
+      "image": "img/02_station.png"
     },
     {
       "id": "s02_station_2",
       "title": "The shop",
-      "image": "img/02_shop.png",
       "text": [
         {
           "say": "A newspaper lies on the counter. The front page shows a road full of cars, all pointing the same way."
@@ -602,7 +604,8 @@
           "effects": {},
           "next": "s02_station_4"
         }
-      ]
+      ],
+      "image": "img/02_station_inside.png"
     },
     {
       "id": "s02_station_3",
@@ -623,7 +626,6 @@
     {
       "id": "s02_station_4",
       "title": "The bowl",
-      "image": "img/02_bowl.png",
       "text": [
         {
           "say": "By the door there is a bowl on the floor, the kind you put down for a dog. It is empty. There is no dog."
@@ -643,10 +645,9 @@
     {
       "id": "s03_bus_1",
       "title": "The bus",
-      "image": "img/03_bus.png",
       "text": [
         {
-          "say": "A bus stands across the road. Both doors are open. Snow has blown in over the first step."
+          "say": "A bus stands across the road. The front door is open. Snow has blown in over the first step."
         },
         {
           "say": " You want to get out of the wind for a moment."
@@ -658,15 +659,15 @@
           "effects": {},
           "next": "s03_bus_2"
         }
-      ]
+      ],
+      "image": "img/03_bus_1_ankunft.png"
     },
     {
       "id": "s03_bus_2",
-      "title": "The driver's seat",
-      "image": "img/03_bus_seat.png",
+      "title": "By the driver's seat",
       "text": [
         {
-          "say": "There is a dog on the driver's seat. He is brown and thin. He lies next to a rucksack that cannot be his."
+          "say": "There is a dog on the floor by the driver's seat. He is brown and thin. He lies next to a rucksack that cannot be his."
         },
         {
           "say": " He lifts his head and looks at you. He does not get up. He "
@@ -689,7 +690,8 @@
           "effects": {},
           "next": "s03_bus_3"
         }
-      ]
+      ],
+      "image": "img/03_bus_inside_1_hund.png"
     },
     {
       "id": "s03_bus_3",
@@ -742,7 +744,8 @@
           },
           "next": "s03_bus_5b"
         }
-      ]
+      ],
+      "image": "img/03_bus_inside_2_rucksack.png"
     },
     {
       "id": "s03_bus_4b",
@@ -787,7 +790,8 @@
           "effects": {},
           "next": "s03_bus_6"
         }
-      ]
+      ],
+      "image": "img/03_bus_inside_3_dose.png"
     },
     {
       "id": "s03_bus_5b",
@@ -803,7 +807,8 @@
           "effects": {},
           "next": "s03_bus_6"
         }
-      ]
+      ],
+      "image": "img/03_bus_inside_2_rucksack.png"
     },
     {
       "id": "s03_bus_6",
@@ -826,7 +831,8 @@
           "effects": {},
           "next": "s03_bus_7"
         }
-      ]
+      ],
+      "image": "img/03_bus_inside_4_name.png"
     },
     {
       "id": "s03_bus_7",
@@ -859,7 +865,6 @@
     {
       "id": "s03_bus_8a",
       "title": "Two tries",
-      "image": "img/03_bus_dog.png",
       "text": [
         {
           "say": "You wait at the door. He gets up. It takes him two tries. He comes down the steps one at a time and stands beside you in the snow."
@@ -874,12 +879,12 @@
           "effects": {},
           "next": "s03_road_1"
         }
-      ]
+      ],
+      "image": "img/03_bus_8a_stufen.png"
     },
     {
       "id": "s03_bus_8b",
       "title": "A hundred steps",
-      "image": "img/03_bus.png",
       "text": [
         {
           "say": "You climb out and walk. After fifty steps you hear something behind you. You do not turn around. After a hundred steps he is there, a little way behind you."
@@ -894,12 +899,12 @@
           "effects": {},
           "next": "s03_road_1"
         }
-      ]
+      ],
+      "image": "img/03_bus_8b_folgt.png"
     },
     {
       "id": "s03_road_1",
       "title": "The afternoon",
-      "image": "img/03_way_1.png",
       "text": [
         {
           "say": "You walk through the afternoon. He stays a few steps behind you. When you stop, he stops. When you look back, he looks at the ground."
@@ -916,7 +921,8 @@
           "effects": {},
           "next": "s03_road_2b"
         }
-      ]
+      ],
+      "image": "img/road_walk_1_dahinter.png"
     },
     {
       "id": "s03_road_2a",
@@ -935,14 +941,15 @@
           "effects": {},
           "next": "s04_house_1"
         }
-      ]
+      ],
+      "image": "img/road_walk_2_daneben.png"
     },
     {
       "id": "s03_road_2b",
       "title": "His distance",
       "text": [
         {
-          "say": "You walk on and leave him his distance. By the time the light goes, the distance has become smaller."
+          "say": "You walk on and leave him his distance. By the time the light begins to go, the distance has become smaller."
         },
         {
           "say": "\n\n{dogName} is two steps behind you now."
@@ -954,12 +961,12 @@
           "effects": {},
           "next": "s04_house_1"
         }
-      ]
+      ],
+      "image": "img/road_walk_6_daemmerung.png"
     },
     {
       "id": "s04_house_1",
       "title": "The house, evening",
-      "image": "img/04_house.png",
       "text": [
         {
           "say": "By late afternoon the snow is thicker and you cannot see the road ahead. There is a house at the edge of a village. The front door is open."
@@ -974,12 +981,12 @@
           "effects": {},
           "next": "s04_house_2"
         }
-      ]
+      ],
+      "image": "img/04_house_1_ankunft.png"
     },
     {
       "id": "s04_house_2",
       "title": "Inside",
-      "image": "img/04_kitchen.png",
       "text": [
         {
           "say": "Inside it is cold but dry. In the bedroom the bed is made. On the kitchen wall hangs a calendar. The days are crossed out, one by one, up to a Thursday."
@@ -999,7 +1006,8 @@
           "effects": {},
           "next": "s04_house_3"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_1_kalender.png"
     },
     {
       "id": "s04_house_2b",
@@ -1018,7 +1026,8 @@
           "effects": {},
           "next": "s04_house_3"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_2_zeichnung.png"
     },
     {
       "id": "s04_house_3",
@@ -1039,7 +1048,8 @@
           },
           "next": "s04_house_4"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_3_schrank.png"
     },
     {
       "id": "s04_house_4",
@@ -1084,7 +1094,8 @@
           },
           "next": "s04_house_5"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_4_dosen.png"
     },
     {
       "id": "s04_house_5",
@@ -1124,7 +1135,8 @@
           "effects": {},
           "next": "s04_house_6"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_5_handschuh.png"
     },
     {
       "id": "s04_house_6",
@@ -1148,7 +1160,8 @@
           "effects": {},
           "next": "s04_house_7b"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_6_nacht.png"
     },
     {
       "id": "s04_house_7a",
@@ -1185,7 +1198,8 @@
           "effects": {},
           "next": "s05_estate_1"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_7a_bett.png"
     },
     {
       "id": "s04_house_7b",
@@ -1222,12 +1236,12 @@
           "effects": {},
           "next": "s05_estate_1"
         }
-      ]
+      ],
+      "image": "img/04_house_inside_7b_boden.png"
     },
     {
       "id": "s05_estate_1",
       "title": "First snow",
-      "image": "img/05_snow_run.png",
       "text": [
         {
           "say": "In the morning everything is white. The snow has stopped. You open the door and {dogName} pushes past your legs."
@@ -1253,7 +1267,8 @@
           },
           "next": "s05_estate_2b"
         }
-      ]
+      ],
+      "image": "img/05_estate_1_toben.png"
     },
     {
       "id": "s05_estate_2a",
@@ -1275,7 +1290,8 @@
           "effects": {},
           "next": "s05_estate_3"
         }
-      ]
+      ],
+      "image": "img/05_estate_2_handschuh.png"
     },
     {
       "id": "s05_estate_2b",
@@ -1294,12 +1310,12 @@
           "effects": {},
           "next": "s05_estate_3"
         }
-      ]
+      ],
+      "image": "img/05_estate_1_toben.png"
     },
     {
       "id": "s05_estate_3",
       "title": "The puddle",
-      "image": "img/05_estate.png",
       "text": [
         {
           "say": "The road leads through an estate of terraced houses. All the doors are open. The cars are white shapes. Your bottle is nearly empty."
@@ -1316,7 +1332,8 @@
           },
           "next": "s05_estate_4"
         }
-      ]
+      ],
+      "image": "img/05_estate_3_pfuetze.png"
     },
     {
       "id": "s05_estate_4",
@@ -1338,7 +1355,8 @@
           "effects": {},
           "next": "s05_estate_5"
         }
-      ]
+      ],
+      "image": "img/05_estate_4_spuren.png"
     },
     {
       "id": "s05_estate_5",
@@ -1364,7 +1382,8 @@
           "effects": {},
           "next": "s05_estate_6b"
         }
-      ]
+      ],
+      "image": "img/05_estate_5_tuer.png"
     },
     {
       "id": "s05_estate_6a",
@@ -1383,7 +1402,8 @@
           "effects": {},
           "next": "s05_road_1"
         }
-      ]
+      ],
+      "image": "img/05_estate_6a_flur.png"
     },
     {
       "id": "s05_estate_6b",
@@ -1402,12 +1422,12 @@
           "effects": {},
           "next": "s05_road_1"
         }
-      ]
+      ],
+      "image": "img/05_estate_6b_weiter.png"
     },
     {
       "id": "s05_road_1",
       "title": "Open road",
-      "image": "img/05_way_2.png",
       "text": [
         {
           "say": "Between the estate and the next town the road is open and the wind is hard. He walks on the side away from the wind, close to you. Every few minutes he runs ahead, digs at something under the snow and waits for you to catch up."
@@ -1422,12 +1442,12 @@
           "effects": {},
           "next": "s06_market_1"
         }
-      ]
+      ],
+      "image": "img/road_walk_3_voraus.png"
     },
     {
       "id": "s06_market_1",
       "title": "The supermarket",
-      "image": "img/06_market.png",
       "text": [
         {
           "say": "At noon you reach a supermarket. The roof has come down in the middle. Behind the fallen part you can see shelves, and there are still things on them. Your bag is light."
@@ -1453,7 +1473,8 @@
           },
           "next": "s06_market_5"
         }
-      ]
+      ],
+      "image": "img/06_market_1_eingang.png"
     },
     {
       "id": "s06_market_2",
@@ -1495,7 +1516,8 @@
           },
           "next": "s06_market_4"
         }
-      ]
+      ],
+      "image": "img/06_market_2_innen.png"
     },
     {
       "id": "s06_market_4",
@@ -1514,7 +1536,8 @@
           "effects": {},
           "next": "s06_market_6"
         }
-      ]
+      ],
+      "image": "img/06_market_3_pfote.png"
     },
     {
       "id": "s06_market_5",
@@ -1533,7 +1556,8 @@
           "effects": {},
           "next": "s06_market_6"
         }
-      ]
+      ],
+      "image": "img/06_market_3_pfote.png"
     },
     {
       "id": "s06_market_6",
@@ -1569,7 +1593,8 @@
           },
           "next": "s06_market_7b"
         }
-      ]
+      ],
+      "image": "img/06_market_3_pfote.png"
     },
     {
       "id": "s06_market_7a",
@@ -1594,7 +1619,8 @@
           "effects": {},
           "next": "s06_market_8"
         }
-      ]
+      ],
+      "image": "img/06_market_4_verbinden.png"
     },
     {
       "id": "s06_market_7b",
@@ -1622,7 +1648,8 @@
           "effects": {},
           "next": "s06_market_8"
         }
-      ]
+      ],
+      "image": "img/06_market_4b_lecken.png"
     },
     {
       "id": "s06_market_8",
@@ -1653,12 +1680,12 @@
           "effects": {},
           "next": "s07_barn_1"
         }
-      ]
+      ],
+      "image": "img/06_market_5_fenster.png"
     },
     {
       "id": "s07_barn_1",
       "title": "The farm",
-      "image": "img/07_barn.png",
       "text": [
         {
           "if": {
@@ -1682,12 +1709,12 @@
           "effects": {},
           "next": "s07_barn_2"
         }
-      ]
+      ],
+      "image": "img/07_barn_1_ankunft.png"
     },
     {
       "id": "s07_barn_2",
       "title": "The barn",
-      "image": "img/07_barn_inside.png",
       "text": [
         {
           "say": "The barn is full of hay. It is dry, and warmer than outside. Chains hang at the feeding trough, with nothing on them. A radio hangs from a nail."
@@ -1707,7 +1734,8 @@
           "effects": {},
           "next": "s07_barn_3"
         }
-      ]
+      ],
+      "image": "img/07_barn_inside_2_abend.png"
     },
     {
       "id": "s07_barn_2b",
@@ -1728,7 +1756,6 @@
     {
       "id": "s07_barn_3",
       "title": "Two hollows",
-      "image": "img/07_hollows.png",
       "text": [
         {
           "say": "{dogName} turns three times in the hay and digs himself a hollow. Next to it there is another hollow, already pressed into the hay. It is small. The hay in it has not turned grey yet."
@@ -1779,7 +1806,8 @@
           },
           "next": "s07_barn_5b"
         }
-      ]
+      ],
+      "image": "img/07_barn_inside_3_nacht_pfote.png"
     },
     {
       "id": "s07_barn_5a",
@@ -1914,12 +1942,12 @@
           },
           "next": "s07_road_1"
         }
-      ]
+      ],
+      "image": "img/07_barn_inside_2_abend.png"
     },
     {
       "id": "s07_road_1",
       "title": "Before noon",
-      "image": "img/07_way_3.png",
       "text": [
         {
           "say": "Before noon you stop and drink. He sits down in front of you and watches the bottle."
@@ -1939,7 +1967,8 @@
           "effects": {},
           "next": "s07_road_2b"
         }
-      ]
+      ],
+      "image": "img/road_walk_4_trinken.png"
     },
     {
       "id": "s07_road_2a",
@@ -1955,7 +1984,8 @@
           "effects": {},
           "next": "s08_under_1"
         }
-      ]
+      ],
+      "image": "img/road_walk_5_aus_der_hand.png"
     },
     {
       "id": "s07_road_2b",
@@ -1971,18 +2001,24 @@
           "effects": {},
           "next": "s08_under_1"
         }
-      ]
+      ],
+      "image": "img/road_walk_4_trinken.png"
     },
     {
       "id": "s08_under_1",
       "title": "The underpass",
-      "image": "img/08_underpass.png",
       "text": [
         {
-          "say": "Wind. The snow comes sideways now. At noon the road goes down into an underpass, and the underpass is full of water. It is meltwater, ankle deep, with ice at the edges."
+          "say": "Wind. The snow comes sideways now. At noon the road goes down into an underpass, and the underpass is full of water. It is meltwater, up to your shins, with ice at the edges. There is no way around it."
         },
         {
-          "say": "\n\n{dogName} stops at the edge and looks at it."
+          "say": "\n\n{dogName} stops at the edge and looks at it. It would reach his belly."
+        },
+        {
+          "if": {
+            "clothFor": "dog"
+          },
+          "say": " He holds the bound paw off the ground."
         }
       ],
       "choices": [
@@ -2001,14 +2037,15 @@
           },
           "next": "s08_under_2b"
         }
-      ]
+      ],
+      "image": "img/08_underpass_1_wasser.png"
     },
     {
       "id": "s08_under_2a",
       "title": "You carry him",
       "text": [
         {
-          "say": "He is heavier than he looks. He goes stiff when you lift him. Then he hangs over your arm and lets you. The water is so cold that your feet hurt through your boots."
+          "say": "He is heavier than he looks. He goes stiff when you lift him. Then he hangs over your arm and lets you. The water is so cold that your legs hurt through your boots."
         },
         {
           "if": {
@@ -2028,7 +2065,8 @@
           "effects": {},
           "next": "s08_under_3"
         }
-      ]
+      ],
+      "image": "img/08_underpass_2_tragen.png"
     },
     {
       "id": "s08_under_2b",
@@ -2036,6 +2074,12 @@
       "text": [
         {
           "say": "He goes in after you. Halfway through he is already slower. When he comes out he shakes, and he goes on shaking after the water is gone from his coat."
+        },
+        {
+          "if": {
+            "clothFor": "dog"
+          },
+          "say": " The cloth on his paw is wet through."
         },
         {
           "say": "\n\nFor a while {dogName} walks behind you with his head low."
@@ -2047,12 +2091,12 @@
           "effects": {},
           "next": "s08_under_3"
         }
-      ]
+      ],
+      "image": "img/08_underpass_3_gehen.png"
     },
     {
       "id": "s08_under_3",
       "title": "The wall",
-      "image": "img/08_wall.png",
       "text": [
         {
           "say": "On the dry side someone has drawn on the wall with a burnt stick: an arrow, and next to it a bridge. Under the bridge there is one word. You do not read it."
@@ -2072,7 +2116,8 @@
           "effects": {},
           "next": "s08_road_1"
         }
-      ]
+      ],
+      "image": "img/08_underpass_4_zeichnung.png"
     },
     {
       "id": "s08_under_3b",
@@ -2096,7 +2141,6 @@
     {
       "id": "s08_road_1",
       "title": "The afternoon",
-      "image": "img/08_way_4.png",
       "text": [
         {
           "say": "In the afternoon the snow stops for an hour. He does not walk behind you any more. He walks beside you, and when your hand hangs down, his head is under it."
@@ -2111,18 +2155,18 @@
           "effects": {},
           "next": "s09_wh_1"
         }
-      ]
+      ],
+      "image": "img/road_walk_2_daneben.png"
     },
     {
       "id": "s09_wh_1",
       "title": "The warehouse, evening",
-      "image": "img/09_warehouse.png",
       "text": [
         {
           "say": "By evening you are shaking with cold. There is a warehouse by the road, a long empty hall. Inside it is dry."
         },
         {
-          "say": " In an oil drum near the door there is ash. You hold your hand over it. It is still warm."
+          "say": " In an oil drum beside a stack of pallets there is ash. You hold your hand over it. It is still warm."
         },
         {
           "say": "\n\n{dogName} smells the drum and then the air."
@@ -2134,7 +2178,8 @@
           "effects": {},
           "next": "s09_wh_2"
         }
-      ]
+      ],
+      "image": "img/09_warehouse_1_ankunft.png"
     },
     {
       "id": "s09_wh_2",
@@ -2150,7 +2195,7 @@
           "say": " {dogName} is still shivering. You rub him with your scarf until his coat stands up."
         },
         {
-          "say": " You sit down with your back against a stack of pallets."
+          "say": " You sit down with your back against the stack of pallets."
         },
         {
           "if": {
@@ -2175,7 +2220,8 @@
           "effects": {},
           "next": "s09_wh_3"
         }
-      ]
+      ],
+      "image": "img/09_warehouse_2_feuer.png"
     },
     {
       "id": "s09_wh_3",
@@ -2289,7 +2335,8 @@
           "effects": {},
           "next": "s09_wh_5"
         }
-      ]
+      ],
+      "image": "img/09_warehouse_3_handschuh.png"
     },
     {
       "id": "s09_wh_5",
@@ -2319,12 +2366,12 @@
           "effects": {},
           "next": "s10_river_1"
         }
-      ]
+      ],
+      "image": "img/09_warehouse_4_tor.png"
     },
     {
       "id": "s10_river_1",
       "title": "The river, morning",
-      "image": "img/10_river.png",
       "text": [
         {
           "say": "In the morning the snow is ankle deep. You hear the river long before you see it."
@@ -2350,7 +2397,8 @@
           "effects": {},
           "next": "s10_river_2"
         }
-      ]
+      ],
+      "image": "img/10_river_1_ufer.png"
     },
     {
       "id": "s10_river_2",
@@ -2393,7 +2441,8 @@
           "effects": {},
           "next": "s10_river_4"
         }
-      ]
+      ],
+      "image": "img/10_river_2_seil.png"
     },
     {
       "id": "s10_river_4",
@@ -2462,12 +2511,12 @@
             }
           ]
         }
-      ]
+      ],
+      "image": "img/10_river_3_am_wasser.png"
     },
     {
       "id": "s10_mast_death",
       "title": "The mast",
-      "image": "img/10_river_empty.png",
       "text": [
         {
           "if": {
@@ -2493,12 +2542,12 @@
           "effects": {},
           "next": "s10_bank_1"
         }
-      ]
+      ],
+      "image": "img/10_river_4_mast_hund_vorn.png"
     },
     {
       "id": "s10_ford_death",
       "title": "The ford",
-      "image": "img/10_river_empty.png",
       "text": [
         {
           "if": {
@@ -2524,7 +2573,8 @@
           "effects": {},
           "next": "s10_bank_1"
         }
-      ]
+      ],
+      "image": "img/10_river_6_furt_schwimmen.png"
     },
     {
       "id": "s10_mast_live",
@@ -2546,7 +2596,8 @@
           "effects": {},
           "next": "s11_with_1"
         }
-      ]
+      ],
+      "image": "img/10_river_5_mast_person_vorn.png"
     },
     {
       "id": "s10_ford_live",
@@ -2574,7 +2625,8 @@
           "effects": {},
           "next": "s11_with_1"
         }
-      ]
+      ],
+      "image": "img/10_river_7_furt_tragen.png"
     },
     {
       "id": "s10_bank_1",
@@ -2595,7 +2647,8 @@
           "effects": {},
           "next": "s10_bank_2b"
         }
-      ]
+      ],
+      "image": "img/10_bank_1_allein.png"
     },
     {
       "id": "s10_bank_2a",
@@ -2611,7 +2664,8 @@
           "effects": {},
           "next": "s10_bank_3"
         }
-      ]
+      ],
+      "image": "img/10_bank_2a_rufen.png"
     },
     {
       "id": "s10_bank_2b",
@@ -2627,12 +2681,12 @@
           "effects": {},
           "next": "s10_bank_3"
         }
-      ]
+      ],
+      "image": "img/10_bank_2b_weggehen.png"
     },
     {
       "id": "s10_bank_3",
       "title": "The glove",
-      "image": "img/10_way_alone.png",
       "promptAfter": true,
       "text": [
         {
@@ -2648,12 +2702,12 @@
           "effects": {},
           "next": "s11_without_1"
         }
-      ]
+      ],
+      "image": "img/10_bank_3_handschuh.png"
     },
     {
       "id": "s11_without_1",
       "title": "The house by the road",
-      "image": "img/11_house_without.png",
       "text": [
         {
           "say": "In the afternoon there is a house by the road, alone, with white fields around it. You go to the door. It is closed."
@@ -2668,14 +2722,15 @@
           "effects": {},
           "next": "s11_without_2"
         }
-      ]
+      ],
+      "image": "img/11_house_ohne_1_tuer.png"
     },
     {
       "id": "s11_without_2",
       "title": "The porch",
       "text": [
         {
-          "say": "Before you go in, you look under the porch roof. There is water there, in a hollow of the stone, not frozen."
+          "say": "Before you go in, you look under the porch roof. There is a stone trough there, beside the door, with water in it, not frozen."
         },
         {
           "say": " You fill your bottle."
@@ -2687,12 +2742,12 @@
           "effects": {},
           "next": "s11_without_3"
         }
-      ]
+      ],
+      "image": "img/11_house_ohne_2_wasser.png"
     },
     {
       "id": "s11_without_3",
       "title": "The stove",
-      "image": "img/11_stove_without.png",
       "text": [
         {
           "say": "Inside you test the floor with one foot before you put your weight on it. It holds. You light the stove."
@@ -2707,7 +2762,8 @@
           "effects": {},
           "next": "s11_without_4"
         }
-      ]
+      ],
+      "image": "img/11_house_ohne_3_ofen.png"
     },
     {
       "id": "s11_without_4",
@@ -2726,12 +2782,12 @@
           "effects": {},
           "next": "END"
         }
-      ]
+      ],
+      "image": "img/11_house_ohne_4_fenster.png"
     },
     {
       "id": "s11_with_1",
       "title": "The house by the road",
-      "image": "img/11_house_with.png",
       "text": [
         {
           "say": "In the afternoon there is a house by the road, alone, with white fields around it. {dogName} goes to the door. It is closed."
@@ -2746,14 +2802,15 @@
           "effects": {},
           "next": "s11_with_2"
         }
-      ]
+      ],
+      "image": "img/11_house_mit_1_tuer.png"
     },
     {
       "id": "s11_with_2",
       "title": "The porch",
       "text": [
         {
-          "say": "Before you go in, he looks under the porch roof. There is water there, in a hollow of the stone, not frozen."
+          "say": "Before you go in, he looks under the porch roof. There is a stone trough there, beside the door, with water in it, not frozen."
         },
         {
           "say": " He drinks, and you fill your bottle."
@@ -2765,12 +2822,12 @@
           "effects": {},
           "next": "s11_with_3"
         }
-      ]
+      ],
+      "image": "img/11_house_mit_2_wasser.png"
     },
     {
       "id": "s11_with_3",
       "title": "The stove",
-      "image": "img/11_stove_with.png",
       "text": [
         {
           "say": "Inside he goes ahead of you and tests the floor with his nose. It holds. You light the stove."
@@ -2785,7 +2842,8 @@
           "effects": {},
           "next": "s11_with_4"
         }
-      ]
+      ],
+      "image": "img/11_house_mit_3_ofen.png"
     },
     {
       "id": "s11_with_4",
@@ -2804,7 +2862,8 @@
           "effects": {},
           "next": "END"
         }
-      ]
+      ],
+      "image": "img/11_house_mit_4_fenster.png"
     }
   ]
 }
