@@ -640,7 +640,8 @@
           "effects": {},
           "next": "s03_bus_1"
         }
-      ]
+      ],
+      "image": "img/02_bowl.png"
     },
     {
       "id": "s03_bus_1",
@@ -682,6 +683,9 @@
         },
         {
           "say": "."
+        },
+        {
+          "say": "\n\n(Click one of the three to choose what he does. It stays with him.)"
         }
       ],
       "choices": [
