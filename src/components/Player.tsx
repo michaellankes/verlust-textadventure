@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Choice, Overlay, Scene, Story, Vars, Version } from "../types";
+import type { Choice, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext } from "../engine";
 import { initLogging, logAnswers, logEvent, logPostAnswers } from "../logging";
 import {
@@ -36,9 +36,8 @@ interface CheckpointState {
   sceneId: string;
   /** Variablenstand beim Betreten der Checkpoint-Szene. */
   vars: Vars;
-  /** Bild und Overlay, die beim Betreten standen (die Rückkehr springt auch optisch zurück). */
+  /** Bild, das beim Betreten stand (die Rückkehr springt auch optisch zurück). */
   image: string | null;
-  overlay: Overlay | null;
 }
 
 export function Player({
@@ -58,9 +57,8 @@ export function Player({
   );
   const [sceneId, setSceneId] = useState(story.meta.startScene);
   const [vars, setVars] = useState<Vars>(() => ({ ...story.variables, returns: 0 }));
-  // Das zuletzt gezeigte Bild und Overlay bleiben stehen, wenn eine Szene keines hat.
+  // Das zuletzt gezeigte Bild bleibt stehen, wenn eine Szene keines hat.
   const [image, setImage] = useState<string | null>(null);
-  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [checkpoint, setCheckpoint] = useState<CheckpointState | null>(null);
   const [showCheckpointToast, setShowCheckpointToast] = useState(false);
   // Ziel, das nach der Prompt-Seite (Version C) angesteuert wird.
@@ -110,8 +108,8 @@ export function Player({
     for (const id of [scene.id, ...targets]) {
       const s = scenesById.get(id);
       if (!s) continue;
-      files.push(s.image, s.overlay?.file);
-      for (const block of s.text) files.push(block.image, block.overlay?.file);
+      files.push(s.image);
+      for (const block of s.text) files.push(block.image);
     }
     preloadImages(files);
   }, [scene, scenesById]);
@@ -125,18 +123,6 @@ export function Player({
     }
     return result;
   }, [scene, vars, image]);
-
-  // Wirksames Overlay: wie das Bild, aber `null` entfernt es ausdrücklich.
-  const effectiveOverlay = useMemo(() => {
-    if (!scene) return overlay;
-    let result = scene.overlay !== undefined ? scene.overlay : overlay;
-    for (const block of scene.text) {
-      if (block.overlay !== undefined && checkCondition(block.if, vars)) {
-        result = block.overlay;
-      }
-    }
-    return result ?? null;
-  }, [scene, vars, overlay]);
 
   // Checkpoint-Meldung nach etwa 4 Sekunden ausblenden.
   useEffect(() => {
@@ -212,7 +198,7 @@ export function Player({
   }
 
   /** Wechselt zur Zielszene oder beendet das Spiel; setzt beim ersten Betreten den Checkpoint. */
-  function goTo(target: string, varsAtEntry: Vars, imageAtEntry: string | null, overlayAtEntry: Overlay | null) {
+  function goTo(target: string, varsAtEntry: Vars, imageAtEntry: string | null) {
     if (target === "END") {
       endGame(varsAtEntry);
       return;
@@ -231,7 +217,6 @@ export function Player({
         sceneId: target,
         vars: varsAtEntry,
         image: imageAtEntry,
-        overlay: overlayAtEntry,
       });
       setShowCheckpointToast(true);
       logEvent("checkpoint_set", target, { vars: varsAtEntry });
@@ -258,7 +243,6 @@ export function Player({
     const target = resolveNext(choice.next, nextVars);
     setVars(nextVars);
     setImage(effectiveImage);
-    setOverlay(effectiveOverlay);
     logEvent("choice", scene.id, { label: choice.label, vars: nextVars });
     if (version === "C" && scene.promptAfter) {
       setPendingTarget(target);
@@ -266,7 +250,7 @@ export function Player({
       logEvent("prompt_shown", scene.id, { vars: nextVars });
       return;
     }
-    goTo(target, nextVars, effectiveImage, effectiveOverlay);
+    goTo(target, nextVars, effectiveImage);
   }
 
   /** Ein Klick, keine Bestätigung: zurück zur Checkpoint-Szene mit dem Variablenstand von damals. */
@@ -279,7 +263,6 @@ export function Player({
     };
     setVars(nextVars);
     setImage(checkpoint.image);
-    setOverlay(checkpoint.overlay);
     setSceneId(checkpoint.sceneId);
     setPendingTarget(null);
     setPhase("scene");
@@ -295,13 +278,13 @@ export function Player({
       returnToCheckpoint();
     } else if (pendingTarget) {
       // Ohne gesetzten Checkpoint gibt es nichts, wohin man zurück könnte.
-      goTo(pendingTarget, vars, image, overlay);
+      goTo(pendingTarget, vars, image);
     }
   }
 
   function promptContinue() {
     logEvent("prompt_answer", sceneId, { answer: "continue", vars });
-    if (pendingTarget) goTo(pendingTarget, vars, image, overlay);
+    if (pendingTarget) goTo(pendingTarget, vars, image);
   }
 
   // Eingabefelder im Text sind Pflicht: weiter erst, wenn etwas eingetippt ist.
@@ -365,7 +348,7 @@ export function Player({
           version={version}
           onStart={() => {
             logEvent("start", story.meta.startScene, { vars });
-            goTo(story.meta.startScene, vars, image, overlay);
+            goTo(story.meta.startScene, vars, image);
           }}
         />
         {varsPanel}
@@ -475,7 +458,6 @@ export function Player({
       <div className="image-wrap">
         <SceneImage
           src={effectiveImage}
-          overlay={effectiveOverlay}
           frame={frame}
           onNativeSize={updateNativeSize}
         />

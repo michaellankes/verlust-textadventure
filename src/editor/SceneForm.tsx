@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import type { Choice, NextRule, Scene, Story, TextBlock } from "../types";
-import { SceneImage } from "../components/SceneImage";
 import { ConditionEditor, EffectsEditor, ImagePicker, VarSelect } from "./fields";
 
 /** Formular für die gewählte Szene: Felder, Textbausteine, Entscheidungen, JSON. */
@@ -154,22 +153,6 @@ export function SceneForm({
         <label className="ed-check">
           <input
             type="checkbox"
-            checked={Boolean(scene.overlay)}
-            onChange={(e) => {
-              const next = { ...scene };
-              if (e.target.checked) {
-                next.overlay = { file: images[0] ?? "", x: 0.5, y: 0.9, scale: 1 };
-              } else {
-                delete next.overlay;
-              }
-              onChange(next);
-            }}
-          />
-          Overlay (Figur über dem Hintergrund)
-        </label>
-        <label className="ed-check">
-          <input
-            type="checkbox"
             checked={Boolean(scene.checkpoint)}
             onChange={(e) => {
               const next = { ...scene };
@@ -214,47 +197,6 @@ export function SceneForm({
           </select>
         </label>
       </div>
-
-      {scene.overlay && (
-        <div className="overlay-editor">
-          <div className="ed-row">
-            <label className="ed-label">
-              Overlay-Datei
-              <ImagePicker
-                value={scene.overlay.file || undefined}
-                images={images}
-                onChange={(file) =>
-                  set({ overlay: { ...scene.overlay!, file: file ?? "" } })
-                }
-              />
-            </label>
-            <label className="ed-label">
-              Grösse
-              <input
-                className="ed-input ed-value"
-                type="number"
-                step={0.25}
-                min={0.25}
-                value={scene.overlay.scale ?? 1}
-                onChange={(e) =>
-                  set({ overlay: { ...scene.overlay!, scale: Number(e.target.value) || 1 } })
-                }
-              />
-            </label>
-            <span className="ed-hint">
-              x {scene.overlay.x.toFixed(2)} · y {scene.overlay.y.toFixed(2)} — Klick in die
-              Vorschau setzt die Position (Ankerpunkt unten Mitte)
-            </span>
-          </div>
-          <div className="overlay-preview">
-            <SceneImage
-              src={scene.image ?? null}
-              overlay={scene.overlay.file ? scene.overlay : null}
-              onClickPosition={(x, y) => set({ overlay: { ...scene.overlay!, x, y } })}
-            />
-          </div>
-        </div>
-      )}
 
       <h3 className="ed-heading">Textbausteine</h3>
       <div className="block-list">

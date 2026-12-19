@@ -9,15 +9,6 @@ export type Condition = Record<
   string | number | { gte?: number; lte?: number }
 >;
 
-export interface Overlay {
-  file: string;
-  /** Anteil der Bildbreite (0..1), Ankerpunkt unten Mitte. */
-  x: number;
-  /** Anteil der Bildhöhe (0..1), Ankerpunkt unten Mitte. */
-  y: number;
-  scale?: number;
-}
-
 export interface TextBlock {
   say?: string;
   /** Variablenname, der aus `options` gesetzt wird (anklickbare Wörter im Satz). */
@@ -29,7 +20,6 @@ export interface TextBlock {
   if?: Condition;
   /** Bildwechsel, sobald dieser Baustein sichtbar wird. */
   image?: string;
-  overlay?: Overlay | null;
 }
 
 export interface NextRule {
@@ -52,7 +42,6 @@ export interface Scene {
   id: string;
   title?: string;
   image?: string;
-  overlay?: Overlay | null;
   checkpoint?: boolean;
   promptAfter?: boolean;
   survey?: string;

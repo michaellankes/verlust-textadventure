@@ -80,12 +80,9 @@ kein Scrollen über mehrere Bildschirme.
   zeigt zusätzlich einen schmalen Fortschrittsbalken neben dem Text aus `meta.ui.progress`.
 - Schmale Bildschirme (unter 600 px): Bild ohne Seitenrand (weiter ganzzahlig, deshalb nicht immer ganz
   randlos), Text über die ganze Breite, Knöpfe mindestens 48 px hoch.
-- Figuren über dem Hintergrund (optional, derzeit nicht gebraucht): Eine Szene oder ein Textbaustein kann
-  zusätzlich eine `overlay`-Grafik angeben (transparentes PNG) mit Position und Grösse, zum Beispiel
-  `{ "overlay": { "file": "img/figure.png", "x": 0.42, "y": 0.70, "scale": 1 } }`. `x` und `y` sind Anteile
-  der Bildbreite und Bildhöhe (0 bis 1) für den Ankerpunkt unten Mitte. Ein Overlay bleibt stehen, bis es
-  ersetzt oder mit `"overlay": null` entfernt wird. Das ist eine Reserve; die geplante Geschichte kommt mit
-  festen Hintergründen aus, in denen alle Figuren schon enthalten sind.
+- Jedes Bild ist eine fertige Szene: Person und Hund sind schon im Bild. Der Player legt nichts darüber
+  (die frühere `overlay`-Funktion ist seit 19.12.2026 entfernt). Das Bild wird ganz gezeigt, ohne
+  Beschneiden und ohne Verzerren (`object-fit: contain`).
 
 ## Die drei Versionen (A, B, C)
 
@@ -246,8 +243,7 @@ Regeln zum Format:
 - `survey: "<name>"` blendet an dieser Stelle die Items aus `meta.surveys.<name>` ein (Skala 1 bis N),
   loggt die Antworten in `answers` und geht dann weiter. Beliebig viele Surveys sind möglich.
 - `image` an der Szene setzt das Bild beim Betreten der Szene; `image` an einem Textbaustein wechselt das
-  Bild an dieser Stelle. `overlay` funktioniert an denselben Stellen für eine Figur über dem Hintergrund.
-  Alles optional.
+  Bild an dieser Stelle. Beides optional.
 - Variablen werden alle in `variables` angelegt. `returns` ist reserviert und wird von der Hülle gezählt.
 - `meta.doNotLog` (optional) ist eine Liste von Variablennamen, deren Werte nie geloggt werden, zum Beispiel
   `["playerName"]` für einen eingegebenen Namen. Sie fehlen im Variablenstand jedes Ereignisses; `choose`- und
@@ -308,8 +304,7 @@ Format:
 ## Editor (die Maske)
 
 - Links eine Liste der Szenen (Reihenfolge änderbar, neue Szene, Szene duplizieren, löschen). Rechts die
-  gewählte Szene: ID, Titel, Bild (Auswahl mit Vorschau aus `img/`), Overlay (optional; Datei, Position per Klick in
-  die Vorschau setzbar, Grösse), Häkchen für Checkpoint, Prompt danach
+  gewählte Szene: ID, Titel, Bild (Auswahl mit Vorschau aus `img/`), Häkchen für Checkpoint, Prompt danach
   und Survey, Textbausteine als Liste (Baustein hinzufügen, Reihenfolge ändern, löschen; Typ wählbar),
   Entscheidungen als Liste mit Beschriftung, Effekten, `remember` und Ziel.
 - Textbausteine werden als Formular bearbeitet, nicht als rohes JSON. Trotzdem gibt es pro Szene einen
