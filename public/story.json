@@ -2535,7 +2535,8 @@
               "gte": 1
             }
           },
-          "say": "You take the mast again. This time you hold him back and go first, slowly. He follows a step behind you."
+          "say": "You take the mast again. This time you hold him back and go first, slowly. He follows a step behind you.",
+          "image": "img/10_river_5_mast_person_vorn.png"
         },
         {
           "say": " In the middle the mast turns. He falls without a sound. The water takes him under the bridge, and you do not see him come up."
@@ -2566,7 +2567,8 @@
               "gte": 1
             }
           },
-          "say": "You take the shallow water again. This time you lift him and carry him. In the middle the ground is gone under your foot, and he is out of your arms."
+          "say": "You take the shallow water again. This time you lift him and carry him. In the middle the ground is gone under your foot, and he is out of your arms.",
+          "image": "img/10_river_7_furt_tragen.png"
         },
         {
           "say": " The current turns him and carries him away from you. You reach for him, and he is already too far."
