@@ -109,6 +109,18 @@ export function SettingsForm({
 
       <h3 className="ed-heading">Erste und letzte Seite</h3>
       <div className="ed-row">{text("Einwilligungstext", "consentText", true)}</div>
+      <div className="ed-row">
+        {text("Titelbild nach der Einwilligung (z. B. title/titel.png; leer = kein Titelbildschirm)", "titleImage")}
+        <label className="ed-label ed-grow">
+          Knopf auf dem Titelbildschirm
+          <input
+            className="ed-input"
+            value={meta.ui?.begin ?? ""}
+            placeholder={UI_DEFAULTS.begin}
+            onChange={(e) => setUi("begin", e.target.value)}
+          />
+        </label>
+      </div>
       <div className="ed-row">{text("Debrief-Text", "debriefText", true)}</div>
       <div className="ed-row">{text("Fragebogen-Link", "questionnaireUrl")}</div>
 

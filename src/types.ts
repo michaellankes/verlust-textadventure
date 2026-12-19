@@ -64,6 +64,8 @@ export interface UiLabels {
 
 export interface Meta {
   title: string;
+  /** Titelbild nach der Einwilligung, vor der ersten Szene. Fehlt es, gibt es keinen Titelbildschirm. */
+  titleImage?: string;
   startScene: string;
   versionWeights: Record<string, number>;
   checkpointLabel: string;

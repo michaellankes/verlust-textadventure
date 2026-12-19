@@ -1,7 +1,8 @@
 // Prüft story.json gegen den Bildordner public/img/:
-// jedes "image" (Szene und Textbaustein) existiert, jede Datei im Ordner kommt vor.
+// jedes "image" (Szene und Textbaustein) existiert, jede Datei im Ordner kommt vor,
+// und das Titelbild (meta.titleImage) existiert.
 // Aufruf: npm run check:bilder
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const story = JSON.parse(readFileSync("public/story.json", "utf8"));
 const used = new Set();
@@ -17,5 +18,10 @@ const unused = [...files].filter((f) => !used.has(f)).sort();
 console.log(`story.json nennt ${used.size} Bilder, im Ordner liegen ${files.size} Dateien.`);
 if (missing.length) console.log("FEHLT im Ordner:\n  " + missing.join("\n  "));
 if (unused.length) console.log("NICHT in story.json:\n  " + unused.join("\n  "));
-if (missing.length || unused.length) process.exit(1);
+let titleMissing = false;
+if (story.meta.titleImage) {
+  titleMissing = !existsSync("public/" + story.meta.titleImage);
+  console.log(`Titelbild ${story.meta.titleImage}: ${titleMissing ? "FEHLT" : "vorhanden"}.`);
+}
+if (missing.length || unused.length || titleMissing) process.exit(1);
 console.log("OK: alles passt.");

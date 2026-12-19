@@ -19,7 +19,7 @@ import { SurveyPage } from "./SurveyPage";
 import { PageTitle } from "./PageTitle";
 import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
 
-type Phase = "consent" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
+type Phase = "consent" | "title" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
 
 /**
  * Wurde die Seite mitten im (oder nach dem) Fragebogen neu geladen? Dann geht es dort
@@ -253,6 +253,12 @@ export function Player({
     goTo(target, nextVars, effectiveImage);
   }
 
+  /** Knopf auf dem Titelbildschirm: eigenes Ereignis, dann die erste Szene. */
+  function beginFromTitle() {
+    logEvent("title_begin", story.meta.startScene, {});
+    goTo(story.meta.startScene, vars, image);
+  }
+
   /** Ein Klick, keine Bestätigung: zurück zur Checkpoint-Szene mit dem Variablenstand von damals. */
   function returnToCheckpoint() {
     if (!checkpoint) return;
@@ -311,6 +317,11 @@ export function Player({
   // Der Checkpoint-Knopf hat bewusst keine Taste.
   const numberKey = useRef<(index: number) => boolean>(() => false);
   numberKey.current = (index) => {
+    if (phase === "title") {
+      if (index !== 0) return false;
+      beginFromTitle();
+      return true;
+    }
     if (phase === "scene" && scene) {
       const choice = scene.choices[index];
       if (!choice) return false;
@@ -348,11 +359,39 @@ export function Player({
           version={version}
           onStart={() => {
             logEvent("start", story.meta.startScene, { vars });
-            goTo(story.meta.startScene, vars, image);
+            if (story.meta.titleImage) {
+              preloadImages([story.meta.titleImage, scenesById.get(story.meta.startScene)?.image]);
+              setPhase("title");
+            } else {
+              goTo(story.meta.startScene, vars, image);
+            }
           }}
         />
         {varsPanel}
       </>
+    );
+  }
+
+  // Titelbildschirm: nur das Titelbild (wie ein Szenenbild) und ein Knopf, in allen Versionen gleich.
+  if (phase === "title" && story.meta.titleImage) {
+    return (
+      <div
+        className={"player" + (frame.narrow ? " player-narrow" : "")}
+        style={{ width: frame.narrow ? "100%" : frame.width + 32, minHeight: frame.blockHeight }}
+      >
+        <div className="image-wrap">
+          <SceneImage src={story.meta.titleImage} frame={frame} onNativeSize={updateNativeSize} />
+        </div>
+        <div className="scene-body">
+          <div className="choices">
+            <button className="choice-button" onClick={beginFromTitle}>
+              <span className="choice-key">1</span>
+              {story.meta.ui.begin ?? UI_DEFAULTS.begin}
+            </button>
+          </div>
+        </div>
+        {varsPanel}
+      </div>
     );
   }
 

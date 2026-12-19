@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "South",
+    "titleImage": "title/title_a_strasse_mit_schrift.png",
     "startScene": "s01_road_1",
     "versionWeights": {
       "A": 30,

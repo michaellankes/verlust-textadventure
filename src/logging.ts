@@ -11,6 +11,7 @@ import type { Vars, Version } from "./types";
 
 export type EventName =
   | "start"
+  | "title_begin"
   | "scene"
   | "choice"
   | "choose"

@@ -251,7 +251,8 @@ Regeln zum Format:
 - `meta.ui` kann zusätzlich `progress` (Fortschritt im Fragebogen, `{current}` und `{total}` werden ersetzt,
   Standard "Page {current} of {total}"), `required` (Hinweis bei fehlenden Antworten, Standard "Please
   answer the marked questions."), `fullscreen` (Vollbild-Knopf auf der ersten Seite, Standard "Full
-  screen") und `agree` (Beschriftung des Häkchens der Einwilligung, Standard "OK") enthalten.
+  screen"), `agree` (Beschriftung des Häkchens der Einwilligung, Standard "OK") und `begin` (Knopf auf dem
+  Titelbildschirm, Standard "Begin") enthalten.
 
 ## Fragebogen nach dem Spiel (`meta.questionnaire`, optional)
 
@@ -345,7 +346,7 @@ Tabelle `events` in Supabase, eine Zeile pro Ereignis:
 | participant_id | Zufällige ID, beim Start erzeugt, in localStorage gehalten |
 | version | A, B oder C |
 | t | Zeitstempel (ISO, Millisekunden) |
-| event | `start`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened`, `questionnaire_start`, `questionnaire_complete` |
+| event | `start`, `title_begin`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened`, `questionnaire_start`, `questionnaire_complete` |
 | scene_id | Szene, in der es passiert ist |
 | detail | JSON: Beschriftung der Entscheidung, gewählte Option, Eingabe, Variablenstand nach dem Ereignis |
 
@@ -379,6 +380,12 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
   Ohne Häkchen geht es nicht weiter. Daneben ein Knopf `meta.ui.fullscreen`, der das Spiel in den Vollbildmodus
   schaltet (Esc beendet ihn); er fehlt, wenn der Browser kein Vollbild kann oder es schon aktiv ist, und wird
   nicht geloggt.
+- Titelbildschirm (optional, seit 19.12.2026): Steht in `meta.titleImage` ein Bild (zum Beispiel
+  `"title/title_a_strasse_mit_schrift.png"`, Datei unter `public/title/`), kommt nach dem Start-Knopf der
+  Einwilligung und vor `meta.startScene` eine Seite nur mit diesem Bild (gleiche Grösse und Darstellung wie die
+  Szenenbilder) und einem Knopf `meta.ui.begin` (Taste 1), sonst nichts. In A, B und C gleich, ohne
+  Checkpoint-Knopf. Der Klick wird als `title_begin` geloggt (Szene = `startScene`, `detail` leer); `start`
+  bleibt beim Klick auf den Start-Knopf. Ohne `meta.titleImage` geht es wie früher direkt zur ersten Szene.
 - Letzte Seite: `meta.debriefText` und der Link zum Fragebogen. Mit `meta.questionnaire` kommt sie erst nach
   dem Fragebogen und zeigt nur `meta.debriefText`.
 

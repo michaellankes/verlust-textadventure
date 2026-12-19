@@ -10,6 +10,7 @@ export const UI_DEFAULTS = {
   required: "Please answer the marked questions.",
   fullscreen: "Full screen",
   agree: "OK",
+  begin: "Begin",
 };
 
 /** Roh-Eingaben pro Frage: Zahl bei "scale", sonst der eingegebene oder gewählte Text. */
