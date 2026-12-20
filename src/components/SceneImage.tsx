@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 
 /**
  * 16:9-Bildfläche über dem Text. Ohne Bild eine ruhige einfarbige Fläche.
- * Bildwechsel blenden weich über (~0,5 s). Pixel bleiben scharf (image-rendering: pixelated).
+ * Bildwechsel blenden weich über (~0,5 s), sobald das neue Bild geladen ist.
+ * Pixel bleiben scharf (image-rendering: pixelated).
  * Die Bilder sind fertige Szenen (Figuren schon im Bild); nichts wird darübergelegt.
+ *
+ * Game-Boy-Display (styles.css): Unter jedem Bild liegt eine blasse, graue, leicht nach rechts unten
+ * versetzte Kopie, mit der das Bild multipliziert wird. So wirft jeder dunkle Pixel einen schwachen
+ * Schatten wie die Flüssigkristalle auf der Rückwand eines LCD. Darüber liegt das Pixelgitter.
  */
 export function SceneImage({
   src,
@@ -24,6 +29,8 @@ export function SceneImage({
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const markFailed = (file: string) =>
     setFailed((prev) => (prev.has(file) ? prev : new Set(prev).add(file)));
+  // Ebenen, deren Bild geladen ist: erst dann wird die Ebene sichtbar und blendet ein.
+  const [loaded, setLoaded] = useState<Set<number>>(() => new Set());
 
   useEffect(() => {
     setLayers((prev) => {
@@ -41,17 +48,23 @@ export function SceneImage({
     >
       {layers.map((layer) =>
         failed.has(layer.src) ? null : (
-          <img
+          <div
             key={layer.key}
-            src={layer.src}
-            alt=""
-            className="scene-image-layer"
-            onLoad={(e) => {
-              const { naturalWidth, naturalHeight } = e.currentTarget;
-              onNativeSize?.(naturalWidth, naturalHeight);
-            }}
-            onError={() => markFailed(layer.src)}
-          />
+            className={"scene-image-layer" + (loaded.has(layer.key) ? " is-loaded" : "")}
+          >
+            <img src={layer.src} alt="" aria-hidden="true" className="lcd-shadow" />
+            <img
+              src={layer.src}
+              alt=""
+              className="lcd-pixels"
+              onLoad={(e) => {
+                const { naturalWidth, naturalHeight } = e.currentTarget;
+                onNativeSize?.(naturalWidth, naturalHeight);
+                setLoaded((prev) => (prev.has(layer.key) ? prev : new Set(prev).add(layer.key)));
+              }}
+              onError={() => markFailed(layer.src)}
+            />
+          </div>
         ),
       )}
     </div>

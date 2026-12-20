@@ -54,12 +54,18 @@ kein Scrollen über mehrere Bildschirme.
 - Stil der Bilder ist Sache der Forschenden. Geplant ist Pixelart in sehr niedriger Auflösung (Hintergründe
   160 x 90, also 16:9 bei derselben Pixelgrösse wie ein 160 x 120-Bild; Figuren etwa 20 Pixel hoch, Tiere 10 bis 12;
   kleine Palette). Der Player skaliert Bilder ganzzahlig und ohne Glättung hoch (`image-rendering:
-  pixelated`), damit die Pixel scharf bleiben. Kein Filter auf dem Bild selbst; die Röhre (siehe unten)
-  liegt als Glas über dem ganzen Bildschirm.
+  pixelated`), damit die Pixel scharf bleiben. Das Bild selbst bleibt unverändert; Pixelgitter und
+  Pixelschatten des Game-Boy-Displays (siehe unten) liegen darüber bzw. darunter.
 - Röhrenfernseher-Look (Ende der 80er): Der Player läuft in einem alten Fernseher. Dunkles Gehäuse als Rand,
-  Bildröhre mit gerundeten Ecken, zum Rand hin dunkler (Wölbung), schwacher Lichtreflex oben links, feine
-  Scanlines über allem (jede dritte Bildschirmzeile leicht dunkler) und ein leichtes Nachleuchten der
-  Schrift. Nur CSS, keine Animation, kein Flimmern, keine echte Verzerrung (die würde Pixel und Schrift
+  Bildröhre mit gerundeten Ecken, zum Rand hin dunkler (Wölbung), schwacher Lichtreflex oben links und ein
+  leichtes Nachleuchten der Schrift. Keine Scanlines (seit 20.12.2026).
+- Game-Boy-Display auf dem Bild (seit 20.12.2026, nur die Darstellung, nicht die Farben): Pixelgitter mit hellen
+  Fugen, jede Zelle genau ein Bildpixel, Fugen einen Geräte-Pixel breit (`.scene-image::after`); dazu ein
+  Schatten der Pixel wie auf der Rückwand eines LCD: unter jedem Bild liegt eine blasse, graue, um gut einen
+  halben Bildpixel nach rechts unten versetzte Kopie, mit der das Bild multipliziert wird (`.lcd-shadow`,
+  `.lcd-pixels` in `SceneImage`). Die Grössen kommen vom Player (`--lcd-pixel`, `--lcd-gap`, `--lcd-grid`);
+  unter 3 Geräte-Pixeln je Bildpixel bleibt das Gitter aus. Der Text unter dem Bild hat kein Gitter.
+- Nur CSS, keine Animation, kein Flimmern, keine echte Verzerrung (die würde Pixel und Schrift
   verschmieren). Gilt für alle Seiten des Players, nicht für den Editor. Der Inhalt steht mittig in der
   Röhre; der Spielbereich ist immer so hoch wie Bild plus längste Szene, damit das Bild nicht springt.
 - So wird die Vergrösserung gewählt: der grösste ganzzahlige Faktor (in Geräte-Pixeln, damit es auch bei

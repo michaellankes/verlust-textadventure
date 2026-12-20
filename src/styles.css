@@ -159,14 +159,56 @@ body {
   border-radius: 4px;
 }
 
+/* Eine Bildebene (zum Überblenden liegen kurz zwei übereinander). Unsichtbar, bis das Bild geladen ist.
+   Weisser Grund + isolation, damit die Multiplikation mit dem Schatten nur innerhalb der Ebene wirkt. */
 .scene-image-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #fff;
+  isolation: isolate;
+}
+
+.scene-image-layer.is-loaded {
+  animation: fade-in 0.5s ease both;
+}
+
+.scene-image-layer img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
-  animation: fade-in 0.5s ease both;
+}
+
+/* Game-Boy-Display: Schatten der Pixel auf der Rückwand. Blasse graue Kopie, um gut einen halben
+   Bildpixel nach rechts unten versetzt; das Bild darüber wird damit multipliziert. Helle Flächen
+   bleiben fast unverändert, dunkle Pixel werfen einen weichen Schatten. --lcd-pixel setzt der Player. */
+.lcd-shadow {
+  opacity: 0.45;
+  filter: grayscale(1) blur(calc(var(--lcd-pixel, 4px) * 0.12));
+  transform: translate(calc(var(--lcd-pixel, 4px) * 0.55), calc(var(--lcd-pixel, 4px) * 0.55));
+}
+
+.lcd-pixels {
+  mix-blend-mode: multiply;
+}
+
+/* Game-Boy-Display: Pixelgitter. Jede Zelle ist genau ein Bildpixel, die Fugen sind hell
+   (man sieht zwischen den Zellen auf die Rückwand). Fugenbreite ein Geräte-Pixel (--lcd-gap).
+   Bei sehr kleinen Bildern (unter 3 Geräte-Pixeln je Bildpixel) blendet der Player das Gitter aus. */
+.scene-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--lcd-grid, 0);
+  background:
+    linear-gradient(to right, rgba(255, 255, 240, 0.16) 0 var(--lcd-gap, 1px), transparent var(--lcd-gap, 1px)),
+    linear-gradient(to bottom, rgba(255, 255, 240, 0.16) 0 var(--lcd-gap, 1px), transparent var(--lcd-gap, 1px));
+  background-size: var(--lcd-pixel, 4px) var(--lcd-pixel, 4px);
 }
 
 @keyframes fade-in {
@@ -1127,7 +1169,8 @@ body {
   margin-block: auto;
 }
 
-/* Glas über dem Bild: Scanlines, Randabdunklung (Wölbung), Lichtreflex. Lässt Klicks durch. */
+/* Glas über dem Bildschirm: Randabdunklung, Lichtreflex. Lässt Klicks durch.
+   Keine Scanlines: das Bild ist ein Game-Boy-Display (Pixelgitter und Pixelschatten, siehe .scene-image). */
 .crt-glass {
   position: absolute;
   inset: var(--crt-bezel);
@@ -1135,14 +1178,6 @@ body {
   pointer-events: none;
   z-index: 50;
   background:
-    /* Scanlines: jede dritte Bildschirmzeile etwas dunkler */
-    repeating-linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0.2) 0px,
-      rgba(0, 0, 0, 0.2) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
     /* Wölbung: zum Rand hin dunkler */
     radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.28) 82%, rgba(0, 0, 0, 0.7) 100%),
     /* Lichtreflex auf dem gewölbten Glas, oben links */

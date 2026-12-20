@@ -92,6 +92,22 @@ export function Player({
   const updateNativeSize = (w: number, h: number) =>
     setNativeSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
   const frame = usePixelFrame(nativeSize.w, nativeSize.h, story);
+  // Game-Boy-Display (styles.css): Pixelgitter und Pixelschatten richten sich nach der Grösse eines
+  // Bildpixels (--lcd-pixel, CSS-Pixel); die Fugen des Gitters sind einen Geräte-Pixel breit (--lcd-gap).
+  // Unter 3 Geräte-Pixeln je Bildpixel bleibt das Gitter aus (--lcd-grid), sonst frässe es das Bild auf.
+  const lcdPixel = frame.width / nativeSize.w;
+  useEffect(() => {
+    const root = document.documentElement;
+    const dpr = window.devicePixelRatio || 1;
+    root.style.setProperty("--lcd-pixel", `${lcdPixel}px`);
+    root.style.setProperty("--lcd-gap", `${1 / dpr}px`);
+    root.style.setProperty("--lcd-grid", lcdPixel * dpr >= 3 ? "1" : "0");
+    return () => {
+      root.style.removeProperty("--lcd-pixel");
+      root.style.removeProperty("--lcd-gap");
+      root.style.removeProperty("--lcd-grid");
+    };
+  }, [lcdPixel, frame]);
   useEffect(() => {
     const file = firstImage(story);
     if (!file) return;
