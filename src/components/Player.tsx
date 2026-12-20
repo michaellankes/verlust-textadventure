@@ -17,6 +17,7 @@ import { firstImage, preloadImages, usePixelFrame } from "./pixelFrame";
 import { TextBlocks } from "./TextBlocks";
 import { SurveyPage } from "./SurveyPage";
 import { PageTitle } from "./PageTitle";
+import { STUDY_MODE } from "../studyMode";
 import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
 
 type Phase = "consent" | "title" | "intro" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
@@ -400,7 +401,8 @@ export function Player({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const varsPanel = preview ? <VarsPanel vars={vars} version={version} /> : null;
+  // Variablen-Fenster nur in der Editor-Vorschau, nie in der Studienfassung.
+  const varsPanel = preview && !STUDY_MODE ? <VarsPanel vars={vars} version={version} /> : null;
 
   if (phase === "consent") {
     return (
@@ -719,9 +721,10 @@ export function getParticipantId(): string {
  * Version der Person: einmal per Zufall nach meta.versionWeights gezogen und in
  * localStorage gehalten (jede Person spielt genau eine Version). Der URL-Parameter
  * ?v=A|B|C übersteuert das zum Testen und für die Editor-Vorschau, ohne zu speichern.
+ * In der Studienfassung (STUDY_MODE) gilt der Parameter nicht: die Version wird immer gezogen.
  */
 function getVersion(story: Story): Version {
-  const param = new URLSearchParams(window.location.search).get("v");
+  const param = STUDY_MODE ? null : new URLSearchParams(window.location.search).get("v");
   if (param === "A" || param === "B" || param === "C") return param;
   try {
     const stored = localStorage.getItem("version");

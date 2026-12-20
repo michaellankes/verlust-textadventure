@@ -412,6 +412,21 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 - Letzte Seite: `meta.debriefText` und der Link zum Fragebogen. Mit `meta.questionnaire` kommt sie erst nach
   dem Fragebogen und zeigt nur `meta.debriefText`.
 
+## Veröffentlichung (GitHub Pages, seit 20.12.2026)
+
+- `.github/workflows/pages.yml` baut bei jedem Push auf `main` (oder von Hand) die Studienfassung und
+  veröffentlicht sie unter `https://<user>.github.io/<repository>/`. `PAGES_BASE` setzt dafür `base` in
+  `vite.config.ts` auf `/<repository>/`; ohne die Variable bleibt `base` relativ (`./`, für itch.io).
+- Supabase-URL und anon key kommen beim Bauen aus den Repository Secrets `VITE_SUPABASE_URL` und
+  `VITE_SUPABASE_ANON_KEY`. Fehlt eines, bricht der Workflow ab. Die `.env` gilt nur lokal.
+- Studienfassung (`VITE_STUDY_MODE=true`, `src/studyMode.ts`): kein Editor (wird nicht mitgebaut),
+  `?editor` und `?preview` führen zur normalen Startseite, kein Variablen-Fenster, `?v=` wirkt nicht; die
+  Version wird immer nach `meta.versionWeights` gezogen. Lokal: `npm run dev` und `npm run build` bleiben
+  wie bisher mit Editor.
+- Die Studienfassung lokal ansehen, ohne in die echte Datenbank zu schreiben: mit Dummy-Werten bauen
+  (`VITE_SUPABASE_URL=https://example.invalid`, `VITE_STUDY_MODE=true`, `PAGES_BASE=/verlust-textadventure/`,
+  `--outDir dist-study`) und die Launch-Konfiguration `study` starten; die Einträge bleiben im lokalen Puffer.
+
 ## Reihenfolge beim Bauen
 
 1. `story.json` mit den Platzhalterszenen einlesen und im Player durchspielbar machen, Version A.

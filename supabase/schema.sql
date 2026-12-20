@@ -40,3 +40,9 @@ create policy "anon darf events einfuegen"
 
 create policy "anon darf answers einfuegen"
   on answers for insert to anon with check (true);
+
+-- Tabellenrechte auf das Nötige beschränken: Supabase gibt anon und authenticated
+-- standardmässig alle Rechte (auch SELECT, UPDATE, DELETE, TRUNCATE). RLS fängt Lesen,
+-- Ändern und Löschen ohnehin ab, TRUNCATE aber nicht. Deshalb: nur INSERT für anon.
+revoke all on table events, answers from anon, authenticated;
+grant insert on table events, answers to anon;

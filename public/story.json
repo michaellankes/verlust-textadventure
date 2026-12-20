@@ -14,8 +14,8 @@
     "prompt": "You can go back to the warehouse, to the evening before you reached the river, and try again. If you go back, nothing that happened after the river will have happened. Or you can leave things as they are now, and go on. Either is fine.",
     "promptBack": "Go back to the warehouse",
     "promptContinue": "Go on",
-    "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. The pictures in the game were made with an AI image generator and then edited by hand. The text was drafted with the help of an AI tool and revised by the research team. Please plan [30 to 45] minutes and play in one sitting, in a quiet place.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. [Participation is not paid.]\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored on servers in [the EU] and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers [in an open repository].\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. [Name, institution, e-mail address]. [Ethics statement according to the institution's procedure.]\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
-    "debriefText": "Thank you for playing South.\n\nWhat we study. We want to know how people decide when a game lets them undo a loss. Everyone played the same story. People were randomly given one of three versions: in one there was no way back, in one a button let you go back to the warehouse at any time, and in one the game asked you after the river whether you wanted to go back.\n\nSomething we did not tell you. The first crossing of the river always ended with the dog's death, whichever way you chose. You could not have prevented it on the first try. If you went back and took the other way, he survived. We did not say this before, because knowing it would have changed how you played. We are sorry if this felt unfair.\n\nWhat happens with your answers. Your answers are anonymous. They help us understand whether being asked changes the decision, and how people feel about the decision afterwards.\n\nIf the story has upset you, it may help to talk to someone about it. If you have questions about the study, please contact [Name, institution, e-mail address].\n\nPlease do not tell others how the river works, so that their game is like yours was.\n\nYou can now close this window.",
+    "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. The pictures in the game were made with an AI image generator and then edited by hand. The text was drafted with the help of an AI tool and revised by the research team. Please plan about 45 minutes (about 35 minutes for the game and 8 minutes for the questions). Play on a laptop or computer, not on a phone, in one sitting and in a quiet place. Do not close the window in between.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. You do not receive money for taking part. Students can receive 0.5 VP points: the last page shows a code for this.\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored on servers in Frankfurt, Germany (EU) and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers in an open research repository.\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. Michael Lankes, University of Applied Sciences Upper Austria, Hagenberg Campus, michael.lankes@fh-hagenberg.at.\n\nEthics. Our institution does not have an ethics committee for this kind of research, so this study was not reviewed by one. It follows the ACM policy on research involving human participants: taking part is voluntary and anonymous, you can stop at any time, and you are told about the sad content before you start.\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
+    "debriefText": "Thank you for playing South.\n\nWhat we study. We want to know how people decide when a game lets them undo a loss. Everyone played the same story. People were randomly given one of three versions: in one there was no way back, in one a button let you go back to the warehouse at any time, and in one the game asked you after the river whether you wanted to go back.\n\nSomething we did not tell you. The first crossing of the river always ended with the dog's death, whichever way you chose. You could not have prevented it on the first try. If you went back and took the other way, he survived. We did not say this before, because knowing it would have changed how you played. We are sorry if this felt unfair.\n\nWhat happens with your answers. Your answers are anonymous. They help us understand whether being asked changes the decision, and how people feel about the decision afterwards.\n\nIf the story has upset you, it may help to talk to someone about it. If you have questions about the study, please contact Michael Lankes, University of Applied Sciences Upper Austria, Hagenberg Campus, michael.lankes@fh-hagenberg.at.\n\nPlease do not tell others how the river works, so that their game is like yours was.\n\nVP points. If you are a student and want 0.5 VP points, take a screenshot of this page now. Your code is SOUTH-RIVER-27. Everyone gets the same code, so it cannot be linked to your answers.\n\nYou can now close this window.",
     "questionnaireUrl": "https://example.org/form",
     "doNotLog": [
       "playerName"
@@ -195,6 +195,10 @@
               "text": "I would like to go back and change what happened."
             },
             {
+              "id": "value_after",
+              "text": "Going back to the warehouse would have undone something that mattered to me."
+            },
+            {
               "id": "regret_did",
               "text": "I regret something I did in the game."
             },
@@ -205,29 +209,13 @@
           ]
         },
         {
-          "id": "q5b_belief",
-          "type": "choice",
-          "instruction": "One question about the river.",
-          "items": [
-            {
-              "id": "belief_dead",
-              "text": "Right after the first river crossing, what did you believe?",
-              "options": [
-                "The dog was dead",
-                "The dog might still be alive",
-                "I was not sure"
-              ]
-            }
-          ]
-        },
-        {
           "id": "q6_awareness",
           "type": "choice",
           "versions": [
             "B",
             "C"
           ],
-          "instruction": "Two questions about the button in the top right.",
+          "instruction": "A few questions about going back.",
           "items": [
             {
               "id": "aware_knew",
@@ -240,10 +228,20 @@
             },
             {
               "id": "aware_thought",
-              "text": "After the river, did you think about using the button?",
+              "text": "After the river, did you think about going back?",
               "options": [
                 "Yes",
                 "No"
+              ]
+            },
+            {
+              "id": "expect_back",
+              "text": "What did you expect would happen to the dog if you went back?",
+              "options": [
+                "He would survive",
+                "He might die again",
+                "He would die again",
+                "I did not think about it"
               ]
             }
           ]
@@ -307,6 +305,14 @@
               "minLabel": "very hard",
               "maxLabel": "very easy",
               "text": "How easy was it for you to read the English text of the game?"
+            },
+            {
+              "id": "bg_ai",
+              "type": "scale",
+              "scale": 7,
+              "minLabel": "not at all",
+              "maxLabel": "very much",
+              "text": "The pictures were made with an AI image generator. How much did this affect how you experienced the game?"
             },
             {
               "id": "bg_dog",
@@ -2460,7 +2466,7 @@
           "say": "You eat the last handful yourself. He licks the inside of the box. "
         },
         {
-          "say": "You walk. Before noon you stop and drink."
+          "say": "You walk. Before noon you stop and drink a little."
         },
         {
           "if": {
@@ -2810,18 +2816,6 @@
         },
         {
           "if": {
-            "clothFor": "dog"
-          },
-          "say": "The cloth is still on his paw. "
-        },
-        {
-          "if": {
-            "clothFor": "me"
-          },
-          "say": "He still holds the paw off the floor when he lies down. "
-        },
-        {
-          "if": {
             "whCare": "ears"
           },
           "say": "You scratch him behind the ears. His eyes close halfway. "
@@ -2831,6 +2825,18 @@
             "whCare": "fire"
           },
           "say": "You watch the fire, and he watches you. "
+        },
+        {
+          "if": {
+            "clothFor": "dog"
+          },
+          "say": "The cloth is still on his paw. "
+        },
+        {
+          "if": {
+            "clothFor": "me"
+          },
+          "say": "He still holds the paw off the floor when he lies down. "
         },
         {
           "if": {
@@ -3611,7 +3617,7 @@
           "if": {
             "tookShoe": "yes"
           },
-          "say": " You put the small shoe on the shelf as well."
+          "say": " You put the small shoe on the shelf above the stove."
         },
         {
           "if": {
@@ -3771,7 +3777,7 @@
           "if": {
             "tookShoe": "yes"
           },
-          "say": " You put the small shoe on the shelf as well. He smells it, and leaves it there."
+          "say": " You put the small shoe on the shelf above the stove. He smells it, and leaves it there."
         },
         {
           "say": " You take the glove out of your pocket and throw it across the room, once. He brings it back."

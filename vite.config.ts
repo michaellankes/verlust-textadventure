@@ -40,7 +40,8 @@ function imageListPlugin(): Plugin {
 }
 
 // Relative Pfade, damit der Build auch auf itch.io (Unterordner) funktioniert.
+// Für GitHub Pages setzt der Workflow PAGES_BASE auf den Repository-Namen ("/verlust-textadventure/").
 export default defineConfig({
   plugins: [react(), imageListPlugin()],
-  base: "./",
+  base: process.env.PAGES_BASE || "./",
 });

@@ -1,14 +1,24 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import type { Story } from "./types";
 import { Player } from "./components/Player";
-import { Editor } from "./editor/Editor";
+import { STUDY_MODE } from "./studyMode";
 
 const PREVIEW_KEY = "preview_story";
 
+// In der Studienfassung gibt es keinen Editor (er wird dann auch nicht mitgebaut).
+const Editor = STUDY_MODE
+  ? null
+  : lazy(() => import("./editor/Editor").then((m) => ({ default: m.Editor })));
+
 export default function App() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.has("editor")) {
-    return <Editor />;
+  // Studienfassung: ?editor und ?preview werden ignoriert, es läuft immer das normale Spiel.
+  const params = STUDY_MODE ? new URLSearchParams() : new URLSearchParams(window.location.search);
+  if (Editor && params.has("editor")) {
+    return (
+      <Suspense fallback={null}>
+        <Editor />
+      </Suspense>
+    );
   }
   return <PlayerLoader preview={params.has("preview")} />;
 }
