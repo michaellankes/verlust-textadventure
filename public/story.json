@@ -1,21 +1,21 @@
 {
   "meta": {
     "title": "South",
-    "startScene": "s00_before",
     "titleImage": "title/title_a_strasse_mit_schrift.png",
+    "startScene": "s00_before",
     "versionWeights": {
       "A": 30,
       "B": 30,
       "C": 40
     },
     "checkpointLabel": "the warehouse",
-    "checkpointIntro": "This game saves one checkpoint. From then on you can return to it at any time with the button in the top right.",
-    "checkpointMessage": "Checkpoint saved. From now on you can return here at any time with the button in the top right.",
+    "checkpointIntro": "One thing before you start. Later in the story the game saves one checkpoint. From then on you can go back to it with the button in the top right of the picture. You do not have to use it.",
+    "checkpointMessage": "Checkpoint saved. From now on you can return here with the button in the top right of the picture.",
     "prompt": "You can go back to the warehouse, to the evening before you reached the river, and try again. You would walk that way once more. Or you can leave things as they are now, and go on. Either is fine.",
     "promptBack": "Go back to the warehouse",
     "promptContinue": "Go on",
-    "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. Please plan [30 to 45] minutes and play in one sitting, in a quiet place.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. Participation is not paid.\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored on servers in [the EU] and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers [in an open repository].\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. [Name, institution, e-mail address]. [Ethics statement according to the institution's procedure.]\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
-    "debriefText": "TODO: debrief text, including the disclosure that the dog died on the first crossing regardless of which way was chosen.",
+    "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. The pictures in the game were made with an AI image generator and then edited by hand. The text was drafted with the help of an AI tool and revised by the research team. Please plan [30 to 45] minutes and play in one sitting, in a quiet place.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. [Participation is not paid.]\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored on servers in [the EU] and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers [in an open repository].\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. [Name, institution, e-mail address]. [Ethics statement according to the institution's procedure.]\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
+    "debriefText": "Thank you for playing South.\n\nWhat we study. We want to know how people decide when a game lets them undo a loss. Everyone played the same story. People were randomly given one of three versions: in one there was no way back, in one a button let you go back to the warehouse at any time, and in one the game asked you after the river whether you wanted to go back.\n\nSomething we did not tell you. The first crossing of the river always ended with the dog's death, whichever way you chose. You could not have prevented it on the first try. If you went back and took the other way, he survived. We did not say this before, because knowing it would have changed how you played. We are sorry if this felt unfair.\n\nWhat happens with your answers. Your answers are anonymous. They help us understand whether being asked changes the decision, and how people feel about the decision afterwards.\n\nIf the story has upset you, it may help to talk to someone about it. If you have questions about the study, please contact [Name, institution, e-mail address].\n\nPlease do not tell others how the river works, so that their game is like yours was.\n\nYou can now close this window.",
     "questionnaireUrl": "https://example.org/form",
     "doNotLog": [
       "playerName"
@@ -23,6 +23,8 @@
     "surveys": {
       "attachment": {
         "scale": 7,
+        "minLabel": "strongly disagree",
+        "maxLabel": "strongly agree",
         "items": [
           "The story holds my attention.",
           "Looking after the dog has made him important to me.",
@@ -324,6 +326,7 @@
       "noCheckpoint": "No checkpoint yet",
       "returnTo": "Return to {checkpointLabel}",
       "start": "Start",
+      "agree": "I have read the information above and agree to take part.",
       "begin": "Begin your journey"
     }
   },
@@ -404,14 +407,11 @@
           "say": "The road runs straight between bare trees. You have been walking since it got light. Nothing moves."
         },
         {
-          "say": " Sometimes you say your name out loud, to hear a voice. You say it now: "
+          "say": " Sometimes you say your name out loud, to hear a voice. Type the name you say: "
         },
         {
           "input": "playerName",
           "placeholder": "your name"
-        },
-        {
-          "say": "."
         }
       ],
       "choices": [
@@ -428,7 +428,7 @@
       "title": "Two cars",
       "text": [
         {
-          "say": "Two cars stand at the side of the road. Their doors are open. Thin old snow lies along the side of the road."
+          "say": "Two cars stand at the side of the road. Their doors are open. Thin old snow lies in the ditches."
         },
         {
           "say": " Your mouth is dry. You have one bottle, half full. It has to last."
@@ -598,7 +598,7 @@
       "title": "The paper",
       "text": [
         {
-          "say": "The arrow points down the field path, toward the roofs of a village. The number could be a date, or a count of something. You read the first word and stop."
+          "say": "The arrow points down the field path, toward the roofs of a village. The number could be a date, or a count of something. Under it you can just make out a few letters, too pale to read."
         },
         {
           "say": " Whoever wrote this wanted people to come. That was a long time ago. No smoke stands over the roofs, and there are no tracks on the path. You stay on the road."
@@ -955,14 +955,11 @@
       "title": "A name",
       "text": [
         {
-          "say": "He needs a name. You have not said any name but your own for a long time. You call him "
+          "say": "He needs a name. You have not said any name but your own for a long time. Type the name you give him: "
         },
         {
           "input": "dogName",
           "placeholder": "a name"
-        },
-        {
-          "say": "."
         }
       ],
       "choices": [
@@ -2162,7 +2159,7 @@
           "if": {
             "dogNature": "moves his tail, once"
           },
-          "say": " His tail moves, once."
+          "say": " He sniffs the chains and comes back to you."
         }
       ],
       "choices": [
@@ -2807,19 +2804,19 @@
           "if": {
             "whCare": "paw"
           },
-          "say": "You take his paw and turn it to the fire. He lets you look. "
+          "say": "You take his paw and turn it to the fire. He lets you look. The cut is closing at the edges. "
         },
         {
           "if": {
             "clothFor": "dog"
           },
-          "say": "Under the cloth the cut has closed at the edges. "
+          "say": "The cloth is still on his paw. It has stayed dry. "
         },
         {
           "if": {
             "clothFor": "me"
           },
-          "say": "His cut is still open. It heals more slowly than your hand would have. "
+          "say": "He still holds the paw off the floor when he lies down. "
         },
         {
           "if": {
@@ -2900,7 +2897,7 @@
       "title": "His name",
       "text": [
         {
-          "say": "\"{dogName},\" you say, quietly. His tail moves once against the floor. He does not open his eyes."
+          "say": "\"{dogName},\" you say, quietly. One ear turns toward you. He does not open his eyes."
         }
       ],
       "choices": [
@@ -2942,7 +2939,7 @@
           "say": "You know this fire. You know this evening. "
         },
         {
-          "say": "The fire burns down. {dogName} puts his nose into your open bag and pulls out the glove. He lays it on your foot and waits."
+          "say": "The fire burns down. {dogName} pushes his nose into your coat pocket and pulls out the glove. He lays it on your foot and waits."
         },
         {
           "say": " It is too dark to throw it. You put it in your coat pocket. \"Tomorrow,\" you say."
@@ -3106,7 +3103,7 @@
           "if": {
             "dogNature": "moves his tail, once"
           },
-          "say": " His tail moves once in the snow."
+          "say": " He leans his weight against you."
         },
         {
           "if": {
@@ -3195,7 +3192,8 @@
         }
       ],
       "image": "img/10_mast_1_hund_vorn.png",
-      "imageReturn": "img/10_mast_2_person_vorn.png"
+      "imageReturn": "img/10_mast_2_person_vorn.png",
+      "hideReturn": true
     },
     {
       "id": "s10_mast_death_2",
@@ -3215,7 +3213,8 @@
           "next": "s10_mast_death_3"
         }
       ],
-      "image": "img/10_mast_3_sturz.png"
+      "image": "img/10_mast_3_sturz.png",
+      "hideReturn": true
     },
     {
       "id": "s10_mast_death_3",
@@ -3234,7 +3233,8 @@
           "effects": {},
           "next": "s10_bank_1"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s10_ford_death",
@@ -3263,7 +3263,8 @@
         }
       ],
       "image": "img/10_ford_1_hinein.png",
-      "imageReturn": "img/10_ford_2b_tragen.png"
+      "imageReturn": "img/10_ford_2b_tragen.png",
+      "hideReturn": true
     },
     {
       "id": "s10_ford_death_2",
@@ -3295,7 +3296,8 @@
         }
       ],
       "image": "img/10_ford_2_mitte.png",
-      "imageReturn": "img/10_ford_2b_tragen.png"
+      "imageReturn": "img/10_ford_2b_tragen.png",
+      "hideReturn": true
     },
     {
       "id": "s10_ford_death_3",
@@ -3315,7 +3317,8 @@
           "next": "s10_bank_1"
         }
       ],
-      "image": "img/10_ford_3_ufer.png"
+      "image": "img/10_ford_3_ufer.png",
+      "hideReturn": true
     },
     {
       "id": "s10_mast_live",
@@ -3335,7 +3338,8 @@
           "next": "s10_live_bank"
         }
       ],
-      "image": "img/10_mast_2_person_vorn.png"
+      "image": "img/10_mast_2_person_vorn.png",
+      "hideReturn": true
     },
     {
       "id": "s10_ford_live",
@@ -3361,7 +3365,8 @@
           "next": "s10_live_bank"
         }
       ],
-      "image": "img/10_ford_2b_tragen.png"
+      "image": "img/10_ford_2b_tragen.png",
+      "hideReturn": true
     },
     {
       "id": "s10_live_bank",

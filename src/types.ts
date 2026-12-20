@@ -48,6 +48,8 @@ export interface Scene {
   shout?: boolean;
   checkpoint?: boolean;
   promptAfter?: boolean;
+  /** In dieser Szene fehlt der Checkpoint-Knopf ganz (B und C), auch nicht grau. */
+  hideReturn?: boolean;
   survey?: string;
   text: TextBlock[];
   choices: Choice[];
@@ -55,6 +57,9 @@ export interface Scene {
 
 export interface Survey {
   scale: number;
+  /** Beschriftung unter dem linken bzw. rechten Ende der Skala (optional). */
+  minLabel?: string;
+  maxLabel?: string;
   items: string[];
 }
 

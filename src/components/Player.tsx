@@ -19,7 +19,7 @@ import { SurveyPage } from "./SurveyPage";
 import { PageTitle } from "./PageTitle";
 import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
 
-type Phase = "consent" | "title" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
+type Phase = "consent" | "title" | "intro" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
 
 /**
  * Wurde die Seite mitten im (oder nach dem) Fragebogen neu geladen? Dann geht es dort
@@ -282,9 +282,26 @@ export function Player({
     goTo(target, nextVars, imageNow);
   }
 
-  /** Knopf auf dem Titelbildschirm: eigenes Ereignis, dann die erste Szene. */
+  // Versionen B und C: vor der ersten Szene eine eigene Seite mit meta.checkpointIntro.
+  const showIntro = version !== "A" && !!story.meta.checkpointIntro?.trim();
+
+  /** Nach Einwilligung bzw. Titelbild: in B und C erst die Hinweisseite, sonst gleich die erste Szene. */
+  function startStory() {
+    if (showIntro) {
+      setPhase("intro");
+    } else {
+      goTo(story.meta.startScene, vars, image);
+    }
+  }
+
+  /** Knopf auf dem Titelbildschirm: eigenes Ereignis, dann weiter. */
   function beginFromTitle() {
     logEvent("title_begin", story.meta.startScene, {});
+    startStory();
+  }
+
+  /** Knopf der Hinweisseite (B und C): weiter zur ersten Szene. */
+  function continueFromIntro() {
     goTo(story.meta.startScene, vars, image);
   }
 
@@ -351,6 +368,11 @@ export function Player({
       beginFromTitle();
       return true;
     }
+    if (phase === "intro") {
+      if (index !== 0) return false;
+      continueFromIntro();
+      return true;
+    }
     if (phase === "scene" && scene) {
       const choice = scene.choices[index];
       if (!choice) return false;
@@ -385,14 +407,13 @@ export function Player({
       <>
         <ConsentPage
           story={story}
-          version={version}
           onStart={() => {
             logEvent("start", story.meta.startScene, { vars });
             if (story.meta.titleImage) {
               preloadImages([story.meta.titleImage, scenesById.get(story.meta.startScene)?.image]);
               setPhase("title");
             } else {
-              goTo(story.meta.startScene, vars, image);
+              startStory();
             }
           }}
         />
@@ -421,6 +442,24 @@ export function Player({
         </div>
         {varsPanel}
       </div>
+    );
+  }
+
+  // Hinweisseite zum Checkpoint (nur B und C): der Satz aus meta.checkpointIntro und ein Knopf.
+  if (phase === "intro") {
+    return (
+      <>
+        <div className="page">
+          <p className="page-text">{story.meta.checkpointIntro}</p>
+          <div className="choices">
+            <button className="choice-button" onClick={continueFromIntro}>
+              <span className="choice-key">1</span>
+              {story.meta.ui.continue}
+            </button>
+          </div>
+        </div>
+        {varsPanel}
+      </>
     );
   }
 
@@ -535,7 +574,8 @@ export function Player({
           frame={frame}
           onNativeSize={updateNativeSize}
         />
-        {version !== "A" && (
+        {/* hideReturn: in dieser Szene fehlt der Knopf ganz (auch nicht grau). */}
+        {version !== "A" && !scene.hideReturn && (
           <button
             className={"checkpoint-button" + (checkpoint ? " checkpoint-active" : "")}
             disabled={!checkpoint}
@@ -595,11 +635,9 @@ function VarsPanel({ vars, version }: { vars: Vars; version: Version }) {
 
 function ConsentPage({
   story,
-  version,
   onStart,
 }: {
   story: Story;
-  version: Version;
   onStart: () => void;
 }) {
   const [agreed, setAgreed] = useState(false);
@@ -608,7 +646,6 @@ function ConsentPage({
     <div className="page">
       <PageTitle title={meta.title} />
       <p className="page-text">{meta.consentText}</p>
-      {version !== "A" && <p className="page-text">{meta.checkpointIntro}</p>}
       <label className="consent-check">
         <input
           type="checkbox"

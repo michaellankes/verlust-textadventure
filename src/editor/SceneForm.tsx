@@ -202,6 +202,19 @@ export function SceneForm({
           />
           Prompt danach
         </label>
+        <label className="ed-check">
+          <input
+            type="checkbox"
+            checked={Boolean(scene.hideReturn)}
+            onChange={(e) => {
+              const next = { ...scene };
+              if (e.target.checked) next.hideReturn = true;
+              else delete next.hideReturn;
+              onChange(next);
+            }}
+          />
+          Ohne Zurück-Knopf
+        </label>
         <label className="ed-label">
           Survey
           <select

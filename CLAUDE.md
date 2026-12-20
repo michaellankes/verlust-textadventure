@@ -99,12 +99,13 @@ Geschichte ist in allen Versionen identisch. Die Version steuert nur die Hülle:
 | Version | Erste Seite | Checkpoint-Knopf | Nach der Szene mit `promptAfter: true` |
 | --- | --- | --- | --- |
 | A | Nur Einwilligung | Nicht vorhanden, auch nicht grau | Nichts Besonderes, es geht normal weiter |
-| B | Einwilligung plus der Satz aus `meta.checkpointIntro` | Vorhanden, immer sichtbar (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
+| B | Einwilligung; nach dem Titelbild eine eigene Seite mit `meta.checkpointIntro` (siehe unten) | Vorhanden, sichtbar ausser in Szenen mit `hideReturn` (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
 | C | Wie B | Wie B | Vor dem Weitergehen erscheint eine eigene Seite mit dem Text aus `meta.prompt` und zwei Knöpfen: `meta.promptBack` (zurück zum Checkpoint) und `meta.promptContinue` (weiter). |
 
 ### Checkpoint-Knopf (nur B und C)
 
-- Steht oben rechts, immer sichtbar, mit Text, kein Icon-Menü.
+- Steht oben rechts, immer sichtbar, mit Text, kein Icon-Menü. Ausnahme: In Szenen mit `hideReturn: true`
+  fehlt er ganz (auch nicht grau); in der nächsten Szene ohne das Feld ist er wieder da.
 - Solange kein Checkpoint gesetzt ist: grau, Beschriftung `meta.ui.noCheckpoint`, nicht klickbar.
 - Sobald eine Szene mit `checkpoint: true` betreten wurde: farbig, Beschriftung `meta.ui.returnTo` mit dem
   Namen aus `meta.checkpointLabel` eingesetzt. Beim Setzen erscheint einmal kurz (etwa 4 Sekunden) die
@@ -138,6 +139,8 @@ Die Texte unten sind Platzhalter ohne Inhalt; sie dienen nur dazu, dass der Play
     "surveys": {
       "mid": {
         "scale": 7,
+        "minLabel": "LEFT LABEL",
+        "maxLabel": "RIGHT LABEL",
         "items": ["ITEM 1", "ITEM 2", "ITEM 3", "ITEM 4"]
       }
     },
@@ -250,13 +253,16 @@ Regeln zum Format:
   auf eine Entscheidung kommen die Items aus `meta.surveys.<name>` (Skala 1 bis N), die Antworten gehen in
   `answers`, dann geht es zum Ziel der Entscheidung (in Version C bei `promptAfter` erst zur Prompt-Seite).
   Jeder Survey kommt pro Person nur einmal, auch nach einer Rückkehr zum Checkpoint. Beliebig viele Surveys
-  sind möglich (seit 20.12.2026; vorher kamen die Items vor dem Text).
+  sind möglich (seit 20.12.2026; vorher kamen die Items vor dem Text). `minLabel` und `maxLabel` am Survey
+  (optional) stehen unter dem linken bzw. rechten Ende jeder Skala, dargestellt wie im Fragebogen nach dem Spiel.
 - `image` an der Szene setzt das Bild beim Betreten der Szene; `image` an einem Textbaustein wechselt das
   Bild an dieser Stelle. Beides optional.
 - `imageReturn` an der Szene (optional, seit 20.12.2026): wird statt `image` gezeigt, sobald die Person schon
   einmal zum Checkpoint zurückgekehrt ist (`returns` mindestens 1). `image` an Textbausteinen gilt weiter.
 - `shout: true` an der Szene (optional, seit 20.12.2026): Variablen, die im Text der Szene eingesetzt werden
   (zum Beispiel `{dogName}`), erscheinen in Grossbuchstaben. Die Knöpfe bleiben, wie sie sind.
+- `hideReturn: true` an der Szene (optional, seit 20.12.2026): In dieser Szene wird der Checkpoint-Knopf
+  (Versionen B und C) nicht angezeigt, auch nicht grau. Der Checkpoint selbst bleibt gesetzt.
 - Auch Beschriftungen von Entscheidungen können `{variablenname}` enthalten; geloggt wird die Beschriftung
   mit Platzhalter (so wie sie in `story.json` steht), und `remember` speichert sie ebenso.
 - Variablen werden alle in `variables` angelegt. `returns` ist reserviert und wird von der Hülle gezählt.
@@ -321,7 +327,7 @@ Format:
 
 - Links eine Liste der Szenen (Reihenfolge änderbar, neue Szene, Szene duplizieren, löschen). Rechts die
   gewählte Szene: ID, Titel, Bild (Auswahl mit Vorschau aus `img/`), Bild nach Rückkehr (`imageReturn`),
-  Häkchen für Rufen (`shout`), Checkpoint, Prompt danach und Survey, Textbausteine als Liste (Baustein hinzufügen, Reihenfolge ändern, löschen; Typ wählbar),
+  Häkchen für Rufen (`shout`), Checkpoint, Prompt danach, Ohne Zurück-Knopf (`hideReturn`) und Survey, Textbausteine als Liste (Baustein hinzufügen, Reihenfolge ändern, löschen; Typ wählbar),
   Entscheidungen als Liste mit Beschriftung, Effekten, `remember` und Ziel.
 - Textbausteine werden als Formular bearbeitet, nicht als rohes JSON. Trotzdem gibt es pro Szene einen
   Knopf "JSON anzeigen/bearbeiten" für die, die lieber direkt tippen.
@@ -391,8 +397,12 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 
 ## Erste Seite und letzte Seite
 
-- Erste Seite: `meta.consentText`, ein Häkchen (Beschriftung `meta.ui.agree`), der Start-Knopf. In B und C zusätzlich `meta.checkpointIntro`.
-  Ohne Häkchen geht es nicht weiter. Keinen Vollbild-Knopf (seit 20.12.2026 entfernt).
+- Erste Seite: `meta.consentText`, ein Häkchen (Beschriftung `meta.ui.agree`), der Start-Knopf, in allen
+  Versionen gleich. Ohne Häkchen geht es nicht weiter. Keinen Vollbild-Knopf (seit 20.12.2026 entfernt).
+- Hinweisseite zum Checkpoint (nur B und C, seit 20.12.2026; vorher stand der Satz auf der ersten Seite):
+  nach dem Titelbildschirm (ohne Titelbild nach dem Start-Knopf) und vor `meta.startScene` eine eigene
+  Seite mit `meta.checkpointIntro` und dem Knopf `meta.ui.continue` (Taste 1), ohne Checkpoint-Knopf. In
+  Version A gibt es sie nicht, ebenso wenn `meta.checkpointIntro` leer ist. Kein eigenes Ereignis im Log.
 - Titelbildschirm (optional, seit 19.12.2026): Steht in `meta.titleImage` ein Bild (zum Beispiel
   `"title/title_a_strasse_mit_schrift.png"`, Datei unter `public/title/`), kommt nach dem Start-Knopf der
   Einwilligung und vor `meta.startScene` eine Seite nur mit diesem Bild (gleiche Grösse und Darstellung wie die

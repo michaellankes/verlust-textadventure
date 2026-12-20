@@ -356,12 +356,6 @@ body {
   margin: 0;
 }
 
-.survey-scale {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
 .scale-button {
   font: inherit;
   font-family: var(--ui-font);

@@ -29,16 +29,34 @@ export function SurveyPage({
       {survey.items.map((item, i) => (
         <div key={i} className="survey-item">
           <p className="survey-item-text">{item}</p>
-          <div className="survey-scale">
-            {scale.map((n) => (
-              <button
-                key={n}
-                className={"scale-button" + (values[i] === n ? " scale-selected" : "")}
-                onClick={() => setValue(i, n)}
-              >
-                {n}
-              </button>
-            ))}
+          {/* Gleiche Darstellung wie die Skalen im Fragebogen nach dem Spiel. */}
+          <div className="q-scale">
+            <div className="q-scale-buttons" role="radiogroup">
+              {scale.map((n) => (
+                <button
+                  key={n}
+                  role="radio"
+                  aria-checked={values[i] === n}
+                  aria-label={
+                    n === 1 && survey.minLabel
+                      ? `${n} (${survey.minLabel})`
+                      : n === scale.length && survey.maxLabel
+                        ? `${n} (${survey.maxLabel})`
+                        : String(n)
+                  }
+                  className={"scale-button" + (values[i] === n ? " scale-selected" : "")}
+                  onClick={() => setValue(i, n)}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            {(survey.minLabel || survey.maxLabel) && (
+              <div className="q-scale-labels">
+                <span>{survey.minLabel}</span>
+                <span>{survey.maxLabel}</span>
+              </div>
+            )}
           </div>
         </div>
       ))}

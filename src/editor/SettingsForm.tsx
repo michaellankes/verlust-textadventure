@@ -235,6 +235,26 @@ export function SettingsForm({
                 }
               />
             </label>
+            {(["minLabel", "maxLabel"] as const).map((field) => (
+              <label key={field} className="ed-label">
+                {field === "minLabel" ? "Beschriftung links" : "Beschriftung rechts"}
+                <input
+                  className="ed-input"
+                  value={survey[field] ?? ""}
+                  onChange={(e) =>
+                    setSurveys(
+                      surveys.map((s, j) => {
+                        if (j !== i) return s;
+                        const next: Survey = { ...s[1] };
+                        if (e.target.value) next[field] = e.target.value;
+                        else delete next[field];
+                        return [s[0], next];
+                      }),
+                    )
+                  }
+                />
+              </label>
+            ))}
             <span className="ed-spacer" />
             <button
               className="ed-mini"
