@@ -11,7 +11,7 @@
     "checkpointLabel": "the warehouse",
     "checkpointIntro": "One thing before you start. Later in the story the game saves one checkpoint. From then on you can go back to it with the button in the top right of the picture. You do not have to use it.",
     "checkpointMessage": "Checkpoint saved. From now on you can return here with the button in the top right of the picture.",
-    "prompt": "You can go back to the warehouse, to the evening before you reached the river, and try again. You would walk that way once more. Or you can leave things as they are now, and go on. Either is fine.",
+    "prompt": "You can go back to the warehouse, to the evening before you reached the river, and try again. If you go back, nothing that happened after the river will have happened. Or you can leave things as they are now, and go on. Either is fine.",
     "promptBack": "Go back to the warehouse",
     "promptContinue": "Go on",
     "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. The pictures in the game were made with an AI image generator and then edited by hand. The text was drafted with the help of an AI tool and revised by the research team. Please plan [30 to 45] minutes and play in one sitting, in a quiet place.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. [Participation is not paid.]\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored on servers in [the EU] and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers [in an open repository].\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. [Name, institution, e-mail address]. [Ethics statement according to the institution's procedure.]\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
@@ -372,6 +372,8 @@
     "tookShoe": "",
     "petRoad": "",
     "whCare": "",
+    "leftGlove": "",
+    "saidName": "",
     "firstPath": "",
     "returns": 0
   },
@@ -783,7 +785,7 @@
       "title": "By the driver's seat",
       "text": [
         {
-          "say": "There is a dog on the floor by the driver's seat. He is brown and thin. He lies next to a rucksack that cannot be his."
+          "say": "There is a dog on the floor by the driver's seat. He is thin, and his coat is grey and the colour of sand. He lies next to a rucksack that cannot be his."
         },
         {
           "say": " He lifts his head and looks at you. He does not get up. He "
@@ -1788,7 +1790,7 @@
       "title": "The supermarket",
       "text": [
         {
-          "say": "At noon you see a supermarket from the road, a low building with a car park. The roof sags in the middle. Behind the glass doors you can see shelves, and there are still things on them. Your bag is light."
+          "say": "At noon you see a supermarket from the road, a low building with a car park. One end of the roof has broken in, and the rest sags. Behind the glass doors you can see shelves, and there are still things on them. Your bag is light."
         },
         {
           "say": "\n\n{dogName} stops at the edge of the car park and barks. You have not heard him bark before. The closer you go to the doors, the more he barks."
@@ -2810,7 +2812,7 @@
           "if": {
             "clothFor": "dog"
           },
-          "say": "The cloth is still on his paw. It has stayed dry. "
+          "say": "The cloth is still on his paw. "
         },
         {
           "if": {
@@ -2931,26 +2933,10 @@
       "checkpoint": true,
       "text": [
         {
-          "if": {
-            "returns": {
-              "gte": 1
-            }
-          },
-          "say": "You know this fire. You know this evening. "
-        },
-        {
           "say": "The fire burns down. {dogName} pushes his nose into your coat pocket and pulls out the glove. He lays it on your foot and waits."
         },
         {
-          "say": " It is too dark to throw it. You put it in your coat pocket. \"Tomorrow,\" you say."
-        },
-        {
-          "if": {
-            "returns": {
-              "gte": 1
-            }
-          },
-          "say": " He does not know what you know."
+          "say": " It is too dark to throw it. You put it back in your pocket. \"Tomorrow,\" you say."
         }
       ],
       "choices": [
@@ -2968,14 +2954,6 @@
       "text": [
         {
           "say": "You lie awake for a while. When the wind drops you can hear water. It is not far, and it is not small."
-        },
-        {
-          "if": {
-            "returns": {
-              "gte": 1
-            }
-          },
-          "say": " You know what it sounds like from close by."
         },
         {
           "say": " {dogName} goes to the door of the hall. He stands there for a moment, as he does at every door. Then he comes back, turns once and lies down."
@@ -2999,14 +2977,6 @@
       "text": [
         {
           "say": "In the morning the snow is ankle deep. You hear the river long before you see it."
-        },
-        {
-          "if": {
-            "returns": {
-              "gte": 1
-            }
-          },
-          "say": " You have walked this way before."
         },
         {
           "say": " It is wide and brown and loud, with ice along both banks."
@@ -3106,14 +3076,6 @@
           "say": " He leans his weight against you."
         },
         {
-          "if": {
-            "returns": {
-              "gte": 1
-            }
-          },
-          "say": " You know what happened here. He does not."
-        },
-        {
           "say": " There are two ways across."
         }
       ],
@@ -3173,7 +3135,7 @@
           "if": {
             "returns": 0
           },
-          "say": "You climb up to the bridge. Where the road ends, the mast begins. It is as wide as your two feet, and the snow on it is untouched. Far below, the water is brown and fast. {dogName} goes first, as he always does, low and quick."
+          "say": "You climb up to the bridge. Where the road ends, the mast begins. It is as wide as your two feet, and the snow on it is untouched. Far below, the water is brown and fast. {dogName} goes first before you can stop him, low and quick."
         },
         {
           "if": {
@@ -3181,7 +3143,7 @@
               "gte": 1
             }
           },
-          "say": "You take the mast again. This time you hold him back and go first, slowly. He follows a step behind you. Far below, the water is brown and fast."
+          "say": "You climb up to the bridge. You hold him back and go first, slowly. He follows a step behind you. Far below, the water is brown and fast."
         }
       ],
       "choices": [
@@ -3252,7 +3214,7 @@
               "gte": 1
             }
           },
-          "say": "You take the shallow water again. This time you lift him and carry him. The cold takes your breath. The stones are slick, and the river pushes at your knees."
+          "say": "You go down to the shallow water. At the edge you lift him and carry him. The cold takes your breath. The stones are slick, and the river pushes at your knees."
         }
       ],
       "choices": [
@@ -3325,7 +3287,7 @@
       "title": "The mast",
       "text": [
         {
-          "say": "You climb up to the bridge. The mast is as wide as your two feet. {dogName} wants to go first. You hold him back. You have seen what the river does."
+          "say": "You climb up to the bridge. The mast is as wide as your two feet. {dogName} wants to go first. You hold him back. You do not trust the mast."
         },
         {
           "say": " You go first and test every step. He walks where you have walked. In the middle the mast moves a little, and holds."
@@ -3529,10 +3491,55 @@
     {
       "id": "s10_bank_3",
       "title": "The glove",
-      "promptAfter": true,
       "text": [
         {
-          "say": "At the top of the bank you put your hands in your coat pockets. The glove is there."
+          "say": "At the top of the bank you put your hands in your coat pockets. The glove is there. It is the last thing he gave you."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go back down and leave it by the water",
+          "effects": {
+            "leftGlove": "yes"
+          },
+          "next": "s10_bank_4a"
+        },
+        {
+          "label": "Keep it",
+          "effects": {
+            "leftGlove": "no"
+          },
+          "next": "s10_bank_4b"
+        }
+      ],
+      "image": "img/10_bank_3_handschuh.png"
+    },
+    {
+      "id": "s10_bank_4a",
+      "title": "By the water",
+      "text": [
+        {
+          "say": "You go back down to the edge of the ice and put the glove on the snow, where he would have come out. You stand there until you cannot feel your hands."
+        },
+        {
+          "say": " Then you climb back up. The road goes on south."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Walk",
+          "effects": {},
+          "next": "s11_without_1"
+        }
+      ],
+      "image": "img/10_bank_4a_handschuh_ufer.png"
+    },
+    {
+      "id": "s10_bank_4b",
+      "title": "The road",
+      "text": [
+        {
+          "say": "You close your hand around it in your pocket and leave it there."
         },
         {
           "say": " The road goes on south."
@@ -3607,7 +3614,16 @@
           "say": " You put the small shoe on the shelf as well."
         },
         {
+          "if": {
+            "leftGlove": "no"
+          },
           "say": " The glove is in your pocket. You leave it there."
+        },
+        {
+          "if": {
+            "leftGlove": "yes"
+          },
+          "say": " Your hand goes into your empty pocket, and comes out again."
         }
       ],
       "choices": [
@@ -3621,13 +3637,72 @@
     },
     {
       "id": "s11_without_4",
+      "title": "The window",
+      "text": [
+        {
+          "say": "Through the window you can see the road. It goes on, white, between the fields. It gets dark early."
+        },
+        {
+          "say": " For three days there was always something breathing near you at night."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Say his name, once",
+          "effects": {
+            "saidName": "yes"
+          },
+          "next": "s11_without_5"
+        },
+        {
+          "label": "Say nothing",
+          "effects": {
+            "saidName": "no"
+          },
+          "next": "s11_without_5"
+        }
+      ],
+      "image": "img/11_house_ohne_4_fenster.png"
+    },
+    {
+      "id": "s11_without_5",
+      "title": "Night",
+      "promptAfter": true,
+      "text": [
+        {
+          "if": {
+            "saidName": "yes"
+          },
+          "say": "\"{dogName}.\" The room does not answer. You have said it, and that is enough. "
+        },
+        {
+          "if": {
+            "saidName": "no"
+          },
+          "say": "You do not say it. You know it, and that is enough. "
+        },
+        {
+          "say": "You sit with your back to the warm stove and listen to the house. Nothing in it is waiting for you. After a while you sleep."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go on",
+          "effects": {},
+          "next": "s11_without_6"
+        }
+      ],
+      "image": "img/11_house_ohne_3_ofen.png"
+    },
+    {
+      "id": "s11_without_6",
       "title": "South",
       "text": [
         {
-          "say": "Through the window you can see the road. It goes on, white, between the fields."
+          "say": "In the morning the road is still there, white, between the fields."
         },
         {
-          "say": " Tomorrow you will go on south."
+          "say": " You go on south."
         }
       ],
       "choices": [
@@ -3637,7 +3712,7 @@
           "next": "END"
         }
       ],
-      "image": "img/11_house_ohne_4_fenster.png"
+      "image": "img/01_road_south.png"
     },
     {
       "id": "s11_with_1",
