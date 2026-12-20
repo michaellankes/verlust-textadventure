@@ -240,19 +240,28 @@ Regeln zum Format:
   noch leer ist (so bleibt die erste Wahl die erste Wahl, auch nach einer Rückkehr zum Checkpoint).
 - Höchstens eine Szene hat `checkpoint: true`. Höchstens eine Szene hat `promptAfter: true`. Beide sind
   optional; ohne sie läuft das Spiel in allen Versionen gleich.
-- `survey: "<name>"` blendet an dieser Stelle die Items aus `meta.surveys.<name>` ein (Skala 1 bis N),
-  loggt die Antworten in `answers` und geht dann weiter. Beliebig viele Surveys sind möglich.
+- `survey: "<name>"` an einer Szene: Zuerst steht die Szene mit ihrem Text wie jede andere da. Nach dem Klick
+  auf eine Entscheidung kommen die Items aus `meta.surveys.<name>` (Skala 1 bis N), die Antworten gehen in
+  `answers`, dann geht es zum Ziel der Entscheidung (in Version C bei `promptAfter` erst zur Prompt-Seite).
+  Jeder Survey kommt pro Person nur einmal, auch nach einer Rückkehr zum Checkpoint. Beliebig viele Surveys
+  sind möglich (seit 20.12.2026; vorher kamen die Items vor dem Text).
 - `image` an der Szene setzt das Bild beim Betreten der Szene; `image` an einem Textbaustein wechselt das
   Bild an dieser Stelle. Beides optional.
+- `imageReturn` an der Szene (optional, seit 20.12.2026): wird statt `image` gezeigt, sobald die Person schon
+  einmal zum Checkpoint zurückgekehrt ist (`returns` mindestens 1). `image` an Textbausteinen gilt weiter.
+- `shout: true` an der Szene (optional, seit 20.12.2026): Variablen, die im Text der Szene eingesetzt werden
+  (zum Beispiel `{dogName}`), erscheinen in Grossbuchstaben. Die Knöpfe bleiben, wie sie sind.
+- Auch Beschriftungen von Entscheidungen können `{variablenname}` enthalten; geloggt wird die Beschriftung
+  mit Platzhalter (so wie sie in `story.json` steht), und `remember` speichert sie ebenso.
 - Variablen werden alle in `variables` angelegt. `returns` ist reserviert und wird von der Hülle gezählt.
 - `meta.doNotLog` (optional) ist eine Liste von Variablennamen, deren Werte nie geloggt werden, zum Beispiel
   `["playerName"]` für einen eingegebenen Namen. Sie fehlen im Variablenstand jedes Ereignisses; `choose`- und
   `input`-Ereignisse zu diesen Variablen werden ohne Wert und mit `"redacted": true` geloggt.
 - `meta.ui` kann zusätzlich `progress` (Fortschritt im Fragebogen, `{current}` und `{total}` werden ersetzt,
   Standard "Page {current} of {total}"), `required` (Hinweis bei fehlenden Antworten, Standard "Please
-  answer the marked questions."), `fullscreen` (Vollbild-Knopf auf der ersten Seite, Standard "Full
-  screen"), `agree` (Beschriftung des Häkchens der Einwilligung, Standard "OK") und `begin` (Knopf auf dem
-  Titelbildschirm, Standard "Begin") enthalten.
+  answer the marked questions."), `agree` (Beschriftung des Häkchens der Einwilligung, Standard "OK") und
+  `begin` (Knopf auf dem Titelbildschirm, Standard "Begin your journey") enthalten. Den Vollbild-Knopf
+  (`fullscreen`) gibt es seit 20.12.2026 nicht mehr.
 
 ## Fragebogen nach dem Spiel (`meta.questionnaire`, optional)
 
@@ -305,8 +314,8 @@ Format:
 ## Editor (die Maske)
 
 - Links eine Liste der Szenen (Reihenfolge änderbar, neue Szene, Szene duplizieren, löschen). Rechts die
-  gewählte Szene: ID, Titel, Bild (Auswahl mit Vorschau aus `img/`), Häkchen für Checkpoint, Prompt danach
-  und Survey, Textbausteine als Liste (Baustein hinzufügen, Reihenfolge ändern, löschen; Typ wählbar),
+  gewählte Szene: ID, Titel, Bild (Auswahl mit Vorschau aus `img/`), Bild nach Rückkehr (`imageReturn`),
+  Häkchen für Rufen (`shout`), Checkpoint, Prompt danach und Survey, Textbausteine als Liste (Baustein hinzufügen, Reihenfolge ändern, löschen; Typ wählbar),
   Entscheidungen als Liste mit Beschriftung, Effekten, `remember` und Ziel.
 - Textbausteine werden als Formular bearbeitet, nicht als rohes JSON. Trotzdem gibt es pro Szene einen
   Knopf "JSON anzeigen/bearbeiten" für die, die lieber direkt tippen.
@@ -377,9 +386,7 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 ## Erste Seite und letzte Seite
 
 - Erste Seite: `meta.consentText`, ein Häkchen (Beschriftung `meta.ui.agree`), der Start-Knopf. In B und C zusätzlich `meta.checkpointIntro`.
-  Ohne Häkchen geht es nicht weiter. Daneben ein Knopf `meta.ui.fullscreen`, der das Spiel in den Vollbildmodus
-  schaltet (Esc beendet ihn); er fehlt, wenn der Browser kein Vollbild kann oder es schon aktiv ist, und wird
-  nicht geloggt.
+  Ohne Häkchen geht es nicht weiter. Keinen Vollbild-Knopf (seit 20.12.2026 entfernt).
 - Titelbildschirm (optional, seit 19.12.2026): Steht in `meta.titleImage` ein Bild (zum Beispiel
   `"title/title_a_strasse_mit_schrift.png"`, Datei unter `public/title/`), kommt nach dem Start-Knopf der
   Einwilligung und vor `meta.startScene` eine Seite nur mit diesem Bild (gleiche Grösse und Darstellung wie die

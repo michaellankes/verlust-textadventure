@@ -2,11 +2,25 @@
 
 import type { Condition, NextTarget, Vars, VarValue } from "./types";
 
-/** Ersetzt {variablenname} im Text durch den aktuellen Wert. */
-export function interpolate(text: string, vars: Vars): string {
-  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in vars ? String(vars[name]) : match,
-  );
+/**
+ * Ersetzt {variablenname} im Text durch den aktuellen Wert.
+ * `shout`: eingesetzte Werte in Grossbuchstaben (Szenen mit `shout: true`).
+ */
+export function interpolate(text: string, vars: Vars, shout = false): string {
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => {
+    if (!(name in vars)) return match;
+    const value = String(vars[name]);
+    return shout ? value.toLocaleUpperCase() : value;
+  });
+}
+
+/** Szenenbild: `imageReturn` statt `image`, sobald die Person zum Checkpoint zurückgekehrt ist. */
+export function sceneImage(
+  scene: { image?: string; imageReturn?: string },
+  vars: Vars,
+): string | undefined {
+  if (scene.imageReturn && Number(vars.returns) >= 1) return scene.imageReturn;
+  return scene.image;
 }
 
 /** Prüft eine Bedingung. Mehrere Einträge gelten als UND. */

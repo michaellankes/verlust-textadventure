@@ -1,5 +1,5 @@
 // Prüft story.json gegen den Bildordner public/img/:
-// jedes "image" (Szene und Textbaustein) existiert, jede Datei im Ordner kommt vor,
+// jedes "image" (Szene und Textbaustein) und "imageReturn" (Szene) existiert, jede Datei im Ordner kommt vor,
 // und das Titelbild (meta.titleImage) existiert.
 // Aufruf: npm run check:bilder
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -8,6 +8,7 @@ const story = JSON.parse(readFileSync("public/story.json", "utf8"));
 const used = new Set();
 for (const scene of story.scenes) {
   if (scene.image) used.add(scene.image);
+  if (scene.imageReturn) used.add(scene.imageReturn);
   for (const block of scene.text ?? []) if (block.image) used.add(block.image);
 }
 const files = new Set(readdirSync("public/img").map((f) => "img/" + f));

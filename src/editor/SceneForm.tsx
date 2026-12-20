@@ -147,9 +147,35 @@ export function SceneForm({
             }}
           />
         </label>
+        <label className="ed-label">
+          Bild nach Rückkehr zum Checkpoint (optional)
+          <ImagePicker
+            value={scene.imageReturn}
+            images={images}
+            onChange={(image) => {
+              const next = { ...scene };
+              if (image === undefined) delete next.imageReturn;
+              else next.imageReturn = image;
+              onChange(next);
+            }}
+          />
+        </label>
       </div>
 
       <div className="ed-row">
+        <label className="ed-check">
+          <input
+            type="checkbox"
+            checked={Boolean(scene.shout)}
+            onChange={(e) => {
+              const next = { ...scene };
+              if (e.target.checked) next.shout = true;
+              else delete next.shout;
+              onChange(next);
+            }}
+          />
+          Rufen (Variablen im Text gross)
+        </label>
         <label className="ed-check">
           <input
             type="checkbox"

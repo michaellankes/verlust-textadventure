@@ -42,6 +42,10 @@ export interface Scene {
   id: string;
   title?: string;
   image?: string;
+  /** Bild statt `image`, wenn die Person schon zum Checkpoint zurückgekehrt ist (returns >= 1). */
+  imageReturn?: string;
+  /** Gerufene Szene: eingesetzte Variablen im Text erscheinen in Grossbuchstaben. */
+  shout?: boolean;
   checkpoint?: boolean;
   promptAfter?: boolean;
   survey?: string;

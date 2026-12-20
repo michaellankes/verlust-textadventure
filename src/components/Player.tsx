@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Choice, Scene, Story, Vars, Version } from "../types";
-import { applyEffects, checkCondition, interpolate, resolveNext } from "../engine";
+import { applyEffects, checkCondition, interpolate, resolveNext, sceneImage } from "../engine";
 import { initLogging, logAnswers, logEvent, logPostAnswers } from "../logging";
 import {
   UI_DEFAULTS,
@@ -66,8 +66,10 @@ export function Player({
   // remember-Variablen überleben die Rückkehr zum Checkpoint:
   // nur so bleibt die erste Wahl die erste Wahl (siehe Formatregeln).
   const remembered = useRef<Vars>({});
-  // Survey, der gerade angezeigt wird (vor dem Inhalt der Szene).
+  // Survey, der gerade angezeigt wird (nach dem Text der Szene, vor dem Weitergehen).
   const [activeSurvey, setActiveSurvey] = useState<string | null>(null);
+  // Ziel und Variablenstand der Entscheidung, nach der der Survey kam.
+  const afterSurvey = useRef<{ target: string; vars: Vars } | null>(null);
   // Jeder Survey wird pro Person nur einmal beantwortet, auch nach Checkpoint-Rückkehr.
   const completedSurveys = useRef<Set<string>>(new Set());
 
@@ -108,16 +110,17 @@ export function Player({
     for (const id of [scene.id, ...targets]) {
       const s = scenesById.get(id);
       if (!s) continue;
-      files.push(s.image);
+      files.push(s.image, s.imageReturn);
       for (const block of s.text) files.push(block.image);
     }
     preloadImages(files);
   }, [scene, scenesById]);
 
-  // Wirksames Bild: das Szenenbild, überschrieben vom letzten sichtbaren Textbaustein mit Bild.
+  // Wirksames Bild: das Szenenbild (nach einer Rückkehr ggf. imageReturn),
+  // überschrieben vom letzten sichtbaren Textbaustein mit Bild.
   const effectiveImage = useMemo(() => {
     if (!scene) return image;
-    let result = scene.image ?? image;
+    let result = sceneImage(scene, vars) ?? image;
     for (const block of scene.text) {
       if (block.image && checkCondition(block.if, vars)) result = block.image;
     }
@@ -221,15 +224,6 @@ export function Player({
       setShowCheckpointToast(true);
       logEvent("checkpoint_set", target, { vars: varsAtEntry });
     }
-    if (
-      next.survey &&
-      story.meta.surveys[next.survey] &&
-      !completedSurveys.current.has(next.survey)
-    ) {
-      setActiveSurvey(next.survey);
-      setPhase("survey");
-      logEvent("survey_shown", target, { survey: next.survey, vars: varsAtEntry });
-    }
   }
 
   function handleChoice(choice: Choice) {
@@ -244,13 +238,32 @@ export function Player({
     setVars(nextVars);
     setImage(effectiveImage);
     logEvent("choice", scene.id, { label: choice.label, vars: nextVars });
-    if (version === "C" && scene.promptAfter) {
-      setPendingTarget(target);
-      setPhase("prompt");
-      logEvent("prompt_shown", scene.id, { vars: nextVars });
+    leaveScene(scene, target, nextVars, effectiveImage);
+  }
+
+  /**
+   * Nach der Entscheidung: erst der Survey der Szene (falls noch nicht beantwortet; der Text
+   * der Szene stand davor), dann in Version C die Prompt-Seite, sonst gleich die nächste Szene.
+   */
+  function leaveScene(from: Scene, target: string, nextVars: Vars, imageNow: string | null) {
+    if (
+      from.survey &&
+      story.meta.surveys[from.survey] &&
+      !completedSurveys.current.has(from.survey)
+    ) {
+      afterSurvey.current = { target, vars: nextVars };
+      setActiveSurvey(from.survey);
+      setPhase("survey");
+      logEvent("survey_shown", from.id, { survey: from.survey, vars: nextVars });
       return;
     }
-    goTo(target, nextVars, effectiveImage);
+    if (version === "C" && from.promptAfter) {
+      setPendingTarget(target);
+      setPhase("prompt");
+      logEvent("prompt_shown", from.id, { vars: nextVars });
+      return;
+    }
+    goTo(target, nextVars, imageNow);
   }
 
   /** Knopf auf dem Titelbildschirm: eigenes Ereignis, dann die erste Szene. */
@@ -407,7 +420,13 @@ export function Player({
             completedSurveys.current.add(surveyName);
             logAnswers(surveyName, values);
             setActiveSurvey(null);
-            setPhase("scene");
+            const after = afterSurvey.current;
+            afterSurvey.current = null;
+            if (after && scene) {
+              leaveScene(scene, after.target, after.vars, image);
+            } else {
+              setPhase("scene");
+            }
           }}
         />
         {varsPanel}
@@ -519,6 +538,7 @@ export function Player({
         <TextBlocks
           blocks={scene.text}
           vars={vars}
+          shout={!!scene.shout}
           onSetVariable={setVariable}
           onCommitInput={commitInput}
         />
@@ -567,7 +587,6 @@ function ConsentPage({
   onStart: () => void;
 }) {
   const [agreed, setAgreed] = useState(false);
-  const fullscreen = useFullscreen();
   const { meta } = story;
   return (
     <div className="page">
@@ -586,37 +605,9 @@ function ConsentPage({
         <button className="choice-button" disabled={!agreed} onClick={onStart}>
           {meta.ui.start}
         </button>
-        {fullscreen.available && !fullscreen.active && (
-          <button className="secondary-button" onClick={fullscreen.enter}>
-            {meta.ui.fullscreen ?? UI_DEFAULTS.fullscreen}
-          </button>
-        )}
       </div>
     </div>
   );
-}
-
-/**
- * Vollbild für das ganze Spiel (Esc beendet es wie gewohnt). Auf Geräten ohne Vollbild,
- * etwa dem iPhone, fehlt der Knopf. Wird nicht geloggt (kein Ereignis im Format).
- */
-function useFullscreen() {
-  const available =
-    typeof document !== "undefined" &&
-    !!document.fullscreenEnabled &&
-    typeof document.documentElement.requestFullscreen === "function";
-  const [active, setActive] = useState(() => !!document.fullscreenElement);
-  useEffect(() => {
-    const update = () => setActive(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", update);
-    return () => document.removeEventListener("fullscreenchange", update);
-  }, []);
-  const enter = () => {
-    void document.documentElement.requestFullscreen().catch(() => {
-      // Vom Browser abgelehnt: dann eben ohne Vollbild weiter.
-    });
-  };
-  return { available, active, enter };
 }
 
 function EndPage({

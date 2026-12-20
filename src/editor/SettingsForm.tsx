@@ -195,15 +195,6 @@ export function SettingsForm({
       </div>
       <div className="ed-row">
         <label className="ed-label ed-grow">
-          Vollbild-Knopf auf der ersten Seite
-          <input
-            className="ed-input"
-            value={meta.ui?.fullscreen ?? ""}
-            placeholder={UI_DEFAULTS.fullscreen}
-            onChange={(e) => setUi("fullscreen", e.target.value)}
-          />
-        </label>
-        <label className="ed-label ed-grow">
           Häkchen der Einwilligung
           <input
             className="ed-input"

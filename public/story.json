@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "South",
+    "startScene": "s00_before",
     "titleImage": "title/title_a_strasse_mit_schrift.png",
-    "startScene": "s01_road_1",
     "versionWeights": {
       "A": 30,
       "B": 30,
@@ -14,7 +14,7 @@
     "prompt": "You can go back to the warehouse, to the evening before you reached the river, and try again. You would walk that way once more. Or you can leave things as they are now, and go on. Either is fine.",
     "promptBack": "Go back to the warehouse",
     "promptContinue": "Go on",
-    "consentText": "TODO: consent text (study information, voluntary participation, anonymity, duration about 50 minutes, note that the story contains the death of an animal companion).",
+    "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. Please plan [30 to 45] minutes and play in one sitting, in a quiet place.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. Participation is not paid.\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored on servers in [the EU] and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers [in an open repository].\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. [Name, institution, e-mail address]. [Ethics statement according to the institution's procedure.]\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
     "debriefText": "TODO: debrief text, including the disclosure that the dog died on the first crossing regardless of which way was chosen.",
     "questionnaireUrl": "https://example.org/form",
     "doNotLog": [
@@ -323,7 +323,8 @@
       "continue": "Continue",
       "noCheckpoint": "No checkpoint yet",
       "returnTo": "Return to {checkpointLabel}",
-      "start": "Start"
+      "start": "Start",
+      "begin": "Begin your journey"
     }
   },
   "variables": {
@@ -349,10 +350,52 @@
     "washedPaw": "",
     "stayedAwake": "",
     "carried": "",
+    "drankFirst": "",
+    "searchedCounter": "",
+    "stationWay": "",
+    "approach": "",
+    "turnedAround": "",
+    "lookedBack": "",
+    "houseEntry": "",
+    "tookDrawing": "",
+    "openedCupboard": "",
+    "tookGlove": "",
+    "filledBottle": "",
+    "afterRoof": "",
+    "barnOrder": "",
+    "barnRest": "",
+    "barnThought": "",
+    "oats": "",
+    "tookShoe": "",
+    "petRoad": "",
+    "whCare": "",
     "firstPath": "",
     "returns": 0
   },
   "scenes": [
+    {
+      "id": "s00_before",
+      "title": "Before",
+      "text": [
+        {
+          "say": "It has been cold for a long time. The towns are empty, and the roads are quiet."
+        },
+        {
+          "say": " There are not many people left. Those who are left keep walking, and they keep away from each other."
+        },
+        {
+          "say": "\n\nYou eat what you find. You sleep where it is dry. Every morning you get up and go a little further south."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Walk",
+          "effects": {},
+          "next": "s01_road_1"
+        }
+      ],
+      "image": "img/01_road_1_allein.png"
+    },
     {
       "id": "s01_road_1",
       "title": "The road, morning",
@@ -395,13 +438,16 @@
         {
           "label": "Drink now",
           "effects": {
-            "water": -1
+            "water": -1,
+            "drankFirst": "yes"
           },
           "next": "s01_road_3"
         },
         {
           "label": "Not yet",
-          "effects": {},
+          "effects": {
+            "drankFirst": "no"
+          },
           "next": "s01_road_3"
         }
       ],
@@ -413,11 +459,15 @@
       "text": [
         {
           "if": {
-            "water": {
-              "lte": 0
-            }
+            "drankFirst": "yes"
           },
-          "say": "You drink. The bottle is empty now. "
+          "say": "You drink. The water is so cold that it hurts your teeth. For a while your head is clear and your legs are lighter. The bottle is empty now. "
+        },
+        {
+          "if": {
+            "drankFirst": "no"
+          },
+          "say": "You put the bottle back. You have come this far because you do not take things when you want them. You take them when you need them. "
         },
         {
           "say": "There is a map on the seat of the first car. Someone left it open."
@@ -447,7 +497,10 @@
           "say": "Someone has drawn a circle around a town on the coast. It is not the one you are going to. Between here and the coast there is a blue line, and one bridge."
         },
         {
-          "say": " You fold the map and put it back on the seat."
+          "say": " Along the road there are small crosses in pencil: a petrol station, a farm, the bridge. Places where there was something to find, once."
+        },
+        {
+          "say": " You tear out the strip with the road on it and put it in your coat."
         }
       ],
       "choices": [
@@ -463,7 +516,13 @@
       "title": "The suitcase",
       "text": [
         {
-          "say": "A suitcase lies in the ditch. It is closed. There is frost on the handle."
+          "if": {
+            "lookedMap": ""
+          },
+          "say": "You leave the map where it is. You know where south is, and a map is full of other places. "
+        },
+        {
+          "say": "When you look up from the car you see something dark in the ditch on the other side of the road. It is a suitcase. It is closed. There is frost on the handle."
         }
       ],
       "choices": [
@@ -487,7 +546,10 @@
       "title": "Inside",
       "text": [
         {
-          "say": "Clothes, folded. A toothbrush in a plastic bag. Nothing to eat. You close it again."
+          "say": "The lock is stiff with cold. Clothes, folded. A toothbrush in a plastic bag. Between two jumpers there is half a packet of biscuits, soft with damp."
+        },
+        {
+          "say": " You eat two and put the rest in your coat. It is not much. It will carry you through the afternoon. You close the suitcase again."
         }
       ],
       "choices": [
@@ -502,6 +564,12 @@
       "id": "s01_road_5",
       "title": "The sign",
       "text": [
+        {
+          "if": {
+            "lookedCase": ""
+          },
+          "say": "You do not open it. Someone packed that suitcase with care and carried it this far. You do not want to know what they thought they would need. "
+        },
         {
           "say": "Where a field path leaves the road, there is a road sign. Someone has taped a sheet of paper over it. The rain has washed out the writing."
         },
@@ -531,6 +599,9 @@
       "text": [
         {
           "say": "The arrow points down the field path, toward the roofs of a village. The number could be a date, or a count of something. You read the first word and stop."
+        },
+        {
+          "say": " Whoever wrote this wanted people to come. That was a long time ago. No smoke stands over the roofs, and there are no tracks on the path. You stay on the road."
         }
       ],
       "choices": [
@@ -545,6 +616,12 @@
       "id": "s01_road_6",
       "title": "South",
       "text": [
+        {
+          "if": {
+            "lookedSign": ""
+          },
+          "say": "You do not go closer. A sign is somebody else's plan, and you have your own. "
+        },
         {
           "say": "The road goes on south. Somewhere ahead there is a river, and after the river the coast. You have heard that there are still people at the coast. You do not know if it is true."
         },
@@ -566,7 +643,16 @@
       "title": "The petrol station",
       "text": [
         {
-          "say": "Before noon you reach a petrol station. The pumps stand under a flat roof. The shop door hangs open."
+          "say": "Before noon you reach a petrol station."
+        },
+        {
+          "if": {
+            "lookedMap": "yes"
+          },
+          "say": " It is the first cross on your strip of map."
+        },
+        {
+          "say": " The pumps stand under a flat roof. The shop door hangs open."
         },
         {
           "say": " Inside, the shelves have been pushed over. Someone was here before you, and looked for the same things."
@@ -574,8 +660,17 @@
       ],
       "choices": [
         {
-          "label": "Go in",
-          "effects": {},
+          "label": "Go straight in",
+          "effects": {
+            "stationWay": "front"
+          },
+          "next": "s02_station_2"
+        },
+        {
+          "label": "Walk around the building first",
+          "effects": {
+            "stationWay": "back"
+          },
           "next": "s02_station_2"
         }
       ],
@@ -585,6 +680,18 @@
       "id": "s02_station_2",
       "title": "The shop",
       "text": [
+        {
+          "if": {
+            "stationWay": "front"
+          },
+          "say": "You have not seen a person or an animal all day. You walk straight in. "
+        },
+        {
+          "if": {
+            "stationWay": "back"
+          },
+          "say": "You walk once around the building. Better to look first than to be sorry. The back door is locked, and the snow in front of it is untouched. You go in through the front. "
+        },
         {
           "say": "A newspaper lies on the counter. The front page shows a road full of cars, all pointing the same way."
         },
@@ -596,7 +703,8 @@
         {
           "label": "Search behind the counter",
           "effects": {
-            "water": 1
+            "water": 1,
+            "searchedCounter": "yes"
           },
           "next": "s02_station_3"
         },
@@ -629,6 +737,12 @@
       "title": "The bowl",
       "text": [
         {
+          "if": {
+            "searchedCounter": ""
+          },
+          "say": "You do not search. Others have, more than once, and your fingers are cold enough. "
+        },
+        {
           "say": "By the door there is a bowl on the floor, the kind you put down for a dog. It is empty. There is no dog."
         },
         {
@@ -649,7 +763,7 @@
       "title": "The bus",
       "text": [
         {
-          "say": "A bus stands across the road. The front door is open. Snow has blown in over the first step."
+          "say": "You walk for another hour, maybe more. The snow gets thicker. Then a bus stands across the road. The front door is open. Snow has blown in over the first step."
         },
         {
           "say": " You want to get out of the wind for a moment."
@@ -711,8 +825,17 @@
       ],
       "choices": [
         {
-          "label": "Open the rucksack",
-          "effects": {},
+          "label": "Hold out your hand to him first",
+          "effects": {
+            "approach": "hand"
+          },
+          "next": "s03_bus_4"
+        },
+        {
+          "label": "Reach for the rucksack",
+          "effects": {
+            "approach": "bag"
+          },
           "next": "s03_bus_4"
         }
       ]
@@ -721,6 +844,18 @@
       "id": "s03_bus_4",
       "title": "One tin",
       "text": [
+        {
+          "if": {
+            "approach": "hand"
+          },
+          "say": "You hold out the back of your hand and wait. He smells it for a long time. Then he takes his nose off the rucksack. "
+        },
+        {
+          "if": {
+            "approach": "bag"
+          },
+          "say": "You reach for the rucksack slowly, where he can see your hand. He keeps his nose on it until you have it open. "
+        },
         {
           "say": "Inside there is one tin of food and a photograph. The tin is whole."
         },
@@ -889,19 +1024,25 @@
     },
     {
       "id": "s03_bus_8b",
-      "title": "A hundred steps",
+      "title": "Fifty steps",
       "text": [
         {
-          "say": "You climb out and walk. After fifty steps you hear something behind you. You do not turn around. After a hundred steps he is there, a little way behind you."
-        },
-        {
-          "say": "\n\n{dogName} does not look at you."
+          "say": "You climb out and walk. He does not move. After fifty steps you hear something behind you."
         }
       ],
       "choices": [
         {
-          "label": "Walk on",
-          "effects": {},
+          "label": "Turn around",
+          "effects": {
+            "turnedAround": "yes"
+          },
+          "next": "s03_road_1"
+        },
+        {
+          "label": "Keep walking",
+          "effects": {
+            "turnedAround": "no"
+          },
           "next": "s03_road_1"
         }
       ],
@@ -912,12 +1053,24 @@
       "title": "The afternoon",
       "text": [
         {
+          "if": {
+            "turnedAround": "yes"
+          },
+          "say": "You turn around. He has stopped in the road, thin against the snow, and waits to see what you do. You walk on, and so does he. "
+        },
+        {
+          "if": {
+            "turnedAround": "no"
+          },
+          "say": "You do not turn around. After a hundred steps he is there, a little way behind you. "
+        },
+        {
           "say": "You walk through the afternoon. He stays a few steps behind you. When you stop, he stops. When you look back, he looks at the ground."
         }
       ],
       "choices": [
         {
-          "label": "Call him",
+          "label": "Call {dogName}",
           "effects": {},
           "next": "s03_road_2a"
         },
@@ -962,6 +1115,13 @@
       ],
       "choices": [
         {
+          "label": "Look back at him",
+          "effects": {
+            "lookedBack": "yes"
+          },
+          "next": "s04_house_1"
+        },
+        {
           "label": "Walk on",
           "effects": {},
           "next": "s04_house_1"
@@ -974,16 +1134,31 @@
       "title": "The house, evening",
       "text": [
         {
+          "if": {
+            "lookedBack": "yes"
+          },
+          "say": "You look back. He is looking at you, and this time he does not look at the ground. "
+        },
+        {
           "say": "By late afternoon the snow is thicker and you cannot see the road ahead. There is a house at the edge of a village. The front door is open."
         },
         {
-          "say": " {dogName} goes to the door before you do. He stops there and waits, as if someone would come. Nobody comes. Then he goes in."
+          "say": " {dogName} goes to the door before you do. He stops there and waits, as if someone would come. Nobody comes."
         }
       ],
       "choices": [
         {
-          "label": "Go in",
-          "effects": {},
+          "label": "Let him go in first",
+          "effects": {
+            "houseEntry": "dog"
+          },
+          "next": "s04_house_2"
+        },
+        {
+          "label": "Go in with him",
+          "effects": {
+            "houseEntry": "both"
+          },
           "next": "s04_house_2"
         }
       ],
@@ -994,6 +1169,18 @@
       "title": "Inside",
       "text": [
         {
+          "if": {
+            "houseEntry": "dog"
+          },
+          "say": "He goes in, and you follow him. "
+        },
+        {
+          "if": {
+            "houseEntry": "both"
+          },
+          "say": "You step up beside him, and you go in together. "
+        },
+        {
           "say": "Inside it is cold but dry. In the bedroom the bed is made. On the kitchen wall hangs a calendar. The days are crossed out, one by one, up to a Thursday."
         },
         {
@@ -1002,7 +1189,7 @@
       ],
       "choices": [
         {
-          "label": "Look closer",
+          "label": "Look at the calendar",
           "effects": {},
           "next": "s04_house_2b"
         },
@@ -1019,16 +1206,25 @@
       "title": "The kitchen",
       "text": [
         {
-          "say": "After the Thursday the squares are empty. On the fridge there is a child's drawing, held by a magnet: a house, a sun, three figures."
+          "say": "After the Thursday the squares are empty. Nobody crossed out the Friday. Maybe they left that morning and meant to come back. Maybe they stopped counting."
         },
         {
-          "say": " You leave it where it is."
+          "say": " On the fridge there is a child's drawing, held by a magnet: a house, a sun, three figures."
         }
       ],
       "choices": [
         {
-          "label": "Go to the stove",
-          "effects": {},
+          "label": "Take the drawing with you",
+          "effects": {
+            "tookDrawing": "yes"
+          },
+          "next": "s04_house_3"
+        },
+        {
+          "label": "Leave it where it is",
+          "effects": {
+            "tookDrawing": "no"
+          },
           "next": "s04_house_3"
         }
       ],
@@ -1038,6 +1234,18 @@
       "id": "s04_house_3",
       "title": "The stove",
       "text": [
+        {
+          "if": {
+            "tookDrawing": "yes"
+          },
+          "say": "You fold the drawing once and put it in your bag. It weighs nothing. "
+        },
+        {
+          "if": {
+            "tookDrawing": "no"
+          },
+          "say": "You leave the drawing where it is. It belongs to this fridge and this house. "
+        },
         {
           "say": "The ash in the stove is cold, but it is not old. Someone made a fire here not long ago."
         },
@@ -1049,7 +1257,16 @@
         {
           "label": "Open the cupboard",
           "effects": {
-            "food": 2
+            "food": 2,
+            "openedCupboard": "yes"
+          },
+          "next": "s04_house_4"
+        },
+        {
+          "label": "Leave the cupboard closed",
+          "effects": {
+            "food": 2,
+            "openedCupboard": "no"
           },
           "next": "s04_house_4"
         }
@@ -1060,6 +1277,12 @@
       "id": "s04_house_4",
       "title": "Two tins",
       "text": [
+        {
+          "if": {
+            "openedCupboard": "no"
+          },
+          "say": "You have looked into enough empty cupboards. You turn back to the stove. Behind you he gets a claw behind the edge of the door and pulls it open himself. "
+        },
         {
           "say": "Two tins. You would have walked past them."
         },
@@ -1131,13 +1354,22 @@
           "say": " You do not need a glove."
         },
         {
-          "say": "\n\n{dogName} looks at you until you pick it up."
+          "say": "\n\n{dogName} looks at you."
         }
       ],
       "choices": [
         {
           "label": "Take the glove",
-          "effects": {},
+          "effects": {
+            "tookGlove": "yes"
+          },
+          "next": "s04_house_6"
+        },
+        {
+          "label": "Leave it on the floor",
+          "effects": {
+            "tookGlove": "no"
+          },
           "next": "s04_house_6"
         }
       ],
@@ -1148,7 +1380,19 @@
       "title": "Night",
       "text": [
         {
-          "say": "It is night. The bed is made, and it is not yours."
+          "if": {
+            "tookGlove": "yes"
+          },
+          "say": "You pick it up. It is a child's glove, stiff with old spit. He watches until it is in your pocket. "
+        },
+        {
+          "if": {
+            "tookGlove": "no"
+          },
+          "say": "You leave it on the floor. It is a child's glove, stiff with old spit. He lies down next to it and puts his nose on it. "
+        },
+        {
+          "say": "It is night. You have not slept in a house for a long time. In the bedroom there is a bed with a blanket, but the room is cold. By the stove the floor is hard, and warm."
         },
         {
           "say": "\n\n{dogName} waits to see where you go."
@@ -1173,7 +1417,7 @@
       "title": "The bed",
       "text": [
         {
-          "say": "You lie down on top of the blanket with your coat on."
+          "say": "You lie down on top of the blanket with your coat on. It is soft, and you can see your breath."
         },
         {
           "if": {
@@ -1253,6 +1497,12 @@
         },
         {
           "say": " He runs. You have not seen him run before. He runs in a wide circle, falls over his own front legs, gets up and runs the other way."
+        },
+        {
+          "if": {
+            "tookGlove": "no"
+          },
+          "say": " He has carried the glove out with him. He drops it in front of your feet, and this time you pick it up."
         }
       ],
       "choices": [
@@ -1333,7 +1583,15 @@
         {
           "label": "Fill your bottle",
           "effects": {
-            "water": 1
+            "water": 1,
+            "filledBottle": "yes"
+          },
+          "next": "s05_estate_4"
+        },
+        {
+          "label": "Do not trust the water",
+          "effects": {
+            "filledBottle": "no"
           },
           "next": "s05_estate_4"
         }
@@ -1345,13 +1603,47 @@
       "title": "Footprints",
       "text": [
         {
-          "say": "The water is clean enough. While the bottle fills you see footprints under the roof, half covered by snow. There are two sizes, and one of them is small."
+          "if": {
+            "filledBottle": "yes"
+          },
+          "say": "He has drunk from it, and he is still standing. The water is clean enough. While the bottle fills you see footprints under the roof, half covered by snow."
         },
         {
-          "say": " They lead back to the road and on, the way you are going."
+          "if": {
+            "filledBottle": "no"
+          },
+          "say": "You do not know this water. You leave your bottle as it is and wait until he has finished. Then you see footprints under the roof, half covered by snow."
+        },
+        {
+          "say": " There are two sizes, and one of them is small. They lead back to the road and on, the way you are going."
         },
         {
           "say": "\n\n{dogName} sniffs at the small ones for a long time."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Look at the footprints",
+          "effects": {},
+          "next": "s05_estate_4b"
+        },
+        {
+          "label": "Walk on",
+          "effects": {},
+          "next": "s05_estate_5"
+        }
+      ],
+      "image": "img/05_estate_4_spuren.png"
+    },
+    {
+      "id": "s05_estate_4b",
+      "title": "Two sizes",
+      "text": [
+        {
+          "say": "You crouch down next to him. The large prints are from boots like yours. The small ones are from a child. They walked side by side, and they were not running."
+        },
+        {
+          "say": " The edges are soft. A day old, perhaps two. You look down the road for a while before you get up."
         }
       ],
       "choices": [
@@ -1360,8 +1652,7 @@
           "effects": {},
           "next": "s05_estate_5"
         }
-      ],
-      "image": "img/05_estate_4_spuren.png"
+      ]
     },
     {
       "id": "s05_estate_5",
@@ -1383,7 +1674,7 @@
           "next": "s05_estate_6a"
         },
         {
-          "label": "Call him again and walk on",
+          "label": "Call {dogName} again and walk on",
           "effects": {},
           "next": "s05_estate_6b"
         }
@@ -1395,10 +1686,13 @@
       "title": "The hall",
       "text": [
         {
-          "say": "The hall smells of something you do not want to name. One door on the left is closed. You stand in front of it. Then you go back out."
+          "say": "The hall smells of something you do not want to name. One door on the left is closed. You try the handle. It is locked, from the inside."
         },
         {
-          "say": "\n\n{dogName} is where you left him. He has stopped growling."
+          "say": " Whoever is in that room has been there a long time. You go back out."
+        },
+        {
+          "say": "\n\n{dogName} is where you left him. He has stopped growling. He was not asking you to go in. He was telling you what was there."
         }
       ],
       "choices": [
@@ -1438,10 +1732,15 @@
           "say": "Between the estate and the next town the road is open and the wind is hard. He walks on the side away from the wind, close to you. Every few minutes he runs ahead, digs at something under the snow and waits for you to catch up."
         },
         {
-          "say": "\n\nOnce {dogName} brings you a stick. He carries it a long way and then forgets it."
+          "say": "\n\nOnce {dogName} brings you a stick and drops it in front of your feet."
         }
       ],
       "choices": [
+        {
+          "label": "Throw the stick",
+          "effects": {},
+          "next": "s05_stick_1"
+        },
         {
           "label": "Walk on",
           "effects": {},
@@ -1451,27 +1750,65 @@
       "image": "img/road_walk_3_voraus.png"
     },
     {
-      "id": "s06_market_1",
-      "title": "The supermarket",
+      "id": "s05_stick_1",
+      "title": "The stick",
       "text": [
         {
-          "say": "At noon you reach a supermarket. The roof has come down in the middle. Behind the fallen part you can see shelves, and there are still things on them. Your bag is light."
-        },
-        {
-          "say": "\n\n{dogName} stops at the entrance. He walks up and down in front of it and will not go in."
+          "say": "You throw it into the white. He is after it before it lands, and he brings it back with snow on his nose."
         }
       ],
       "choices": [
         {
-          "label": "Go in",
+          "label": "Throw it again",
+          "effects": {},
+          "next": "s05_stick_2"
+        },
+        {
+          "label": "Walk on",
+          "effects": {},
+          "next": "s06_market_1"
+        }
+      ]
+    },
+    {
+      "id": "s05_stick_2",
+      "title": "Again",
+      "text": [
+        {
+          "say": "You throw it further. He brings it back and holds on to it for a moment, so that you have to pull. Then he carries it beside you for a long way, and forgets it."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Walk on",
+          "effects": {},
+          "next": "s06_market_1"
+        }
+      ]
+    },
+    {
+      "id": "s06_market_1",
+      "title": "The supermarket",
+      "text": [
+        {
+          "say": "At noon you see a supermarket from the road, a low building with a car park. The roof sags in the middle. Behind the glass doors you can see shelves, and there are still things on them. Your bag is light."
+        },
+        {
+          "say": "\n\n{dogName} stops at the edge of the car park and barks. You have not heard him bark before. The closer you go to the doors, the more he barks."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go to the doors",
           "effects": {
             "wentIn": "yes",
-            "food": 2
+            "myInjury": 1,
+            "dogInjury": 2
           },
           "next": "s06_market_2"
         },
         {
-          "label": "Walk on",
+          "label": "Listen to him and walk past",
           "effects": {
             "wentIn": "no",
             "dogInjury": 1
@@ -1483,56 +1820,53 @@
     },
     {
       "id": "s06_market_2",
-      "title": "The shelves",
+      "title": "The doors",
       "text": [
         {
-          "say": "You climb over the roof beams. On the third shelf you find two tins and put them in your bag."
+          "say": "You tell him to be quiet, and he is not. The glass doors are stuck. You put your shoulder against one of them and push. It moves a hand's width."
         },
         {
-          "say": " Behind you {dogName} barks, again and again. You have not heard him bark before."
+          "say": " Above you something answers, a long crack that runs through the whole roof."
         }
       ],
       "choices": [
         {
-          "label": "Go back out",
-          "effects": {
-            "myInjury": 1
-          },
+          "label": "Run",
+          "effects": {},
           "next": "s06_market_3"
         }
-      ]
+      ],
+      "image": "img/06_market_2_tuer.png"
     },
     {
       "id": "s06_market_3",
-      "title": "The floor",
+      "title": "The roof",
       "text": [
         {
-          "say": "You turn around, and the floor gives way. You drop into the cellar up to your hips. Something sharp goes into your hand."
+          "say": "You run. Behind you the roof comes down, all of it, and the front of the building bursts out over the car park. Glass hits your back and your raised hand."
         },
         {
-          "say": " You call: \"{dogName}!\" He barks from the door. He comes as far as the first beam and no further."
+          "say": " Then it is quiet, and the air is full of dust and snow. You are lying on the ground. {dogName} is standing over you."
         }
       ],
       "choices": [
         {
-          "label": "Pull yourself out",
-          "effects": {
-            "dogInjury": 2
-          },
+          "label": "Get up",
+          "effects": {},
           "next": "s06_market_4"
         }
       ],
-      "image": "img/06_market_2_innen.png"
+      "image": "img/06_market_3_einsturz.png"
     },
     {
       "id": "s06_market_4",
       "title": "Blood on the snow",
       "text": [
         {
-          "say": "It takes a long time. When you are back at the entrance he is all over you, pushing his head into your coat."
+          "say": "Your hand is cut, not deeply. He is all over you, pushing his head into your coat."
         },
         {
-          "say": " Then you see blood on the snow. It is not yours. He has cut his front paw on the glass by the door."
+          "say": " Then you see blood on the snow that is not yours. He came to you through the glass, and he has cut his front paw."
         }
       ],
       "choices": [
@@ -1542,17 +1876,20 @@
           "next": "s06_market_6"
         }
       ],
-      "image": "img/06_market_3_pfote.png"
+      "image": "img/06_market_4_pfote.png"
     },
     {
       "id": "s06_market_5",
       "title": "The car park",
       "text": [
         {
-          "say": "You look at the roof for a while, and then you walk on. {dogName} comes at once, as if he had been waiting for you to decide. Behind you something inside the building gives way with a long crack."
+          "say": "You look at the shelves once more, and then you turn away. {dogName} stops barking at once and comes to your side."
         },
         {
-          "say": " On the car park there is glass under the snow. He stops and lifts his front paw. There is blood on it."
+          "say": " You are halfway across the car park when the roof comes down behind you, all of it, with a long crack. Glass flies out over the snow, as far as where you are."
+        },
+        {
+          "say": " When the dust settles he is holding up his front paw. There is blood on it."
         }
       ],
       "choices": [
@@ -1562,7 +1899,7 @@
           "next": "s06_market_6"
         }
       ],
-      "image": "img/06_market_3_pfote.png"
+      "image": "img/06_market_3_einsturz.png"
     },
     {
       "id": "s06_market_6",
@@ -1599,7 +1936,7 @@
           "next": "s06_market_7b"
         }
       ],
-      "image": "img/06_market_3_pfote.png"
+      "image": "img/06_market_4_pfote.png"
     },
     {
       "id": "s06_market_7a",
@@ -1625,7 +1962,7 @@
           "next": "s06_market_8"
         }
       ],
-      "image": "img/06_market_4_verbinden.png"
+      "image": "img/06_market_5_verbinden.png"
     },
     {
       "id": "s06_market_7b",
@@ -1654,26 +1991,44 @@
           "next": "s06_market_8"
         }
       ],
-      "image": "img/06_market_4b_lecken.png"
+      "image": "img/06_market_5b_lecken.png"
     },
     {
       "id": "s06_market_8",
-      "title": "The empty shelf",
+      "title": "What is left",
       "text": [
         {
           "if": {
             "wentIn": "yes"
           },
-          "say": "He had known about the floor. You do not know how. "
+          "say": "He had known about the roof. You do not know how. One step further inside, and you would be under it now. "
         },
         {
           "if": {
             "wentIn": "no"
           },
-          "say": "He would not go near that building. You think about the sound it made. "
+          "say": "He had known about the roof. You do not know how. You think about the shelves, and how close you came to going in. "
         },
         {
-          "say": "Through the front window you can see one shelf near the door. It is empty in a different way from the others. Someone has cleared it tidily, row by row."
+          "say": "Where the supermarket was there is a heap of beams and snow."
+        },
+        {
+          "if": {
+            "dogNature": "growls, low and tired"
+          },
+          "say": " He growls at it once, low."
+        },
+        {
+          "if": {
+            "dogNature": "only watches you"
+          },
+          "say": " He watches it until the dust has settled."
+        },
+        {
+          "if": {
+            "dogNature": "moves his tail, once"
+          },
+          "say": " When you look at him, his tail moves once."
         },
         {
           "say": "\n\n{dogName} is already on the road, waiting."
@@ -1681,17 +2036,38 @@
       ],
       "choices": [
         {
-          "label": "Walk on",
-          "effects": {},
+          "label": "Stroke {dogName}'s head",
+          "effects": {
+            "afterRoof": "stroke"
+          },
+          "next": "s07_barn_1"
+        },
+        {
+          "label": "Look at him, and walk",
+          "effects": {
+            "afterRoof": "look"
+          },
           "next": "s07_barn_1"
         }
       ],
-      "image": "img/06_market_5_fenster.png"
+      "image": "img/06_market_6_ruine.png"
     },
     {
       "id": "s07_barn_1",
       "title": "The farm",
       "text": [
+        {
+          "if": {
+            "afterRoof": "stroke"
+          },
+          "say": "You put your hand on his head and leave it there for a moment. He lets you. "
+        },
+        {
+          "if": {
+            "afterRoof": "look"
+          },
+          "say": "You look at him for a moment, and he looks back. Then you both walk. "
+        },
         {
           "if": {
             "clothFor": "dog"
@@ -1705,13 +2081,38 @@
           "say": "He walks on three legs now, and you walk slowly."
         },
         {
-          "say": " By dusk you have not come far. Away from the road there is a farm. The house has burned down to its walls. The barn is still standing."
+          "say": " By dusk you have not come far. Away from the road there is a farm."
+        },
+        {
+          "if": {
+            "lookedMap": "yes"
+          },
+          "say": " It has a cross on your strip of map."
+        },
+        {
+          "say": " The house has burned down to its walls. The barn is still standing."
         }
       ],
       "choices": [
         {
-          "label": "Go to the barn",
-          "effects": {},
+          "label": "Go ahead of him",
+          "effects": {
+            "barnOrder": "me"
+          },
+          "next": "s07_barn_2"
+        },
+        {
+          "label": "Let him go first",
+          "effects": {
+            "barnOrder": "dog"
+          },
+          "next": "s07_barn_2"
+        },
+        {
+          "label": "Go side by side",
+          "effects": {
+            "barnOrder": "both"
+          },
           "next": "s07_barn_2"
         }
       ],
@@ -1722,10 +2123,46 @@
       "title": "The barn",
       "text": [
         {
+          "if": {
+            "barnOrder": "me"
+          },
+          "say": "You go ahead and tread the snow flat, so that he does not have to break it with his paw. "
+        },
+        {
+          "if": {
+            "barnOrder": "dog"
+          },
+          "say": "He goes ahead, limping, and does not let you pass. "
+        },
+        {
+          "if": {
+            "barnOrder": "both"
+          },
+          "say": "You walk side by side, at his speed. "
+        },
+        {
           "say": "The barn is full of hay. It is dry, and warmer than outside. Chains hang at the feeding trough, with nothing on them. A radio hangs from a nail."
         },
         {
           "say": "\n\n{dogName} smells the hay and sneezes."
+        },
+        {
+          "if": {
+            "dogNature": "growls, low and tired"
+          },
+          "say": " He growls once at the chains."
+        },
+        {
+          "if": {
+            "dogNature": "only watches you"
+          },
+          "say": " He watches the chains until they hang still."
+        },
+        {
+          "if": {
+            "dogNature": "moves his tail, once"
+          },
+          "say": " His tail moves, once."
         }
       ],
       "choices": [
@@ -1752,8 +2189,17 @@
       ],
       "choices": [
         {
+          "label": "Sit in the barn door for a while",
+          "effects": {
+            "barnRest": "door"
+          },
+          "next": "s07_barn_3"
+        },
+        {
           "label": "Make a place to sleep",
-          "effects": {},
+          "effects": {
+            "barnRest": "sleep"
+          },
           "next": "s07_barn_3"
         }
       ]
@@ -1763,16 +2209,43 @@
       "title": "Two hollows",
       "text": [
         {
+          "if": {
+            "barnRest": "door"
+          },
+          "say": "You are not ready to sleep. You sit in the barn door and look at the white field until the roof has stopped coming down in your head. Then you go back in. "
+        },
+        {
+          "if": {
+            "sharedFood": "all"
+          },
+          "say": "Your stomach is loud in the quiet barn. He hears it and puts his chin on your arm. "
+        },
+        {
+          "if": {
+            "sharedFood": "none"
+          },
+          "say": "You open one of the tins from the kitchen and eat it cold. He does not look at it this time. He looks at the door. "
+        },
+        {
           "say": "{dogName} turns three times in the hay and digs himself a hollow. Next to it there is another hollow, already pressed into the hay. It is small. The hay in it has not turned grey yet."
         },
         {
-          "say": " You lie down between the two."
+          "say": " You lie down between the two and think about the roof."
         }
       ],
       "choices": [
         {
-          "label": "Sleep",
-          "effects": {},
+          "label": "You owe him your life",
+          "effects": {
+            "barnThought": "dog"
+          },
+          "next": "s07_barn_4"
+        },
+        {
+          "label": "You would have managed",
+          "effects": {
+            "barnThought": "luck"
+          },
           "next": "s07_barn_4"
         }
       ]
@@ -1781,6 +2254,18 @@
       "id": "s07_barn_4",
       "title": "In the night",
       "text": [
+        {
+          "if": {
+            "barnThought": "dog"
+          },
+          "say": "Before you fall asleep you move closer to him, until you can feel him breathe. "
+        },
+        {
+          "if": {
+            "barnThought": "luck"
+          },
+          "say": "You would have seen the roof yourself, you think, and you stay where you are. He moves closer in his sleep anyway. "
+        },
         {
           "say": "You wake in the night because he is moving. He gets up, lies down, gets up again. When you touch his paw it is hot and thick."
         },
@@ -1941,21 +2426,51 @@
       ],
       "choices": [
         {
-          "label": "Walk on",
+          "label": "Give him the last handful",
           "effects": {
-            "food": 1
+            "food": 1,
+            "oats": "dog"
+          },
+          "next": "s07_road_1"
+        },
+        {
+          "label": "Eat the last handful yourself",
+          "effects": {
+            "food": 1,
+            "oats": "me"
           },
           "next": "s07_road_1"
         }
       ],
-      "image": "img/07_barn_inside_2_abend.png"
+      "image": "img/07_barn_inside_4_morgen.png"
     },
     {
       "id": "s07_road_1",
       "title": "Before noon",
       "text": [
         {
-          "say": "Before noon you stop and drink. He sits down in front of you and watches the bottle."
+          "if": {
+            "oats": "dog"
+          },
+          "say": "He takes the last handful from your palm, carefully, with his lips. "
+        },
+        {
+          "if": {
+            "oats": "me"
+          },
+          "say": "You eat the last handful yourself. He licks the inside of the box. "
+        },
+        {
+          "say": "You walk. Before noon you stop and drink."
+        },
+        {
+          "if": {
+            "washedPaw": "yes"
+          },
+          "say": " The bottle is light. Most of it went over his paw last night."
+        },
+        {
+          "say": " He sits down in front of you and watches the bottle."
         }
       ],
       "choices": [
@@ -1998,6 +2513,12 @@
       "text": [
         {
           "say": "You put the bottle away. He bites at the snow and swallows, and bites again."
+        },
+        {
+          "if": {
+            "washedPaw": "yes"
+          },
+          "say": " After a while you do the same."
         }
       ],
       "choices": [
@@ -2137,8 +2658,17 @@
       ],
       "choices": [
         {
-          "label": "Walk on",
-          "effects": {},
+          "label": "Take the shoe with you",
+          "effects": {
+            "tookShoe": "yes"
+          },
+          "next": "s08_road_1"
+        },
+        {
+          "label": "Leave it",
+          "effects": {
+            "tookShoe": "no"
+          },
           "next": "s08_road_1"
         }
       ]
@@ -2148,6 +2678,18 @@
       "title": "The afternoon",
       "text": [
         {
+          "if": {
+            "tookShoe": "yes"
+          },
+          "say": "The shoe is in your bag now. It is small enough to fit in one hand. "
+        },
+        {
+          "if": {
+            "tookShoe": "no"
+          },
+          "say": "You leave the shoe by the ash. He looks back at it once. "
+        },
+        {
           "say": "In the afternoon the snow stops for an hour. He does not walk behind you any more. He walks beside you, and when your hand hangs down, his head is under it."
         },
         {
@@ -2155,6 +2697,13 @@
         }
       ],
       "choices": [
+        {
+          "label": "Stroke {dogName}'s head",
+          "effects": {
+            "petRoad": "yes"
+          },
+          "next": "s09_wh_1"
+        },
         {
           "label": "Walk on",
           "effects": {},
@@ -2167,6 +2716,12 @@
       "id": "s09_wh_1",
       "title": "The warehouse, evening",
       "text": [
+        {
+          "if": {
+            "petRoad": "yes"
+          },
+          "say": "You move your fingers behind his ears. He leans into your hand and keeps walking. "
+        },
         {
           "say": "By evening you are shaking with cold. There is a warehouse by the road, a long empty hall. Inside it is dry."
         },
@@ -2221,8 +2776,24 @@
       ],
       "choices": [
         {
-          "label": "Go on",
-          "effects": {},
+          "label": "Look at his paw",
+          "effects": {
+            "whCare": "paw"
+          },
+          "next": "s09_wh_3"
+        },
+        {
+          "label": "Scratch {dogName} behind the ears",
+          "effects": {
+            "whCare": "ears"
+          },
+          "next": "s09_wh_3"
+        },
+        {
+          "label": "Sit and watch the fire",
+          "effects": {
+            "whCare": "fire"
+          },
           "next": "s09_wh_3"
         }
       ],
@@ -2232,6 +2803,36 @@
       "id": "s09_wh_3",
       "title": "The last days",
       "text": [
+        {
+          "if": {
+            "whCare": "paw"
+          },
+          "say": "You take his paw and turn it to the fire. He lets you look. "
+        },
+        {
+          "if": {
+            "clothFor": "dog"
+          },
+          "say": "Under the cloth the cut has closed at the edges. "
+        },
+        {
+          "if": {
+            "clothFor": "me"
+          },
+          "say": "His cut is still open. It heals more slowly than your hand would have. "
+        },
+        {
+          "if": {
+            "whCare": "ears"
+          },
+          "say": "You scratch him behind the ears. His eyes close halfway. "
+        },
+        {
+          "if": {
+            "whCare": "fire"
+          },
+          "say": "You watch the fire, and he watches you. "
+        },
         {
           "if": {
             "sharedFood": "shared"
@@ -2279,6 +2880,27 @@
         },
         {
           "say": "\n\n{dogName} breathes slowly. He is not asleep."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Say his name, quietly",
+          "effects": {},
+          "next": "s09_wh_3b"
+        },
+        {
+          "label": "Let him rest",
+          "effects": {},
+          "next": "s09_wh_survey"
+        }
+      ]
+    },
+    {
+      "id": "s09_wh_3b",
+      "title": "His name",
+      "text": [
+        {
+          "say": "\"{dogName},\" you say, quietly. His tail moves once against the floor. He does not open his eyes."
         }
       ],
       "choices": [
@@ -2336,7 +2958,7 @@
       ],
       "choices": [
         {
-          "label": "Listen",
+          "label": "Lie down by the fire",
           "effects": {},
           "next": "s09_wh_5"
         }
@@ -2348,7 +2970,7 @@
       "title": "Water",
       "text": [
         {
-          "say": "When the wind drops you can hear water. It is not far, and it is not small."
+          "say": "You lie awake for a while. When the wind drops you can hear water. It is not far, and it is not small."
         },
         {
           "if": {
@@ -2410,7 +3032,16 @@
       "title": "Two ways",
       "text": [
         {
-          "say": "A motorway bridge crosses the river. The middle part of the bridge is gone. Where it is missing, a fallen sign mast lies across the water, covered in snow. You cannot tell if it will hold."
+          "say": "A motorway bridge crosses the river."
+        },
+        {
+          "if": {
+            "lookedMap": "yes"
+          },
+          "say": " It is the one bridge on your strip of map."
+        },
+        {
+          "say": " The middle part of the bridge is gone. Where it is missing, a fallen sign mast lies across the water, covered in snow. You cannot tell if it will hold."
         },
         {
           "say": " Below the bridge, between the pillars, the river is wide and shallow. The water runs fast there. It is as cold as the water in the underpass."
@@ -2458,6 +3089,24 @@
         },
         {
           "say": " You call him: \"{dogName}.\" He comes at once and sits against your leg."
+        },
+        {
+          "if": {
+            "dogNature": "growls, low and tired"
+          },
+          "say": " He growls at the water, low."
+        },
+        {
+          "if": {
+            "dogNature": "only watches you"
+          },
+          "say": " He watches the water."
+        },
+        {
+          "if": {
+            "dogNature": "moves his tail, once"
+          },
+          "say": " His tail moves once in the snow."
         },
         {
           "if": {
@@ -2527,7 +3176,7 @@
           "if": {
             "returns": 0
           },
-          "say": "You climb up to the bridge. The mast is as wide as your two feet. {dogName} goes first, as he always does, low and quick."
+          "say": "You climb up to the bridge. Where the road ends, the mast begins. It is as wide as your two feet, and the snow on it is untouched. Far below, the water is brown and fast. {dogName} goes first, as he always does, low and quick."
         },
         {
           "if": {
@@ -2535,21 +3184,57 @@
               "gte": 1
             }
           },
-          "say": "You take the mast again. This time you hold him back and go first, slowly. He follows a step behind you.",
-          "image": "img/10_river_5_mast_person_vorn.png"
-        },
-        {
-          "say": " In the middle the mast turns. He falls without a sound. The water takes him under the bridge, and you do not see him come up."
+          "say": "You take the mast again. This time you hold him back and go first, slowly. He follows a step behind you. Far below, the water is brown and fast."
         }
       ],
       "choices": [
         {
-          "label": "Cross",
+          "label": "Go on",
+          "effects": {},
+          "next": "s10_mast_death_2"
+        }
+      ],
+      "image": "img/10_mast_1_hund_vorn.png",
+      "imageReturn": "img/10_mast_2_person_vorn.png"
+    },
+    {
+      "id": "s10_mast_death_2",
+      "title": "The middle",
+      "text": [
+        {
+          "say": "In the middle the wind comes from the side. You go down on your hands. The mast moves under you, and then it turns."
+        },
+        {
+          "say": " He falls without a sound. You see him hit the water, and you see the water close."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Hold on",
+          "effects": {},
+          "next": "s10_mast_death_3"
+        }
+      ],
+      "image": "img/10_mast_3_sturz.png"
+    },
+    {
+      "id": "s10_mast_death_3",
+      "title": "The other end",
+      "text": [
+        {
+          "say": "You hold on with both arms until the mast lies still. Then you crawl the rest of the way, a hand's width at a time. Your knees are shaking when you reach the road on the far side."
+        },
+        {
+          "say": " You run down to the bank."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Look for him",
           "effects": {},
           "next": "s10_bank_1"
         }
-      ],
-      "image": "img/10_river_4_mast_hund_vorn.png"
+      ]
     },
     {
       "id": "s10_ford_death",
@@ -2559,7 +3244,7 @@
           "if": {
             "returns": 0
           },
-          "say": "You go down to the shallow water and step in. The cold takes your breath. {dogName} comes in after you and stays at your side. By the middle he is swimming, and the cold has made him slow."
+          "say": "You go down to the shallow water and step in. The cold takes your breath. The stones are slick, and the river pushes at your knees. {dogName} comes in after you and stays at your side."
         },
         {
           "if": {
@@ -2567,8 +3252,36 @@
               "gte": 1
             }
           },
-          "say": "You take the shallow water again. This time you lift him and carry him. In the middle the ground is gone under your foot, and he is out of your arms.",
-          "image": "img/10_river_7_furt_tragen.png"
+          "say": "You take the shallow water again. This time you lift him and carry him. The cold takes your breath. The stones are slick, and the river pushes at your knees."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go on",
+          "effects": {},
+          "next": "s10_ford_death_2"
+        }
+      ],
+      "image": "img/10_ford_1_hinein.png",
+      "imageReturn": "img/10_ford_2b_tragen.png"
+    },
+    {
+      "id": "s10_ford_death_2",
+      "title": "The middle",
+      "text": [
+        {
+          "if": {
+            "returns": 0
+          },
+          "say": "By the middle the water is at your hips. He is swimming now, with his head high, and the cold has made him slow. He is looking at you, not at the bank."
+        },
+        {
+          "if": {
+            "returns": {
+              "gte": 1
+            }
+          },
+          "say": "By the middle the water is at your hips and pulls at you both. He is stiff in your arms. Then the ground is gone under your foot, and he is out of your arms."
         },
         {
           "say": " The current turns him and carries him away from you. You reach for him, and he is already too far."
@@ -2576,12 +3289,33 @@
       ],
       "choices": [
         {
-          "label": "Cross",
+          "label": "Go after him",
+          "effects": {},
+          "next": "s10_ford_death_3"
+        }
+      ],
+      "image": "img/10_ford_2_mitte.png",
+      "imageReturn": "img/10_ford_2b_tragen.png"
+    },
+    {
+      "id": "s10_ford_death_3",
+      "title": "The far bank",
+      "text": [
+        {
+          "say": "You go under. The river turns you over, and you do not know which way is up. Then there are stones under your hands."
+        },
+        {
+          "say": " You pull yourself out on the far bank, on your knees, into the snow. You cannot feel your legs. You get up anyway."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Look for him",
           "effects": {},
           "next": "s10_bank_1"
         }
       ],
-      "image": "img/10_river_6_furt_schwimmen.png"
+      "image": "img/10_ford_3_ufer.png"
     },
     {
       "id": "s10_mast_live",
@@ -2592,19 +3326,16 @@
         },
         {
           "say": " You go first and test every step. He walks where you have walked. In the middle the mast moves a little, and holds."
-        },
-        {
-          "say": "\n\nOn the other side {dogName} jumps down into the snow and shakes himself."
         }
       ],
       "choices": [
         {
-          "label": "Walk on",
+          "label": "Go on",
           "effects": {},
-          "next": "s11_with_1"
+          "next": "s10_live_bank"
         }
       ],
-      "image": "img/10_river_5_mast_person_vorn.png"
+      "image": "img/10_mast_2_person_vorn.png"
     },
     {
       "id": "s10_ford_live",
@@ -2621,9 +3352,26 @@
         },
         {
           "say": ". He goes stiff, and then he lets you. The cold takes your breath. In the middle the water reaches your hips and pulls at you both. You do not let go."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Go on",
+          "effects": {},
+          "next": "s10_live_bank"
+        }
+      ],
+      "image": "img/10_ford_2b_tragen.png"
+    },
+    {
+      "id": "s10_live_bank",
+      "title": "The other side",
+      "text": [
+        {
+          "say": "You are on the other side, both of you. {dogName} shakes himself and runs a small circle in the snow."
         },
         {
-          "say": "\n\nOn the other side you put him down. {dogName} shakes himself, although only his tail is wet."
+          "say": " You stand and look back at the water for a long time. Your hands are shaking. He comes and leans against your leg until they stop."
         }
       ],
       "choices": [
@@ -2633,19 +3381,22 @@
           "next": "s11_with_1"
         }
       ],
-      "image": "img/10_river_7_furt_tragen.png"
+      "image": "img/10_river_9_anderes_ufer_mit_hund.png"
     },
     {
       "id": "s10_bank_1",
       "title": "The other side",
       "text": [
         {
-          "say": "You stand on the other side. Further down, the river turns him once against the ice at the bank. He does not move. He is dead. Then the water takes him on."
+          "say": "You stand on the other side and look for him in the brown water. For a long time there is nothing."
+        },
+        {
+          "say": " Then, further down, the river turns him once against the ice at the bank. He does not move. He is dead. Then the water takes him on."
         }
       ],
       "choices": [
         {
-          "label": "Call him",
+          "label": "Call {dogName}",
           "effects": {},
           "next": "s10_bank_2a"
         },
@@ -2655,14 +3406,94 @@
           "next": "s10_bank_2b"
         }
       ],
-      "image": "img/10_bank_1_allein.png"
+      "image": "img/10_bank_1_suchen.png"
     },
     {
       "id": "s10_bank_2a",
       "title": "You call",
+      "shout": true,
       "text": [
         {
-          "say": "You call his name. You call it again. The river is loud."
+          "say": "\"{dogName}!\""
+        },
+        {
+          "say": "\n\nThe river is loud."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Call {dogName} again",
+          "effects": {},
+          "next": "s10_bank_call2"
+        },
+        {
+          "label": "Walk on",
+          "effects": {},
+          "next": "s10_bank_3"
+        }
+      ],
+      "image": "img/10_bank_2a_rufen.png"
+    },
+    {
+      "id": "s10_bank_call2",
+      "title": "Again",
+      "shout": true,
+      "text": [
+        {
+          "say": "\"{dogName}!\""
+        },
+        {
+          "say": "\n\nYour voice breaks on it. Nothing moves on the water but the water."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Call {dogName} again",
+          "effects": {},
+          "next": "s10_bank_call3"
+        },
+        {
+          "label": "Walk on",
+          "effects": {},
+          "next": "s10_bank_3"
+        }
+      ]
+    },
+    {
+      "id": "s10_bank_call3",
+      "title": "Again",
+      "shout": true,
+      "text": [
+        {
+          "say": "\"{dogName}! {dogName}!\""
+        },
+        {
+          "say": "\n\nYou walk down the bank as far as the ice lets you. You look at every dark thing in the river."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Call {dogName} again",
+          "effects": {},
+          "next": "s10_bank_call4"
+        },
+        {
+          "label": "Walk on",
+          "effects": {},
+          "next": "s10_bank_3"
+        }
+      ]
+    },
+    {
+      "id": "s10_bank_call4",
+      "title": "Once more",
+      "shout": true,
+      "text": [
+        {
+          "say": "\"{dogName}!\""
+        },
+        {
+          "say": "\n\nYou call until your throat hurts. The river goes on being loud."
         }
       ],
       "choices": [
@@ -2671,8 +3502,7 @@
           "effects": {},
           "next": "s10_bank_3"
         }
-      ],
-      "image": "img/10_bank_2a_rufen.png"
+      ]
     },
     {
       "id": "s10_bank_2b",
@@ -2757,7 +3587,19 @@
       "title": "The stove",
       "text": [
         {
-          "say": "Inside you test the floor with one foot before you put your weight on it. It holds. You light the stove."
+          "say": "Inside you look up at the ceiling before you go further. It holds. You light the stove."
+        },
+        {
+          "if": {
+            "tookDrawing": "yes"
+          },
+          "say": " You take the drawing out of your bag and put it on the shelf above the stove: a house, a sun, three figures."
+        },
+        {
+          "if": {
+            "tookShoe": "yes"
+          },
+          "say": " You put the small shoe on the shelf as well."
         },
         {
           "say": " The glove is in your pocket. You leave it there."
@@ -2837,7 +3679,19 @@
       "title": "The stove",
       "text": [
         {
-          "say": "Inside he goes ahead of you and tests the floor with his nose. It holds. You light the stove."
+          "say": "Inside he goes ahead of you and stands still in the middle of the room, listening. Then he lies down. You light the stove."
+        },
+        {
+          "if": {
+            "tookDrawing": "yes"
+          },
+          "say": " You take the drawing out of your bag and put it on the shelf above the stove: a house, a sun, three figures."
+        },
+        {
+          "if": {
+            "tookShoe": "yes"
+          },
+          "say": " You put the small shoe on the shelf as well. He smells it, and leaves it there."
         },
         {
           "say": " You take the glove out of your pocket and throw it across the room, once. He brings it back."

@@ -11,9 +11,12 @@ export function TextBlocks({
   vars,
   onSetVariable,
   onCommitInput,
+  shout = false,
 }: {
   blocks: TextBlock[];
   vars: Vars;
+  /** Szene mit `shout: true`: eingesetzte Variablen in Grossbuchstaben. */
+  shout?: boolean;
   onSetVariable: (name: string, value: string, source?: "choose") => void;
   /** Eingabefeld verlassen: der Wert gilt als abgegeben (wird geloggt). */
   onCommitInput: (name: string) => void;
@@ -37,7 +40,7 @@ export function TextBlocks({
                     }
                     onClick={() => onSetVariable(varName, option, "choose")}
                   >
-                    {interpolate(option, vars)}
+                    {interpolate(option, vars, shout)}
                   </button>
                 </span>
               ))}
@@ -63,7 +66,7 @@ export function TextBlocks({
         }
 
         if (block.say !== undefined) {
-          return <span key={i}>{interpolate(block.say, vars)}</span>;
+          return <span key={i}>{interpolate(block.say, vars, shout)}</span>;
         }
 
         return null;
