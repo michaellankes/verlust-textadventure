@@ -2429,7 +2429,19 @@
       "title": "You wait",
       "text": [
         {
-          "say": "You put the bottle back. He licks the paw himself. You hear him do it for a long time."
+          "say": "You put the bottle back."
+        },
+        {
+          "if": {
+            "clothFor": "dog"
+          },
+          "say": " He licks at the cloth on his paw. You hear him do it for a long time."
+        },
+        {
+          "if": {
+            "clothFor": "me"
+          },
+          "say": " He licks the paw himself. You hear him do it for a long time."
         }
       ],
       "choices": [
