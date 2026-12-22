@@ -7,6 +7,7 @@ import {
   itemText,
   itemType,
   missingItems,
+  outOfRange,
   scaleOf,
   type Answer,
   type Draft,
@@ -45,6 +46,7 @@ export function QuestionnairePageView({
   total,
   progressLabel,
   requiredLabel,
+  rangeLabel,
   continueLabel,
   draft,
   onDraft,
@@ -58,6 +60,7 @@ export function QuestionnairePageView({
   total: number;
   progressLabel: string;
   requiredLabel: string;
+  rangeLabel: string;
   continueLabel: string;
   draft: Draft;
   onDraft: (itemId: string, value: string | number) => void;
@@ -119,6 +122,8 @@ export function QuestionnairePageView({
             page={page}
             item={item}
             value={draft[item.id]}
+            rangeLabel={rangeLabel}
+            marked={showMarker(item.id)}
             onChange={(v) => onDraft(item.id, v)}
           />
         </div>
@@ -136,14 +141,20 @@ function QuestionInput({
   page,
   item,
   value,
+  rangeLabel,
+  marked,
   onChange,
 }: {
   page: QuestionPage;
   item: QuestionItem;
   value: string | number | undefined;
+  rangeLabel: string;
+  marked: boolean;
   onChange: (value: string | number) => void;
 }) {
   const type = itemType(page, item);
+  // Hinweis zur Zahl erst nach dem Verlassen des Felds, sonst stünde er schon beim Tippen der ersten Ziffer da.
+  const [left, setLeft] = useState(false);
 
   if (type === "scale") {
     const { scale, minLabel, maxLabel } = scaleOf(page, item);
@@ -208,16 +219,26 @@ function QuestionInput({
     );
   }
 
+  const showRange = (left || marked) && outOfRange(item, value);
   return (
-    <input
-      className="q-number"
-      type="number"
-      inputMode="numeric"
-      step={1}
-      min={item.min}
-      max={item.max}
-      value={value === undefined ? "" : String(value)}
-      onChange={(e) => onChange(e.target.value)}
-    />
+    <div className="q-numberwrap">
+      <input
+        className="q-number"
+        type="number"
+        inputMode="numeric"
+        step={1}
+        min={item.min}
+        max={item.max}
+        value={value === undefined ? "" : String(value)}
+        aria-invalid={showRange}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => setLeft(true)}
+      />
+      {showRange && (
+        <p className="q-range-hint" role="alert">
+          {interpolate(rangeLabel, { min: item.min!, max: item.max! })}
+        </p>
+      )}
+    </div>
   );
 }

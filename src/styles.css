@@ -436,7 +436,8 @@ body {
   margin: 0;
 }
 
-.q-required-hint {
+.q-required-hint,
+.q-range-hint {
   margin: 0;
   color: #d08080;
   font-size: 0.9rem;
@@ -501,6 +502,10 @@ body {
 
 .q-number {
   width: 7em;
+}
+
+.q-range-hint {
+  margin-top: 0.4rem;
 }
 
 .q-textarea:focus,
@@ -1288,7 +1293,8 @@ body {
 .crt-type .q-progress,
 .crt-type .q-scale-labels,
 .crt-type .q-counter,
-.crt-type .q-required-hint {
+.crt-type .q-required-hint,
+.crt-type .q-range-hint {
   font-size: 0.8em;
 }
 

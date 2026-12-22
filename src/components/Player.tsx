@@ -18,6 +18,7 @@ import { firstImage, preloadImages, usePixelFrame } from "./pixelFrame";
 import { TextBlocks } from "./TextBlocks";
 import { SurveyPage } from "./SurveyPage";
 import { PageTitle } from "./PageTitle";
+import { PromptPage, getPromptOrder } from "./PromptPage";
 import { STUDY_MODE } from "../studyMode";
 import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
 
@@ -66,6 +67,8 @@ export function Player({
   const [showCheckpointNote, setShowCheckpointNote] = useState(false);
   // Ziel, das nach der Prompt-Seite (Version C) angesteuert wird.
   const [pendingTarget, setPendingTarget] = useState<string | null>(null);
+  // Reihenfolge der zwei Antworten auf der Prompt-Seite: einmal pro Person gezogen.
+  const [promptOrder] = useState(() => getPromptOrder(preview));
   // remember-Variablen überleben die Rückkehr zum Checkpoint:
   // nur so bleibt die erste Wahl die erste Wahl (siehe Formatregeln).
   const remembered = useRef<Vars>({});
@@ -295,7 +298,7 @@ export function Player({
     if (version === "C" && from.promptAfter) {
       setPendingTarget(target);
       setPhase("prompt");
-      logEvent("prompt_shown", from.id, { vars: nextVars });
+      logEvent("prompt_shown", from.id, { order: promptOrder, vars: nextVars });
       return;
     }
     goTo(target, nextVars, imageNow);
@@ -378,8 +381,8 @@ export function Player({
     return !!empty;
   }
 
-  // Tastatur: 1 bis 9 wählen die Knöpfe einer Szene oder der Prompt-Seite, wie ein Klick.
-  // Der Checkpoint-Knopf hat bewusst keine Taste.
+  // Tastatur: 1 bis 9 wählen die Knöpfe einer Szene, wie ein Klick.
+  // Der Checkpoint-Knopf und die Prompt-Seite haben bewusst keine Tasten.
   const numberKey = useRef<(index: number) => boolean>(() => false);
   numberKey.current = (index) => {
     if (phase === "title") {
@@ -397,12 +400,6 @@ export function Player({
       if (!choice) return false;
       if (inputMissing) return focusEmptyInput();
       handleChoice(choice);
-      return true;
-    }
-    if (phase === "prompt") {
-      if (index === 0) promptBack();
-      else if (index === 1) promptContinue();
-      else return false;
       return true;
     }
     return false;
@@ -519,19 +516,12 @@ export function Player({
     const { meta } = story;
     return (
       <>
-        <div className="page">
-          <p className="page-text">{meta.prompt}</p>
-          <div className="choices">
-            <button className="choice-button" onClick={promptBack}>
-              <span className="choice-key">1</span>
-              {meta.promptBack}
-            </button>
-            <button className="choice-button" onClick={promptContinue}>
-              <span className="choice-key">2</span>
-              {meta.promptContinue}
-            </button>
-          </div>
-        </div>
+        <PromptPage
+          text={meta.prompt}
+          order={promptOrder}
+          labels={{ back: meta.promptBack, continue: meta.promptContinue }}
+          onAnswer={(answer) => (answer === "back" ? promptBack() : promptContinue())}
+        />
         {varsPanel}
       </>
     );
@@ -567,6 +557,7 @@ export function Player({
           total={pages.length}
           progressLabel={meta.ui.progress ?? UI_DEFAULTS.progress}
           requiredLabel={meta.ui.required ?? UI_DEFAULTS.required}
+          rangeLabel={meta.ui.range ?? UI_DEFAULTS.range}
           continueLabel={continueLabel}
           draft={qState.draft}
           onDraft={(itemId, value) =>

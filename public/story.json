@@ -231,6 +231,15 @@
               ]
             },
             {
+              "id": "aware_saw",
+              "text": "After the river, did you see the button 'Return to the warehouse'?",
+              "options": [
+                "Yes",
+                "No",
+                "Not sure"
+              ]
+            },
+            {
               "id": "aware_thought",
               "text": "After the river, did you think about going back?",
               "options": [
@@ -334,6 +343,15 @@
                 "Yes, in the past",
                 "No"
               ]
+            },
+            {
+              "id": "bg_prior",
+              "text": "Did you know anything about the story before you played?",
+              "options": [
+                "No",
+                "Yes, a little",
+                "Yes, how it ends"
+              ]
             }
           ]
         }
@@ -345,7 +363,8 @@
       "returnTo": "Return to {checkpointLabel}",
       "start": "Start",
       "agree": "I have read the information above and agree to take part.",
-      "begin": "Begin your journey"
+      "begin": "Begin your journey",
+      "range": "Please enter an age between {min} and {max}."
     }
   },
   "variables": {
@@ -3359,7 +3378,21 @@
           "if": {
             "returns": 0
           },
-          "say": "You go down to the shallow water and step in. The cold takes your breath. The stones are slick, and the river pushes at your knees. {dogName} comes in after you and stays at your side."
+          "say": "You go down to the shallow water and step in. The cold takes your breath. The stones are slick, and the river pushes at your knees."
+        },
+        {
+          "if": {
+            "returns": 0,
+            "carried": "yes"
+          },
+          "say": " Before you can lift him, {dogName} is in the water beside you."
+        },
+        {
+          "if": {
+            "returns": 0,
+            "carried": "no"
+          },
+          "say": " {dogName} comes in after you and stays at your side."
         },
         {
           "if": {

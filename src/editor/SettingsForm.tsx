@@ -195,6 +195,17 @@ export function SettingsForm({
       </div>
       <div className="ed-row">
         <label className="ed-label ed-grow">
+          Fragebogen: Hinweis bei Zahl ausserhalb der Grenzen ({"{min}"} und {"{max}"} werden ersetzt)
+          <input
+            className="ed-input"
+            value={meta.ui?.range ?? ""}
+            placeholder={UI_DEFAULTS.range}
+            onChange={(e) => setUi("range", e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="ed-row">
+        <label className="ed-label ed-grow">
           Häkchen der Einwilligung
           <input
             className="ed-input"

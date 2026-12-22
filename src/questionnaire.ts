@@ -8,6 +8,7 @@ export const TEXT_MAX = 1000;
 export const UI_DEFAULTS = {
   progress: "Page {current} of {total}",
   required: "Please answer the marked questions.",
+  range: "Please enter a number between {min} and {max}.",
   agree: "OK",
   begin: "Begin your journey",
 };
@@ -77,6 +78,13 @@ export function evaluate(
       return { value: n, invalid: false };
     }
   }
+}
+
+/** Zahl ausserhalb von `min` und `max`? Nur dann steht der Hinweis `meta.ui.range` unter dem Feld. */
+export function outOfRange(item: QuestionItem, raw: string | number | undefined): boolean {
+  if (raw === undefined || raw === "" || item.min === undefined || item.max === undefined) return false;
+  const n = Number(String(raw).replace(",", "."));
+  return n < item.min || n > item.max;
 }
 
 /** Fragen, die vor dem Weitergehen markiert werden müssen. */

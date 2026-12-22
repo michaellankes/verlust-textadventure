@@ -92,9 +92,9 @@ kein Scrollen über mehrere Bildschirme.
   Systemschrift; Literata und Pixelify Sans sind noch eingebunden, im Player aber nicht mehr in Gebrauch.
   Ligaturen sind überall abgeschaltet (`font-variant-ligatures: none`, auch in Eingabefeldern): "ff", "fi",
   "fl" bleiben einzelne Zeichen.
-- Tastatur: die Tasten 1 bis 9 wählen die Entscheidungen einer Szene bzw. die beiden Knöpfe der
-  Prompt-Seite, wie ein Klick (nicht, solange ein Eingabefeld den Fokus hat). Die Nummern stehen klein vor
-  den Knöpfen und fehlen auf Touch-Geräten. Der Checkpoint-Knopf hat bewusst keine Taste.
+- Tastatur: die Tasten 1 bis 9 wählen die Entscheidungen einer Szene, wie ein Klick (nicht, solange ein
+  Eingabefeld den Fokus hat). Die Nummern stehen klein vor den Knöpfen und fehlen auf Touch-Geräten. Der
+  Checkpoint-Knopf und die Prompt-Seite (seit 22.12.2026) haben bewusst keine Tasten.
 - Einwilligung, Fragebogen und letzte Seite tragen oben `meta.title` in der Pixelschrift; der Fragebogen
   zeigt zusätzlich einen schmalen Fortschrittsbalken neben dem Text aus `meta.ui.progress`.
 - Schmale Bildschirme (unter 600 px): Bild ohne Seitenrand (weiter ganzzahlig, deshalb nicht immer ganz
@@ -114,6 +114,15 @@ Geschichte ist in allen Versionen identisch. Die Version steuert nur die Hülle:
 | A | Nur Einwilligung | Nicht vorhanden, auch nicht grau | Nichts Besonderes, es geht normal weiter |
 | B | Einwilligung; nach dem Titelbild eine eigene Seite mit `meta.checkpointIntro` (siehe unten) | Vorhanden, sobald der Checkpoint gesetzt ist, ausser in Szenen mit `hideReturn` (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
 | C | Wie B | Wie B, fehlt aber auch in der Szene mit `promptAfter: true` (direkt danach kommt die Frage) | Vor dem Weitergehen erscheint eine eigene Seite mit dem Text aus `meta.prompt` und zwei Knöpfen: `meta.promptBack` (zurück zum Checkpoint) und `meta.promptContinue` (weiter). |
+
+### Prompt-Seite (nur C, seit 22.12.2026 so)
+
+- Beide Antworten sind bei jedem Erscheinen erst nach 2 Sekunden anklickbar (vorher grau;
+  `PROMPT_LOCK_MS` in `PromptPage.tsx`).
+- Sie reagieren nur auf Maus oder Finger: keine Zahlentasten, keine Nummern, auch nicht Eingabe- oder Leertaste.
+- Die Reihenfolge der zwei Antworten wird einmal pro Person gezogen (localStorage `prompt_order`) und bleibt
+  bei einer zweiten Frage gleich. `prompt_shown` enthält sie im `detail` als `order`, zum Beispiel
+  `["continue", "back"]` (oben zuerst). Die Vorschau zieht jedes Mal neu.
 
 ### Checkpoint-Knopf (nur B und C)
 
@@ -292,7 +301,9 @@ Regeln zum Format:
 - `meta.ui` kann zusätzlich `progress` (Fortschritt im Fragebogen, `{current}` und `{total}` werden ersetzt,
   Standard "Page {current} of {total}"), `required` (Hinweis bei fehlenden Antworten, Standard "Please
   answer the marked questions."), `agree` (Beschriftung des Häkchens der Einwilligung, Standard "OK") und
-  `begin` (Knopf auf dem Titelbildschirm, Standard "Begin your journey") enthalten. Den Vollbild-Knopf
+  `begin` (Knopf auf dem Titelbildschirm, Standard "Begin your journey") sowie `range` (Hinweis unter einem
+  Zahlenfeld, `{min}` und `{max}` werden ersetzt, Standard "Please enter a number between {min} and {max}.")
+  enthalten. Den Vollbild-Knopf
   (`fullscreen`) gibt es seit 20.12.2026 nicht mehr.
 
 ## Fragebogen nach dem Spiel (`meta.questionnaire`, optional)
@@ -338,7 +349,8 @@ Format:
   Radioknöpfe), `text` (mehrzeilig, höchstens 1000 Zeichen), `number` (ganze Zahl zwischen `min` und `max`).
 - Pflicht: `scale`, `choice` und `number` müssen beantwortet sein, bevor es weitergeht; fehlende Fragen werden
   an der Frage markiert. `text` und Fragen mit `optional: true` dürfen leer bleiben. Eine eingegebene Zahl
-  ausserhalb von `min`/`max` wird auch bei `optional: true` markiert.
+  ausserhalb von `min`/`max` wird auch bei `optional: true` markiert; unter dem Feld steht dann, sobald man es
+  verlässt oder auf Weiter klickt, der Hinweis aus `meta.ui.range`.
 - Wird die Seite mitten im Fragebogen neu geladen, geht es auf derselben Fragebogenseite weiter (mit derselben
   Teilnehmer-ID und Version und den schon gegebenen Antworten dieser Seite). Nach dem Abschluss führt ein
   Neuladen direkt zur letzten Seite. Die Editor-Vorschau merkt sich nichts.
