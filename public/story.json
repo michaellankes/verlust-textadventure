@@ -476,7 +476,7 @@
           "if": {
             "drankFirst": "yes"
           },
-          "say": "You drink. The water is so cold that it hurts your teeth. For a while your head is clear and your legs are lighter. The bottle is empty now. "
+          "say": "You drink. The water is so cold that it hurts your teeth. For a while your head is clear and your legs are lighter. The bottle is almost empty now. "
         },
         {
           "if": {
@@ -2625,7 +2625,8 @@
         },
         {
           "if": {
-            "clothFor": "dog"
+            "clothFor": "dog",
+            "washedPaw": "no"
           },
           "say": " He holds the bound paw off the ground."
         }
@@ -2920,7 +2921,8 @@
         },
         {
           "if": {
-            "clothFor": "me"
+            "clothFor": "me",
+            "washedPaw": "no"
           },
           "say": "He still holds the paw off the floor when he lies down. "
         },
@@ -3106,7 +3108,7 @@
           "say": " It is the one bridge on your strip of map."
         },
         {
-          "say": " The middle part of the bridge is gone. Where it is missing, a fallen sign mast lies across the water, covered in snow. You cannot tell if it will hold."
+          "say": " The middle part of the bridge is gone. Where it is missing, a fallen sign mast lies across the gap, covered in snow. You cannot tell if it will hold."
         },
         {
           "say": " Below the bridge, between the pillars, the river is wide and shallow. The water runs fast there. It is as cold as the water in the underpass."
