@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Choice, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext, sceneImage } from "../engine";
 import { initLogging, logAnswers, logCompletionCode, logEvent, logPostAnswers } from "../logging";
@@ -95,6 +95,11 @@ export function Player({
   const updateNativeSize = (w: number, h: number) =>
     setNativeSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
   const frame = usePixelFrame(nativeSize.w, nativeSize.h, story);
+  const playerStyle = {
+    width: frame.narrow ? "100%" : frame.columnWidth + 32,
+    minHeight: frame.blockHeight,
+    fontSize: frame.fontSize,
+  };
   // Game-Boy-Display (styles.css): Pixelgitter und Pixelschatten richten sich nach der Grösse eines
   // Bildpixels (--lcd-pixel, CSS-Pixel); die Fugen des Gitters sind einen Geräte-Pixel breit (--lcd-gap).
   // Unter 3 Geräte-Pixeln je Bildpixel bleibt das Gitter aus (--lcd-grid), sonst frässe es das Bild auf.
@@ -414,6 +419,12 @@ export function Player({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Neue Seite oder Szene: oben beginnen, falls vorher in der Röhre gescrollt wurde (.crt-screen).
+  const questionnairePage = qState?.page;
+  useLayoutEffect(() => {
+    document.querySelector(".crt-screen")?.scrollTo(0, 0);
+  }, [phase, sceneId, questionnairePage]);
+
   // Variablen-Fenster nur in der Editor-Vorschau, nie in der Studienfassung.
   const varsPanel = preview && !STUDY_MODE ? <VarsPanel vars={vars} version={version} /> : null;
 
@@ -442,7 +453,7 @@ export function Player({
     return (
       <div
         className={"player" + (frame.narrow ? " player-narrow" : "")}
-        style={{ width: frame.narrow ? "100%" : frame.width + 32, minHeight: frame.blockHeight }}
+        style={playerStyle}
       >
         <div className="image-wrap">
           <SceneImage src={story.meta.titleImage} frame={frame} onNativeSize={updateNativeSize} />
@@ -581,7 +592,7 @@ export function Player({
   return (
     <div
       className={"player" + (frame.narrow ? " player-narrow" : "")}
-      style={{ width: frame.narrow ? "100%" : frame.width + 32, minHeight: frame.blockHeight }}
+      style={playerStyle}
     >
       <div className="image-wrap">
         <SceneImage

@@ -70,17 +70,25 @@ kein Scrollen über mehrere Bildschirme.
   Röhre; der Spielbereich ist immer so hoch wie Bild plus längste Szene, damit das Bild nicht springt.
 - So wird die Vergrösserung gewählt: der grösste ganzzahlige Faktor (in Geräte-Pixeln, damit es auch bei
   125 % oder 150 % Windows-Skalierung scharf bleibt), bei dem das Bild höchstens 960 px breit ist, höchstens
-  62 % der Bildschirmhöhe einnimmt und Bild plus die längste Szene der Geschichte (Text und Knöpfe; von
-  bedingten Bausteinen zählt nur der längste) ohne Scrollen auf den Bildschirm passen. Bildschirm heisst hier
-  die Fläche in der Röhre: Fenster minus Gehäuse und Innenabstand (je Seite 36 px, unter 600 px 10 px;
-  `CRT_INSET` in `pixelFrame.ts` und `--crt-bezel` + `--crt-pad` in `styles.css` müssen übereinstimmen).
+  62 % der Bildschirmhöhe einnimmt und Bild plus die längste Szene der Geschichte (Text und Knöpfe;
+  bedingte Bausteine zählen so zusammen, wie sie zusammen sichtbar sein können, `visibleBlockSets`) ohne
+  Scrollen auf den Bildschirm passen. Bildschirm heisst hier die Fläche in der Röhre: Fenster minus Gehäuse und
+  Innenabstand (je Seite 36 px, in Fenstern unter 700 px Höhe 20 px, unter 600 px Breite 10 px; `CRT_INSET`,
+  `CRT_INSET_LOW` und `CRT_INSET_NARROW` in `pixelFrame.ts` und `--crt-bezel` + `--crt-pad` in `styles.css` müssen übereinstimmen).
   Der Faktor hängt nur von Fenster, Bildgrösse und Geschichte ab und springt nicht von Szene zu Szene. Die
   Rechnung geht vom Browser-Zoom beim Laden der Seite aus: Zoomt man danach (Strg +/-), wird das Bild wie
   die Schrift grösser bzw. kleiner (gleiche CSS-Breite, auf ganze Geräte-Pixel gerundet, nie breiter als das
   Fenster; passt es mit dem Text nicht mehr, wird gescrollt; seit 22.12.2026, `zoomedFrame`). Die
   Textspalte ist höchstens 40em breit. Bilder der möglichen nächsten Szenen werden im Hintergrund vorgeladen.
+- Niedrige Bildschirme (Laptops, Windows-Skalierung 125 % und 150 %; seit 22.12.2026): Die Textspalte ist
+  mindestens 800 px breit (`TEXT_WIDTH`), auch wenn das Bild schmaler ist; das Bild steht dann mittig darüber.
+  Bliebe das Bild trotzdem niedriger als 35 % der Röhre, wird die Schrift der Szenen kleiner (25, 22, 20 px;
+  `FONT_SIZES`), für alle Szenen gleich. Passt eine Seite dennoch nicht (Einwilligung, Fragebogen,
+  Browser-Zoom), zeigt ein Pfeil am unteren Rand der Röhre, dass es weitergeht; ein Klick darauf blättert
+  weiter. Jede neue Szene oder Seite beginnt oben.
 - Schriften liegen im Projekt (npm-Pakete `@fontsource/...`, kein Aufruf an Google Fonts): Im Fernseher alles
-  in VT323 (Terminalschrift der 80er), Fliesstext 25 px, unter 600 px 22 px. Der Editor nutzt weiter
+  in VT323 (Terminalschrift der 80er), Fliesstext 25 px (auf niedrigen
+  Bildschirmen 22 oder 20 px, siehe oben), unter 600 px Breite 22 oder 20 px. Der Editor nutzt weiter
   Systemschrift; Literata und Pixelify Sans sind noch eingebunden, im Player aber nicht mehr in Gebrauch.
   Ligaturen sind überall abgeschaltet (`font-variant-ligatures: none`, auch in Eingabefeldern): "ff", "fi",
   "fl" bleiben einzelne Zeichen.

@@ -70,7 +70,6 @@ export function QuestionnairePageView({
 
   useEffect(() => {
     setMarked(new Set());
-    window.scrollTo(0, 0);
   }, [page.id]);
 
   const stillMissing = new Set(missingItems(page, items, draft));

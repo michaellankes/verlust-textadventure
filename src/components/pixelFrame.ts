@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Scene, Story } from "../types";
+import type { Condition, Scene, Story, Vars } from "../types";
+import { checkCondition } from "../engine";
 
 /** Grösse der Bildfläche im Player. */
 export interface Frame {
@@ -10,6 +11,10 @@ export interface Frame {
   scale: number | null;
   /** Schmales Fenster (Handy): Bild ohne Seitenrand, Text über die ganze Breite. */
   narrow: boolean;
+  /** Breite von Bild und Text zusammen (CSS-Pixel): der Text ist breiter als ein kleines Bild. */
+  columnWidth: number;
+  /** Schriftgrösse der Szene (CSS-Pixel). */
+  fontSize: number;
   /** Höhe von Bild plus längster Szene (CSS-Pixel), falls gemessen: der Spielbereich bleibt so hoch,
    *  damit das Bild in der Röhre nicht von Szene zu Szene springt. */
   blockHeight?: number;
@@ -22,6 +27,13 @@ export const NARROW_BELOW = 600;
 export const MAX_IMAGE_WIDTH = 960;
 /** Anteil der Fensterhöhe, den das Bild höchstens einnimmt. */
 export const IMAGE_HEIGHT_SHARE = 0.62;
+/** So breit wird die Textspalte mindestens, auch wenn das Bild schmaler ist (CSS-Pixel). */
+export const TEXT_WIDTH = 800;
+/** Schriftgrössen der Szene (CSS-Pixel): die erste ist die normale (.crt-type in styles.css). */
+export const FONT_SIZES = [25, 22, 20];
+export const FONT_SIZES_NARROW = [22, 20];
+/** Kleiner als dieser Anteil der Fensterhöhe soll das Bild nicht werden; vorher wird die Schrift kleiner. */
+const GOOD_HEIGHT_SHARE = 0.35;
 /** Passt selbst das kleinste Bild nicht zur längsten Szene, bekommt das Bild höchstens diesen Anteil. */
 const FALLBACK_HEIGHT_SHARE = 0.4;
 /** Seitenränder des Players links und rechts zusammen (CSS-Pixel). */
@@ -35,12 +47,24 @@ export interface Viewport {
   dpr: number;
   /** Schmales Fenster; nach der Fensterbreite, nicht nach der Fläche im Röhrenrahmen. */
   narrow?: boolean;
+  /** Ganzes Fenster samt Gehäuse (für die Rechnung beim Zoomen). */
+  window?: { w: number; h: number };
+}
+
+/** Höhe der längsten Szene (Text und Knöpfe) bei dieser Spaltenbreite und Schriftgrösse. */
+export type TallestBody = (columnWidth: number, fontSize: number) => number;
+
+/** Breite von Bild und Text: mindestens TEXT_WIDTH (sofern Platz ist), sonst so breit wie das Bild. */
+function columnFor(imageWidth: number, vp: Viewport, narrow: boolean): number {
+  return narrow ? vp.w : Math.max(imageWidth, Math.min(TEXT_WIDTH, vp.w - GUTTER));
 }
 
 /**
  * Wählt den grössten ganzzahligen Vergrösserungsfaktor, bei dem
  * - das Bild in die verfügbare Breite und in den Höhenanteil passt und
  * - Bild plus die längste Szene der Geschichte (Text und Knöpfe) auf einen Bildschirm passen.
+ * Bliebe das Bild auf einem niedrigen Bildschirm dabei sehr klein (unter GOOD_HEIGHT_SHARE), wird
+ * die Schrift eine Stufe kleiner (FONT_SIZES), damit Bild und Knöpfe zusammen Platz haben.
  * Gerechnet wird in Geräte-Pixeln: bei 125 % oder 150 % Windows-Skalierung landet jeder
  * Bildpixel trotzdem auf gleich vielen Bildschirmpunkten. Der Faktor hängt nur vom Fenster
  * und von der Geschichte ab, die Bildgrösse springt also nicht von Szene zu Szene.
@@ -49,37 +73,83 @@ export function frameSize(
   nativeW: number,
   nativeH: number,
   vp: Viewport,
-  tallestBody?: (imageWidth: number) => number,
+  tallestBody?: TallestBody,
 ): Frame {
   const narrow = vp.narrow ?? vp.w < NARROW_BELOW;
+  const fonts = narrow ? FONT_SIZES_NARROW : FONT_SIZES;
   const availW = Math.max(1, Math.min(MAX_IMAGE_WIDTH, vp.w - (narrow ? 0 : GUTTER)));
   const availH = Math.max(1, vp.h * IMAGE_HEIGHT_SHARE);
   const kMax = Math.floor(Math.min((availW * vp.dpr) / nativeW, (availH * vp.dpr) / nativeH));
   if (kMax < 1) {
     // Sehr grosses Bild oder sehr kleines Fenster: fliessend verkleinern statt abschneiden.
     const width = Math.min(availW, (availH * nativeW) / nativeH);
-    return { width, height: (width * nativeH) / nativeW, scale: null, narrow };
+    const columnWidth = columnFor(width, vp, narrow);
+    return { width, height: (width * nativeH) / nativeW, scale: null, narrow, columnWidth, fontSize: fonts[0] };
   }
-  const at = (k: number): Frame => ({
-    width: (k * nativeW) / vp.dpr,
-    height: (k * nativeH) / vp.dpr,
-    scale: k,
-    narrow,
-  });
-  if (!tallestBody) return at(kMax);
-  for (let k = kMax; k >= 1; k--) {
-    const f = at(k);
-    const block = f.height + tallestBody(f.width) + VERTICAL_PADDING;
-    if (block <= vp.h) return { ...f, blockHeight: block };
+  const at = (k: number, fontSize: number): Frame => {
+    const width = (k * nativeW) / vp.dpr;
+    const height = (k * nativeH) / vp.dpr;
+    return { width, height, scale: k, narrow, columnWidth: columnFor(width, vp, narrow), fontSize };
+  };
+  if (!tallestBody) return at(kMax, fonts[0]);
+  let best: Frame | null = null;
+  for (const fontSize of fonts) {
+    for (let k = kMax; k >= 1; k--) {
+      const f = at(k, fontSize);
+      const blockHeight = f.height + tallestBody(f.columnWidth, fontSize) + VERTICAL_PADDING;
+      if (blockHeight > vp.h) continue;
+      if (!best || f.height > best.height) best = { ...f, blockHeight };
+      break;
+    }
+    if (best && (best.scale === kMax || best.height >= vp.h * GOOD_HEIGHT_SHARE)) break;
   }
+  if (best) return best;
+  // Sehr niedriges Fenster: es wird gescrollt (mit Hinweis am unteren Rand, siehe App.tsx).
   const kFallback = Math.floor((vp.h * FALLBACK_HEIGHT_SHARE * vp.dpr) / nativeH);
-  return at(Math.max(1, Math.min(kMax, kFallback)));
+  return at(Math.max(1, Math.min(kMax, kFallback)), fonts[fonts.length - 1]);
 }
 
 /**
- * Höhe des längsten Szenentexts samt Knöpfen bei gegebener Bildbreite, gemessen mit
- * denselben CSS-Klassen wie im Spiel. Bedingte Bausteine: nur der längste einer Szene
- * zählt mit (meist schliessen sie sich gegenseitig aus). Variablen zählen als 8 Zeichen.
+ * Welche bedingten Bausteine einer Szene können zusammen sichtbar sein? Probiert für jede Variable
+ * aus den Bedingungen alle Werte durch, bei denen sich etwas ändert, und liefert jede mögliche
+ * Auswahl einmal (Auswahlen, die ganz in einer anderen stecken, fallen weg: sie sind nie höher).
+ */
+export function visibleBlockSets(blocks: { if?: Condition }[]): Set<number>[] {
+  const values = new Map<string, Set<string | number>>();
+  for (const { if: cond } of blocks) {
+    for (const [name, expected] of Object.entries(cond ?? {})) {
+      // " " steht für "irgendein anderer Wert".
+      const set = values.get(name) ?? new Set<string | number>([" "]);
+      if (typeof expected === "object") {
+        const gte = expected.gte;
+        const lte = expected.lte;
+        if (gte !== undefined) set.add(gte).add(gte - 1);
+        if (lte !== undefined) set.add(lte).add(lte + 1);
+      } else {
+        set.add(expected);
+      }
+      values.set(name, set);
+    }
+  }
+  let states: Vars[] = [{}];
+  for (const [name, set] of values) {
+    states = states.flatMap((s) => [...set].map((v) => ({ ...s, [name]: v })));
+    // Zu viele Kombinationen: vorsichtshalber alle Bausteine zusammen zählen.
+    if (states.length > 5000) return [new Set(blocks.map((_, i) => i))];
+  }
+  const sets = new Map<string, Set<number>>();
+  for (const vars of states) {
+    const shown = blocks.flatMap((b, i) => (checkCondition(b.if, vars) ? [i] : []));
+    sets.set(shown.join(), new Set(shown));
+  }
+  const all = [...sets.values()];
+  return all.filter((a) => !all.some((b) => b.size > a.size && [...a].every((i) => b.has(i))));
+}
+
+/**
+ * Höhe des längsten Szenentexts samt Knöpfen bei gegebener Spaltenbreite und Schrift, gemessen mit
+ * denselben CSS-Klassen wie im Spiel. Bedingte Bausteine zählen so zusammen, wie sie zusammen
+ * sichtbar sein können (visibleBlockSets). Variablen zählen als 8 Zeichen.
  * In der Checkpoint-Szene zählt die Meldung meta.checkpointMessage mit (steht dort über dem Text).
  */
 export function measureTallestScene(
@@ -87,6 +157,7 @@ export function measureTallestScene(
   width: number,
   narrow = false,
   checkpointNote?: string,
+  fontSize?: number,
 ): number {
   // Hülle wie im Spiel, damit die Regeln für schmale Bildschirme (Abstände, Knopfhöhe) greifen.
   const wrap = document.createElement("div");
@@ -98,6 +169,7 @@ export function measureTallestScene(
     left: "0",
     top: "0",
     width: `${width}px`,
+    fontSize: fontSize ? `${fontSize}px` : "",
   });
   const body = document.createElement("div");
   body.className = "scene-body";
@@ -113,21 +185,7 @@ export function measureTallestScene(
   document.body.append(wrap);
   let tallest = 0;
   for (const scene of scenes) {
-    const conditional = scene.text
-      .filter((b) => b.if && b.say)
-      .sort((a, b) => (b.say?.length ?? 0) - (a.say?.length ?? 0))[0];
     note.style.display = scene.checkpoint && checkpointNote ? "" : "none";
-    text.replaceChildren();
-    for (const block of scene.text) {
-      if (block.if && block !== conditional) continue;
-      if (block.say) text.append(block.say.replace(/\{[^}]+\}/g, "XXXXXXXX"));
-      if (block.choose) text.append(block.options?.join(" / ") ?? "");
-      if (block.input !== undefined) {
-        const input = document.createElement("input");
-        input.className = "inline-input";
-        text.append(input);
-      }
-    }
     choices.replaceChildren(
       ...scene.choices.map((choice, i) => {
         const button = document.createElement("button");
@@ -139,7 +197,20 @@ export function measureTallestScene(
         return button;
       }),
     );
-    tallest = Math.max(tallest, body.getBoundingClientRect().height);
+    for (const shown of visibleBlockSets(scene.text)) {
+      text.replaceChildren();
+      scene.text.forEach((block, i) => {
+        if (!shown.has(i)) return;
+        if (block.say) text.append(block.say.replace(/\{[^}]+\}/g, "XXXXXXXX"));
+        if (block.choose) text.append(block.options?.join(" / ") ?? "");
+        if (block.input !== undefined) {
+          const input = document.createElement("input");
+          input.className = "inline-input";
+          text.append(input);
+        }
+      });
+      tallest = Math.max(tallest, body.getBoundingClientRect().height);
+    }
   }
   wrap.remove();
   return tallest;
@@ -151,16 +222,25 @@ export function measureTallestScene(
  */
 export const CRT_INSET = 36;
 export const CRT_INSET_NARROW = 10;
+/** Niedriges Fenster (unter LOW_BELOW CSS-Pixel hoch): schmaleres Gehäuse, damit das Bild grösser bleibt. */
+export const CRT_INSET_LOW = 20;
+export const LOW_BELOW = 700;
 
-function readViewport(): Viewport {
-  const w = window.innerWidth;
-  const inset = w < NARROW_BELOW ? CRT_INSET_NARROW : CRT_INSET;
+/** Fläche in der Röhre für ein Fenster dieser Grösse (CSS-Pixel). */
+export function viewportFor(w: number, h: number, dpr: number): Viewport {
+  const narrow = w < NARROW_BELOW;
+  const inset = narrow ? CRT_INSET_NARROW : h < LOW_BELOW ? CRT_INSET_LOW : CRT_INSET;
   return {
     w: Math.max(1, w - 2 * inset),
-    h: Math.max(1, window.innerHeight - 2 * inset),
-    dpr: window.devicePixelRatio || 1,
-    narrow: w < NARROW_BELOW,
+    h: Math.max(1, h - 2 * inset),
+    dpr,
+    narrow,
+    window: { w, h },
   };
+}
+
+function readViewport(): Viewport {
+  return viewportFor(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
 }
 
 /**
@@ -175,29 +255,33 @@ export function zoomedFrame(
   nativeH: number,
   vp: Viewport,
   baseDpr: number,
-  tallestBody?: (imageWidth: number) => number,
+  tallestBody?: TallestBody,
 ): Frame {
   const zoom = vp.dpr / baseDpr;
   if (Math.abs(zoom - 1) < 0.01) return frameSize(nativeW, nativeH, vp, tallestBody);
   const narrow = vp.narrow ?? vp.w < NARROW_BELOW;
-  // Fenster in den CSS-Pixeln des Zooms beim Laden.
-  const base = frameSize(
-    nativeW,
-    nativeH,
-    { w: vp.w * zoom, h: vp.h * zoom, dpr: baseDpr, narrow },
-    tallestBody,
-  );
+  // Fenster in den CSS-Pixeln des Zooms beim Laden, mit dem Gehäuse von damals. Fenstermasse sind auf
+  // ganze Pixel gerundet, deshalb 2 px Spielraum: das Bild soll beim Zoomen keine Stufe verlieren.
+  const win = vp.window ?? { w: vp.w, h: vp.h };
+  const loaded = viewportFor(win.w * zoom, win.h * zoom + 2, baseDpr);
+  const base = frameSize(nativeW, nativeH, { ...loaded, narrow }, tallestBody);
   const availW = Math.max(1, vp.w - (narrow ? 0 : GUTTER));
-  let f: Frame;
-  if (base.scale === null) {
-    const width = Math.min(base.width, availW);
-    f = { width, height: (width * nativeH) / nativeW, scale: null, narrow };
-  } else {
+  let width = Math.min(base.width, availW);
+  let scale: number | null = null;
+  if (base.scale !== null) {
     const kFit = Math.floor((availW * vp.dpr) / nativeW);
-    const k = Math.max(1, Math.min(Math.round((base.width * vp.dpr) / nativeW), kFit));
-    f = { width: (k * nativeW) / vp.dpr, height: (k * nativeH) / vp.dpr, scale: k, narrow };
+    scale = Math.max(1, Math.min(Math.round((base.width * vp.dpr) / nativeW), kFit));
+    width = (scale * nativeW) / vp.dpr;
   }
-  if (tallestBody) f.blockHeight = f.height + tallestBody(f.width) + VERTICAL_PADDING;
+  const f: Frame = {
+    width,
+    height: (width * nativeH) / nativeW,
+    scale,
+    narrow,
+    columnWidth: columnFor(width, vp, narrow),
+    fontSize: base.fontSize,
+  };
+  if (tallestBody) f.blockHeight = f.height + tallestBody(f.columnWidth, f.fontSize) + VERTICAL_PADDING;
   return f;
 }
 
@@ -226,20 +310,18 @@ export function usePixelFrame(nativeW: number, nativeH: number, story: Story): F
     };
   }, []);
 
-  // Gemessene Höhen je Bildbreite; neu, wenn sich Geschichte oder Schriften ändern.
-  const cache = useRef(new Map<number, number>());
+  // Gemessene Höhen je Spaltenbreite und Schrift; neu, wenn sich Geschichte oder Schriften ändern.
+  const cache = useRef(new Map<string, number>());
   useMemo(() => cache.current.clear(), [story, fontsReady]);
 
   return useMemo(
     () =>
-      zoomedFrame(nativeW, nativeH, vp, baseDpr, (imageWidth) => {
-        // Auf schmalen Bildschirmen läuft der Text über die ganze Breite, nicht nur unter dem Bild.
+      zoomedFrame(nativeW, nativeH, vp, baseDpr, (width, fontSize) => {
         const narrow = vp.narrow ?? vp.w < NARROW_BELOW;
-        const width = narrow ? vp.w : imageWidth;
-        const key = Math.round(width) * (narrow ? -1 : 1);
+        const key = `${Math.round(width)}/${fontSize}/${narrow}`;
         let h = cache.current.get(key);
         if (h === undefined) {
-          h = measureTallestScene(story.scenes, width, narrow, story.meta.checkpointMessage);
+          h = measureTallestScene(story.scenes, width, narrow, story.meta.checkpointMessage, fontSize);
           cache.current.set(key, h);
         }
         return h;

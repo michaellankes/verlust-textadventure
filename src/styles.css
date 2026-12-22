@@ -101,7 +101,7 @@ body {
   border-color: var(--accent);
 }
 
-/* Spielszene: so breit wie das ganzzahlig vergrösserte Bild (Breite setzt der Player). */
+/* Spielszene: Breite und Schriftgrösse setzt der Player (pixelFrame.ts). */
 .player {
   max-width: 100%;
   /* oben und unten zusammen 24px; dieselbe Zahl steht in pixelFrame.ts (VERTICAL_PADDING) */
@@ -109,9 +109,10 @@ body {
   padding-bottom: 12px;
 }
 
+/* Bild mittig über dem Text; der Text ist breiter als ein kleines Bild (columnWidth in pixelFrame.ts). */
 .image-wrap {
   position: relative;
-  align-self: flex-start;
+  align-self: center;
 }
 
 /* Checkpoint-Knopf (nur B und C): oben rechts über dem Bild, halbtransparent, immer lesbar */
@@ -1120,7 +1121,7 @@ body {
    Röhrenfernseher (Ende der 80er): Gehäuse, gewölbte Bildröhre, Scanlines,
    leichtes Nachleuchten der Schrift. Nur Darstellung, keine Animation.
    Der Innenabstand je Seite (--crt-bezel + --crt-pad) steht auch in
-   pixelFrame.ts (CRT_INSET, CRT_INSET_NARROW), damit Bildgrösse und
+   pixelFrame.ts (CRT_INSET, CRT_INSET_LOW, CRT_INSET_NARROW), damit Bildgrösse und
    längste Szene weiter ohne Scrollen auf den Bildschirm passen.
    ------------------------------------------------------------------ */
 .crt {
@@ -1179,6 +1180,29 @@ body {
   box-shadow:
     inset 0 0 40px 10px rgba(0, 0, 0, 0.55),
     inset 0 0 4px 1px rgba(0, 0, 0, 0.8);
+}
+
+/* Es geht unten weiter: Pfeil am unteren Rand der Röhre, nur wenn etwas verdeckt ist (App.tsx). */
+.crt-more {
+  position: absolute;
+  bottom: calc(var(--crt-bezel) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  width: 72px;
+  height: 32px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--accent);
+  background: rgba(20, 21, 26, 0.92);
+  border: 1px solid var(--accent);
+  cursor: pointer;
+}
+
+.crt-more:hover {
+  color: var(--accent-text);
+  background: var(--accent);
 }
 
 /* Schrift im Fernseher: Terminalschrift der 80er, leicht nachleuchtend */
@@ -1279,6 +1303,14 @@ body {
   font-size: 13px;
   text-shadow: none;
   line-height: 1.3;
+}
+
+/* Niedriges Fenster (LOW_BELOW in pixelFrame.ts): schmaleres Gehäuse, damit das Bild grösser bleibt. */
+@media (min-width: 600px) and (max-height: 699.98px) {
+  .crt {
+    --crt-bezel: 12px;
+    --crt-pad: 8px;
+  }
 }
 
 @media (max-width: 599.98px) {
