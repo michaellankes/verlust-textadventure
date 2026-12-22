@@ -46,3 +46,30 @@ create policy "anon darf answers einfuegen"
 -- Ändern und Löschen ohnehin ab, TRUNCATE aber nicht. Deshalb: nur INSERT für anon.
 revoke all on table events, answers from anon, authenticated;
 grant insert on table events, answers to anon;
+
+-- Plausibilitätsregeln (seit 22.12.2026): nur Versionen A, B, C, begrenzte Längen,
+-- detail höchstens 16 000 Byte (eine Zeile ist sonst gut 2 000 Byte gross).
+alter table events
+  add constraint events_version check (version in ('A','B','C')),
+  add constraint events_participant_id_length check (char_length(participant_id) between 1 and 64),
+  add constraint events_event_length check (char_length(event) between 1 and 40),
+  add constraint events_scene_id_length check (scene_id is null or char_length(scene_id) <= 100),
+  add constraint events_detail_size check (detail is null or octet_length(detail::text) <= 16000);
+
+alter table answers
+  add constraint answers_version check (version in ('A','B','C')),
+  add constraint answers_participant_id_length check (char_length(participant_id) between 1 and 64),
+  add constraint answers_survey_length check (char_length(survey) between 1 and 64),
+  add constraint answers_item_length check (char_length(item) between 1 and 64);
+
+-- Persönliche Codes ({completionCode} in meta.debriefText): eine einzige Spalte, ohne
+-- Teilnehmer-ID und ohne Uhrzeit, damit sich ein Code keinen Antworten zuordnen lässt.
+create table completion_codes (
+  code text primary key,
+  constraint completion_codes_format check (code ~ '^[A-Z]{1,20}-[A-HJ-NP-Z2-9]{8}$')
+);
+alter table completion_codes enable row level security;
+create policy "anon darf completion_codes einfuegen"
+  on completion_codes for insert to anon with check (true);
+revoke all on table completion_codes from anon, authenticated;
+grant insert on table completion_codes to anon;

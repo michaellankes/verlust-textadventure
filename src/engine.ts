@@ -6,6 +6,19 @@ import type { Condition, NextTarget, Vars, VarValue } from "./types";
  * Ersetzt {variablenname} im Text durch den aktuellen Wert.
  * `shout`: eingesetzte Werte in Grossbuchstaben (Szenen mit `shout: true`).
  */
+/** Höchstlänge eines Eingabefelds (`input`) in Zeichen. */
+export const INPUT_MAX_LENGTH = 20;
+
+/**
+ * Eingabefelder sind Namensfelder: erlaubt sind nur Buchstaben (auch Umlaute und Akzente),
+ * Leerzeichen, Bindestrich und Apostroph, höchstens INPUT_MAX_LENGTH Zeichen. Alles andere
+ * wird beim Tippen oder Einfügen weggelassen.
+ */
+export function sanitizeName(value: string): string {
+  const allowed = value.replace(/[^\p{L}\p{M} '\u2019-]/gu, "");
+  return Array.from(allowed).slice(0, INPUT_MAX_LENGTH).join("");
+}
+
 export function interpolate(text: string, vars: Vars, shout = false): string {
   return text.replace(/\{(\w+)\}/g, (match, name: string) => {
     if (!(name in vars)) return match;

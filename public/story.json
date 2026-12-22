@@ -9,13 +9,13 @@
       "C": 40
     },
     "checkpointLabel": "the warehouse",
-    "checkpointIntro": "One thing before you start. Later in the story the game saves one checkpoint. From then on you can go back to it with the button in the top right of the picture. You do not have to use it.",
-    "checkpointMessage": "Checkpoint saved. From now on you can return here with the button in the top right of the picture.",
+    "checkpointIntro": "One thing before you start. During the story the game saves one checkpoint. Later on, a button appears in the top right of the picture. With it you can go back to the checkpoint. You do not have to use it.",
+    "checkpointMessage": "Checkpoint saved. Later on, a button in the top right of the picture lets you return here.",
     "prompt": "You can go back to the warehouse, to the evening before you reached the river, and try again. If you go back, nothing that happened after the river will have happened. Or you can leave things as they are now, and go on. Either is fine.",
     "promptBack": "Go back to the warehouse",
     "promptContinue": "Go on",
-    "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. The pictures in the game were made with an AI image generator and then edited by hand. The text was drafted with the help of an AI tool and revised by the research team. Please plan about 45 minutes (about 35 minutes for the game and 8 minutes for the questions). Play on a laptop or computer, not on a phone, in one sitting and in a quiet place. Do not close the window in between.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. You do not receive money for taking part. Students can receive 0.5 VP points: the last page shows a code for this.\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored on servers in Frankfurt, Germany (EU) and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers in an open research repository.\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. Michael Lankes, University of Applied Sciences Upper Austria, Hagenberg Campus, michael.lankes@fh-hagenberg.at.\n\nEthics. Our institution does not have an ethics committee for this kind of research, so this study was not reviewed by one. It follows the ACM policy on research involving human participants: taking part is voluntary and anonymous, you can stop at any time, and you are told about the sad content before you start.\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
-    "debriefText": "Thank you for playing South.\n\nWhat we study. We want to know how people decide when a game lets them undo a loss. Everyone played the same story. People were randomly given one of three versions: in one there was no way back, in one a button let you go back to the warehouse at any time, and in one the game asked you after the river whether you wanted to go back.\n\nSomething we did not tell you. The first crossing of the river always ended with the dog's death, whichever way you chose. You could not have prevented it on the first try. If you went back and took the other way, he survived. We did not say this before, because knowing it would have changed how you played. We are sorry if this felt unfair.\n\nWhat happens with your answers. Your answers are anonymous. They help us understand whether being asked changes the decision, and how people feel about the decision afterwards.\n\nIf the story has upset you, it may help to talk to someone about it. If you have questions about the study, please contact Michael Lankes, University of Applied Sciences Upper Austria, Hagenberg Campus, michael.lankes@fh-hagenberg.at.\n\nPlease do not tell others how the river works, so that their game is like yours was.\n\nVP points. If you are a student and want 0.5 VP points, take a screenshot of this page now. Your code is SOUTH-RIVER-27. Everyone gets the same code, so it cannot be linked to your answers.\n\nYou can now close this window.",
+    "consentText": "Welcome, and thank you for your interest in this study.\n\nWhat this study is about. We study how people experience a short story game. You will play a text adventure called South in your browser and then answer questions about how you experienced it.\n\nWhat you will do. You read short texts, look at pictures and make decisions by clicking. During and after the game you answer questions on rating scales and two questions in your own words. The pictures in the game were made with an AI image generator and then edited by hand. The text was drafted with the help of an AI tool and revised by the research team. Please plan about 45 minutes (about 35 minutes for the game and 10 minutes for the questions). Play on a laptop or computer, not on a phone, in one sitting and in a quiet place. Do not close the window in between.\n\nPlease note. The story is set in an abandoned winter landscape. It contains the death of an animal companion and can be sad. If you do not want to read such a story, please do not take part.\n\nVoluntary participation. Taking part is voluntary. You can stop at any time by closing the browser window, without giving a reason and without any disadvantage. You do not receive money for taking part. Students can receive 0.5 VP points: the last page shows a code for this.\n\nYour data. We store your decisions in the game, the time you spend on each page and your answers to the questions. We do not store your name, your e-mail address or your IP address. The game asks you to type a name for yourself. This name stays in your browser and is not stored. The name you give to an animal in the story is stored, so please do not use the name of a real person for it. Please do not write names or other personal details into the open answers. Because the data are anonymous, we cannot find and delete your record after you have finished.\n\nUse of the data. The data are stored in a database of the provider Supabase, on a server in the EU (Frankfurt, Germany), and are used for research and teaching. Results are published only in a form that does not identify anyone. The anonymous data may be shared with other researchers in an open research repository.\n\nWho can take part. You must be at least 18 years old and able to read English comfortably.\n\nContact. Michael Lankes, University of Applied Sciences Upper Austria, Hagenberg Campus, michael.lankes@fh-hagenberg.at.\n\nEthics. Our institution does not have an ethics committee for this kind of research, so this study was not reviewed by one. It follows the ACM policy on research involving human participants: taking part is voluntary and anonymous, you can stop at any time, and you are told about the sad content before you start.\n\nBy clicking the button below you confirm that you are at least 18 years old, that you have read and understood this information and that you agree to take part.",
+    "debriefText": "Thank you for playing South.\n\nWhat we study. We want to know how people decide when a game lets them undo a loss. Everyone played the same story. People were randomly given one of three versions: in one there was no way back, in one a button let you go back to the warehouse after the loss, and in one the game also asked you whether you wanted to go back.\n\nSomething we did not tell you. The first crossing of the river always ended with the dog's death, whichever way you chose. You could not have prevented it on the first try. If you went back and took the other way, he survived. We did not say this before, because knowing it would have changed how you played. We are sorry if this felt unfair.\n\nWhat happens with your answers. Your answers are anonymous. They help us understand whether being asked changes the decision, and how people feel about the decision afterwards.\n\nIf the story has upset you, it may help to talk to someone about it. If you have questions about the study, please contact Michael Lankes, University of Applied Sciences Upper Austria, Hagenberg Campus, michael.lankes@fh-hagenberg.at.\n\nPlease do not tell others how the river works, so that their game is like yours was.\n\nVP points. If you are a student and want 0.5 VP points, take a screenshot of this page now. Your personal code is {completionCode}. It works only once. We keep the codes in a separate list, without your answers, so we can check that a code is real but not which answers belong to it.\n\nYou can now close this window.",
     "questionnaireUrl": "https://example.org/form",
     "doNotLog": [
       "playerName"
@@ -38,7 +38,7 @@
       }
     },
     "questionnaire": {
-      "intro": "The story is over. Before the last page, please answer some questions about how you experienced the game. This takes about eight minutes. There are no right or wrong answers.",
+      "intro": "The story is over. Before the last page, please answer some questions about how you experienced the game. This takes about ten minutes. There are no right or wrong answers.",
       "pages": [
         {
           "id": "q1_appreciation_fun",
@@ -150,7 +150,7 @@
           "scale": 5,
           "minLabel": "not at all",
           "maxLabel": "very much",
-          "instruction": "Think about what happened at the river. How much did you feel ...",
+          "instruction": "Think of the moment when you lost the dog in the river. How much did you feel ...",
           "items": [
             {
               "id": "guilt_regret",
@@ -176,11 +176,11 @@
           "items": [
             {
               "id": "resp_responsible",
-              "text": "I feel responsible for what happened to the dog."
+              "text": "I feel responsible for losing the dog in the river."
             },
             {
               "id": "resp_decisions",
-              "text": "What happened to the dog was a result of my decisions."
+              "text": "Losing the dog in the river was a result of my decisions."
             },
             {
               "id": "peace_atpeace",
@@ -192,11 +192,7 @@
             },
             {
               "id": "peace_goback",
-              "text": "I would like to go back and change what happened."
-            },
-            {
-              "id": "value_after",
-              "text": "Going back to the warehouse would have undone something that mattered to me."
+              "text": "I wish I could still change something about what happened."
             },
             {
               "id": "regret_did",
@@ -243,6 +239,14 @@
                 "He would die again",
                 "I did not think about it"
               ]
+            },
+            {
+              "id": "value_after",
+              "type": "scale",
+              "scale": 7,
+              "minLabel": "strongly disagree",
+              "maxLabel": "strongly agree",
+              "text": "Going back to the warehouse means losing something that mattered to me."
             }
           ]
         },
@@ -405,7 +409,8 @@
           "next": "s01_road_1"
         }
       ],
-      "image": "img/01_road_1_allein.png"
+      "image": "img/01_road_1_allein.png",
+      "hideReturn": true
     },
     {
       "id": "s01_road_1",
@@ -429,7 +434,8 @@
           "next": "s01_road_2"
         }
       ],
-      "image": "img/01_road_1_allein.png"
+      "image": "img/01_road_1_allein.png",
+      "hideReturn": true
     },
     {
       "id": "s01_road_2",
@@ -459,7 +465,8 @@
           "next": "s01_road_3"
         }
       ],
-      "image": "img/01_road_2_autos.png"
+      "image": "img/01_road_2_autos.png",
+      "hideReturn": true
     },
     {
       "id": "s01_road_3",
@@ -495,7 +502,8 @@
           "next": "s01_road_4"
         }
       ],
-      "image": "img/01_car_map.png"
+      "image": "img/01_car_map.png",
+      "hideReturn": true
     },
     {
       "id": "s01_road_3b",
@@ -517,7 +525,8 @@
           "effects": {},
           "next": "s01_road_4"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s01_road_4",
@@ -547,7 +556,8 @@
           "next": "s01_road_5"
         }
       ],
-      "image": "img/01_suitcase.png"
+      "image": "img/01_suitcase.png",
+      "hideReturn": true
     },
     {
       "id": "s01_road_4b",
@@ -566,7 +576,8 @@
           "effects": {},
           "next": "s01_road_5"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s01_road_5",
@@ -599,7 +610,8 @@
           "next": "s01_road_6"
         }
       ],
-      "image": "img/01_sign.png"
+      "image": "img/01_sign.png",
+      "hideReturn": true
     },
     {
       "id": "s01_road_5b",
@@ -618,7 +630,8 @@
           "effects": {},
           "next": "s01_road_6"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s01_road_6",
@@ -644,7 +657,8 @@
           "next": "s02_station_1"
         }
       ],
-      "image": "img/01_road_south.png"
+      "image": "img/01_road_south.png",
+      "hideReturn": true
     },
     {
       "id": "s02_station_1",
@@ -682,7 +696,8 @@
           "next": "s02_station_2"
         }
       ],
-      "image": "img/02_station.png"
+      "image": "img/02_station.png",
+      "hideReturn": true
     },
     {
       "id": "s02_station_2",
@@ -722,7 +737,8 @@
           "next": "s02_station_4"
         }
       ],
-      "image": "img/02_station_inside.png"
+      "image": "img/02_station_inside.png",
+      "hideReturn": true
     },
     {
       "id": "s02_station_3",
@@ -738,7 +754,8 @@
           "effects": {},
           "next": "s02_station_4"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s02_station_4",
@@ -764,7 +781,8 @@
           "next": "s03_bus_1"
         }
       ],
-      "image": "img/02_bowl.png"
+      "image": "img/02_bowl.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_1",
@@ -784,7 +802,8 @@
           "next": "s03_bus_2"
         }
       ],
-      "image": "img/03_bus_1_ankunft.png"
+      "image": "img/03_bus_1_ankunft.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_2",
@@ -818,7 +837,8 @@
           "next": "s03_bus_3"
         }
       ],
-      "image": "img/03_bus_inside_1_hund.png"
+      "image": "img/03_bus_inside_1_hund.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_3",
@@ -846,7 +866,8 @@
           },
           "next": "s03_bus_4"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s03_bus_4",
@@ -893,7 +914,8 @@
           "next": "s03_bus_5b"
         }
       ],
-      "image": "img/03_bus_inside_2_rucksack.png"
+      "image": "img/03_bus_inside_2_rucksack.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_4b",
@@ -922,7 +944,8 @@
           },
           "next": "s03_bus_5b"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s03_bus_5a",
@@ -939,7 +962,8 @@
           "next": "s03_bus_6"
         }
       ],
-      "image": "img/03_bus_inside_3_dose.png"
+      "image": "img/03_bus_inside_3_dose.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_5b",
@@ -956,7 +980,8 @@
           "next": "s03_bus_6"
         }
       ],
-      "image": "img/03_bus_inside_2_rucksack.png"
+      "image": "img/03_bus_inside_2_rucksack.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_6",
@@ -977,7 +1002,8 @@
           "next": "s03_bus_7"
         }
       ],
-      "image": "img/03_bus_inside_4_name.png"
+      "image": "img/03_bus_inside_4_name.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_7",
@@ -1005,7 +1031,8 @@
           },
           "next": "s03_bus_8b"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s03_bus_8a",
@@ -1025,7 +1052,8 @@
           "next": "s03_road_1"
         }
       ],
-      "image": "img/03_bus_8a_stufen.png"
+      "image": "img/03_bus_8a_stufen.png",
+      "hideReturn": true
     },
     {
       "id": "s03_bus_8b",
@@ -1051,7 +1079,8 @@
           "next": "s03_road_1"
         }
       ],
-      "image": "img/03_bus_8b_folgt.png"
+      "image": "img/03_bus_8b_folgt.png",
+      "hideReturn": true
     },
     {
       "id": "s03_road_1",
@@ -1085,7 +1114,8 @@
           "next": "s03_road_2b"
         }
       ],
-      "image": "img/road_walk_1_dahinter.png"
+      "image": "img/road_walk_1_dahinter.png",
+      "hideReturn": true
     },
     {
       "id": "s03_road_2a",
@@ -1105,7 +1135,8 @@
           "next": "s04_house_1"
         }
       ],
-      "image": "img/road_walk_2_daneben.png"
+      "image": "img/road_walk_2_daneben.png",
+      "hideReturn": true
     },
     {
       "id": "s03_road_2b",
@@ -1132,7 +1163,8 @@
           "next": "s04_house_1"
         }
       ],
-      "image": "img/road_walk_6_daemmerung.png"
+      "image": "img/road_walk_6_daemmerung.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_1",
@@ -1167,7 +1199,8 @@
           "next": "s04_house_2"
         }
       ],
-      "image": "img/04_house_1_ankunft.png"
+      "image": "img/04_house_1_ankunft.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_2",
@@ -1204,7 +1237,8 @@
           "next": "s04_house_3"
         }
       ],
-      "image": "img/04_house_inside_1_kalender.png"
+      "image": "img/04_house_inside_1_kalender.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_2b",
@@ -1233,7 +1267,8 @@
           "next": "s04_house_3"
         }
       ],
-      "image": "img/04_house_inside_2_zeichnung.png"
+      "image": "img/04_house_inside_2_zeichnung.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_3",
@@ -1276,7 +1311,8 @@
           "next": "s04_house_4"
         }
       ],
-      "image": "img/04_house_inside_3_schrank.png"
+      "image": "img/04_house_inside_3_schrank.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_4",
@@ -1328,7 +1364,8 @@
           "next": "s04_house_5"
         }
       ],
-      "image": "img/04_house_inside_4_dosen.png"
+      "image": "img/04_house_inside_4_dosen.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_5",
@@ -1378,7 +1415,8 @@
           "next": "s04_house_6"
         }
       ],
-      "image": "img/04_house_inside_5_handschuh.png"
+      "image": "img/04_house_inside_5_handschuh.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_6",
@@ -1415,7 +1453,8 @@
           "next": "s04_house_7b"
         }
       ],
-      "image": "img/04_house_inside_6_nacht.png"
+      "image": "img/04_house_inside_6_nacht.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_7a",
@@ -1453,7 +1492,8 @@
           "next": "s05_estate_1"
         }
       ],
-      "image": "img/04_house_inside_7a_bett.png"
+      "image": "img/04_house_inside_7a_bett.png",
+      "hideReturn": true
     },
     {
       "id": "s04_house_7b",
@@ -1466,13 +1506,13 @@
           "if": {
             "dogNature": "growls, low and tired"
           },
-          "say": " {dogName} lies down an arm's length away."
+          "say": " {dogName} lies down behind you, close, but he keeps his ears up."
         },
         {
           "if": {
             "dogNature": "only watches you"
           },
-          "say": " {dogName} lies down next to you, not touching."
+          "say": " {dogName} lies down behind you. You did not call him."
         },
         {
           "if": {
@@ -1491,7 +1531,8 @@
           "next": "s05_estate_1"
         }
       ],
-      "image": "img/04_house_inside_7b_boden.png"
+      "image": "img/04_house_inside_7b_boden.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_1",
@@ -1528,7 +1569,8 @@
           "next": "s05_estate_2b"
         }
       ],
-      "image": "img/05_estate_1_toben.png"
+      "image": "img/05_estate_1_toben.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_2a",
@@ -1551,7 +1593,8 @@
           "next": "s05_estate_3"
         }
       ],
-      "image": "img/05_estate_2_handschuh.png"
+      "image": "img/05_estate_2_handschuh.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_2b",
@@ -1571,7 +1614,8 @@
           "next": "s05_estate_3"
         }
       ],
-      "image": "img/05_estate_1_toben.png"
+      "image": "img/05_estate_1_toben.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_3",
@@ -1601,7 +1645,8 @@
           "next": "s05_estate_4"
         }
       ],
-      "image": "img/05_estate_3_pfuetze.png"
+      "image": "img/05_estate_3_pfuetze.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_4",
@@ -1638,7 +1683,8 @@
           "next": "s05_estate_5"
         }
       ],
-      "image": "img/05_estate_4_spuren.png"
+      "image": "img/05_estate_4_spuren.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_4b",
@@ -1657,7 +1703,8 @@
           "effects": {},
           "next": "s05_estate_5"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s05_estate_5",
@@ -1684,7 +1731,8 @@
           "next": "s05_estate_6b"
         }
       ],
-      "image": "img/05_estate_5_tuer.png"
+      "image": "img/05_estate_5_tuer.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_6a",
@@ -1707,7 +1755,8 @@
           "next": "s05_road_1"
         }
       ],
-      "image": "img/05_estate_6a_flur.png"
+      "image": "img/05_estate_6a_flur.png",
+      "hideReturn": true
     },
     {
       "id": "s05_estate_6b",
@@ -1727,7 +1776,8 @@
           "next": "s05_road_1"
         }
       ],
-      "image": "img/05_estate_6b_weiter.png"
+      "image": "img/05_estate_6b_weiter.png",
+      "hideReturn": true
     },
     {
       "id": "s05_road_1",
@@ -1752,7 +1802,8 @@
           "next": "s06_market_1"
         }
       ],
-      "image": "img/road_walk_3_voraus.png"
+      "image": "img/road_walk_3_voraus.png",
+      "hideReturn": true
     },
     {
       "id": "s05_stick_1",
@@ -1773,7 +1824,8 @@
           "effects": {},
           "next": "s06_market_1"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s05_stick_2",
@@ -1789,7 +1841,8 @@
           "effects": {},
           "next": "s06_market_1"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s06_market_1",
@@ -1821,7 +1874,8 @@
           "next": "s06_market_5"
         }
       ],
-      "image": "img/06_market_1_eingang.png"
+      "image": "img/06_market_1_eingang.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_2",
@@ -1841,7 +1895,8 @@
           "next": "s06_market_3"
         }
       ],
-      "image": "img/06_market_2_tuer.png"
+      "image": "img/06_market_2_tuer.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_3",
@@ -1861,7 +1916,8 @@
           "next": "s06_market_4"
         }
       ],
-      "image": "img/06_market_3_einsturz.png"
+      "image": "img/06_market_3_einsturz.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_4",
@@ -1881,7 +1937,8 @@
           "next": "s06_market_6"
         }
       ],
-      "image": "img/06_market_4_pfote.png"
+      "image": "img/06_market_4_pfote.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_5",
@@ -1904,7 +1961,8 @@
           "next": "s06_market_6"
         }
       ],
-      "image": "img/06_market_3_einsturz.png"
+      "image": "img/06_market_3_einsturz.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_6",
@@ -1941,7 +1999,8 @@
           "next": "s06_market_7b"
         }
       ],
-      "image": "img/06_market_4_pfote.png"
+      "image": "img/06_market_4_pfote.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_7a",
@@ -1967,7 +2026,8 @@
           "next": "s06_market_8"
         }
       ],
-      "image": "img/06_market_5_verbinden.png"
+      "image": "img/06_market_5_verbinden.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_7b",
@@ -1996,7 +2056,8 @@
           "next": "s06_market_8"
         }
       ],
-      "image": "img/06_market_5b_lecken.png"
+      "image": "img/06_market_5b_lecken.png",
+      "hideReturn": true
     },
     {
       "id": "s06_market_8",
@@ -2055,7 +2116,8 @@
           "next": "s07_barn_1"
         }
       ],
-      "image": "img/06_market_6_ruine.png"
+      "image": "img/06_market_6_ruine.png",
+      "hideReturn": true
     },
     {
       "id": "s07_barn_1",
@@ -2121,7 +2183,8 @@
           "next": "s07_barn_2"
         }
       ],
-      "image": "img/07_barn_1_ankunft.png"
+      "image": "img/07_barn_1_ankunft.png",
+      "hideReturn": true
     },
     {
       "id": "s07_barn_2",
@@ -2182,7 +2245,8 @@
           "next": "s07_barn_3"
         }
       ],
-      "image": "img/07_barn_inside_2_abend.png"
+      "image": "img/07_barn_inside_1_ankunft.png",
+      "hideReturn": true
     },
     {
       "id": "s07_barn_2b",
@@ -2207,7 +2271,9 @@
           },
           "next": "s07_barn_3"
         }
-      ]
+      ],
+      "image": "img/07_barn_inside_1_ankunft.png",
+      "hideReturn": true
     },
     {
       "id": "s07_barn_3",
@@ -2253,7 +2319,9 @@
           },
           "next": "s07_barn_4"
         }
-      ]
+      ],
+      "image": "img/07_barn_inside_2_abend.png",
+      "hideReturn": true
     },
     {
       "id": "s07_barn_4",
@@ -2302,7 +2370,8 @@
           "next": "s07_barn_5b"
         }
       ],
-      "image": "img/07_barn_inside_3_nacht_pfote.png"
+      "image": "img/07_barn_inside_3_nacht_pfote.png",
+      "hideReturn": true
     },
     {
       "id": "s07_barn_5a",
@@ -2324,7 +2393,8 @@
           "effects": {},
           "next": "s07_barn_6"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s07_barn_5b",
@@ -2340,7 +2410,8 @@
           "effects": {},
           "next": "s07_barn_6"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s07_barn_6",
@@ -2363,7 +2434,8 @@
           "effects": {},
           "next": "s07_barn_7b"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s07_barn_7a",
@@ -2382,7 +2454,8 @@
           "effects": {},
           "next": "s07_barn_8"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s07_barn_7b",
@@ -2398,7 +2471,8 @@
           "effects": {},
           "next": "s07_barn_8"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s07_barn_8",
@@ -2447,7 +2521,8 @@
           "next": "s07_road_1"
         }
       ],
-      "image": "img/07_barn_inside_4_morgen.png"
+      "image": "img/07_barn_inside_4_morgen.png",
+      "hideReturn": true
     },
     {
       "id": "s07_road_1",
@@ -2493,7 +2568,8 @@
           "next": "s07_road_2b"
         }
       ],
-      "image": "img/road_walk_4_trinken.png"
+      "image": "img/road_walk_4_trinken.png",
+      "hideReturn": true
     },
     {
       "id": "s07_road_2a",
@@ -2510,7 +2586,8 @@
           "next": "s08_under_1"
         }
       ],
-      "image": "img/road_walk_5_aus_der_hand.png"
+      "image": "img/road_walk_5_aus_der_hand.png",
+      "hideReturn": true
     },
     {
       "id": "s07_road_2b",
@@ -2533,7 +2610,8 @@
           "next": "s08_under_1"
         }
       ],
-      "image": "img/road_walk_4_trinken.png"
+      "image": "img/road_walk_4_trinken.png",
+      "hideReturn": true
     },
     {
       "id": "s08_under_1",
@@ -2569,7 +2647,8 @@
           "next": "s08_under_2b"
         }
       ],
-      "image": "img/08_underpass_1_wasser.png"
+      "image": "img/08_underpass_1_wasser.png",
+      "hideReturn": true
     },
     {
       "id": "s08_under_2a",
@@ -2597,7 +2676,8 @@
           "next": "s08_under_3"
         }
       ],
-      "image": "img/08_underpass_2_tragen.png"
+      "image": "img/08_underpass_2_tragen.png",
+      "hideReturn": true
     },
     {
       "id": "s08_under_2b",
@@ -2623,7 +2703,8 @@
           "next": "s08_under_3"
         }
       ],
-      "image": "img/08_underpass_3_gehen.png"
+      "image": "img/08_underpass_3_gehen.png",
+      "hideReturn": true
     },
     {
       "id": "s08_under_3",
@@ -2648,7 +2729,8 @@
           "next": "s08_road_1"
         }
       ],
-      "image": "img/08_underpass_4_zeichnung.png"
+      "image": "img/08_underpass_4_zeichnung.png",
+      "hideReturn": true
     },
     {
       "id": "s08_under_3b",
@@ -2676,7 +2758,8 @@
           },
           "next": "s08_road_1"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s08_road_1",
@@ -2715,7 +2798,8 @@
           "next": "s09_wh_1"
         }
       ],
-      "image": "img/road_walk_2_daneben.png"
+      "image": "img/road_walk_2_daneben.png",
+      "hideReturn": true
     },
     {
       "id": "s09_wh_1",
@@ -2744,7 +2828,8 @@
           "next": "s09_wh_2"
         }
       ],
-      "image": "img/09_warehouse_1_ankunft.png"
+      "image": "img/09_warehouse_1_ankunft.png",
+      "hideReturn": true
     },
     {
       "id": "s09_wh_2",
@@ -2802,7 +2887,8 @@
           "next": "s09_wh_3"
         }
       ],
-      "image": "img/09_warehouse_2_feuer.png"
+      "image": "img/09_warehouse_2_feuer.png",
+      "hideReturn": true
     },
     {
       "id": "s09_wh_3",
@@ -2898,7 +2984,8 @@
           "effects": {},
           "next": "s09_wh_survey"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s09_wh_3b",
@@ -2914,7 +3001,8 @@
           "effects": {},
           "next": "s09_wh_survey"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s09_wh_survey",
@@ -2931,7 +3019,8 @@
           "effects": {},
           "next": "s09_wh_4"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s09_wh_4",
@@ -2952,7 +3041,8 @@
           "next": "s09_wh_5"
         }
       ],
-      "image": "img/09_warehouse_3_handschuh.png"
+      "image": "img/09_warehouse_3_handschuh.png",
+      "hideReturn": true
     },
     {
       "id": "s09_wh_5",
@@ -2975,7 +3065,8 @@
           "next": "s10_river_1"
         }
       ],
-      "image": "img/09_warehouse_4_tor.png"
+      "image": "img/09_warehouse_4_tor.png",
+      "hideReturn": true
     },
     {
       "id": "s10_river_1",
@@ -2988,7 +3079,7 @@
           "say": " It is wide and brown and loud, with ice along both banks."
         },
         {
-          "say": "\n\n{dogName} walks ahead of you and waits, walks ahead and waits."
+          "say": "\n\n{dogName} runs ahead, stops, and looks back until you have caught up."
         }
       ],
       "choices": [
@@ -2998,7 +3089,8 @@
           "next": "s10_river_2"
         }
       ],
-      "image": "img/10_river_1_ufer.png"
+      "image": "img/10_river_1_ufer.png",
+      "hideReturn": true
     },
     {
       "id": "s10_river_2",
@@ -3031,7 +3123,8 @@
           "effects": {},
           "next": "s10_river_4"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s10_river_3",
@@ -3051,7 +3144,8 @@
           "next": "s10_river_4"
         }
       ],
-      "image": "img/10_river_2_seil.png"
+      "image": "img/10_river_2_seil.png",
+      "hideReturn": true
     },
     {
       "id": "s10_river_4",
@@ -3131,7 +3225,8 @@
           ]
         }
       ],
-      "image": "img/10_river_3_am_wasser.png"
+      "image": "img/10_river_3_am_wasser.png",
+      "hideReturn": true
     },
     {
       "id": "s10_mast_death",
@@ -3354,7 +3449,8 @@
           "next": "s11_with_1"
         }
       ],
-      "image": "img/10_river_9_anderes_ufer_mit_hund.png"
+      "image": "img/10_river_9_anderes_ufer_mit_hund.png",
+      "hideReturn": true
     },
     {
       "id": "s10_bank_1",
@@ -3379,7 +3475,8 @@
           "next": "s10_bank_2b"
         }
       ],
-      "image": "img/10_bank_1_suchen.png"
+      "image": "img/10_bank_1_suchen.png",
+      "hideReturn": true
     },
     {
       "id": "s10_bank_2a",
@@ -3405,7 +3502,8 @@
           "next": "s10_bank_3"
         }
       ],
-      "image": "img/10_bank_2a_rufen.png"
+      "image": "img/10_bank_2a_rufen.png",
+      "hideReturn": true
     },
     {
       "id": "s10_bank_call2",
@@ -3430,7 +3528,8 @@
           "effects": {},
           "next": "s10_bank_3"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s10_bank_call3",
@@ -3455,7 +3554,8 @@
           "effects": {},
           "next": "s10_bank_3"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s10_bank_call4",
@@ -3475,7 +3575,8 @@
           "effects": {},
           "next": "s10_bank_3"
         }
-      ]
+      ],
+      "hideReturn": true
     },
     {
       "id": "s10_bank_2b",
@@ -3492,7 +3593,8 @@
           "next": "s10_bank_3"
         }
       ],
-      "image": "img/10_bank_2b_weggehen.png"
+      "image": "img/10_bank_2b_weggehen.png",
+      "hideReturn": true
     },
     {
       "id": "s10_bank_3",
@@ -3518,7 +3620,8 @@
           "next": "s10_bank_4b"
         }
       ],
-      "image": "img/10_bank_3_handschuh.png"
+      "image": "img/10_bank_3_handschuh.png",
+      "hideReturn": true
     },
     {
       "id": "s10_bank_4a",
@@ -3538,7 +3641,8 @@
           "next": "s11_without_1"
         }
       ],
-      "image": "img/10_bank_4a_handschuh_ufer.png"
+      "image": "img/10_bank_4a_handschuh_ufer.png",
+      "hideReturn": true
     },
     {
       "id": "s10_bank_4b",
@@ -3558,7 +3662,8 @@
           "next": "s11_without_1"
         }
       ],
-      "image": "img/10_bank_3_handschuh.png"
+      "image": "img/10_bank_3_handschuh.png",
+      "hideReturn": true
     },
     {
       "id": "s11_without_1",
@@ -3578,7 +3683,8 @@
           "next": "s11_without_2"
         }
       ],
-      "image": "img/11_house_ohne_1_tuer.png"
+      "image": "img/11_house_ohne_1_tuer.png",
+      "hideReturn": true
     },
     {
       "id": "s11_without_2",
@@ -3598,7 +3704,8 @@
           "next": "s11_without_3"
         }
       ],
-      "image": "img/11_house_ohne_2_wasser.png"
+      "image": "img/11_house_ohne_2_wasser.png",
+      "hideReturn": true
     },
     {
       "id": "s11_without_3",
@@ -3639,7 +3746,8 @@
           "next": "s11_without_4"
         }
       ],
-      "image": "img/11_house_ohne_3_ofen.png"
+      "image": "img/11_house_ohne_3_ofen.png",
+      "hideReturn": true
     },
     {
       "id": "s11_without_4",
@@ -3668,7 +3776,8 @@
           "next": "s11_without_5"
         }
       ],
-      "image": "img/11_house_ohne_4_fenster.png"
+      "image": "img/11_house_ohne_4_fenster.png",
+      "hideReturn": true
     },
     {
       "id": "s11_without_5",
@@ -3688,7 +3797,7 @@
           "say": "You do not say it. You know it, and that is enough. "
         },
         {
-          "say": "You sit with your back to the warm stove and listen to the house. Nothing in it is waiting for you. After a while you sleep."
+          "say": "You sit by the warm stove and listen to the house. Nothing in it is waiting for you. After a while you sleep."
         }
       ],
       "choices": [
@@ -3738,7 +3847,8 @@
           "next": "s11_with_2"
         }
       ],
-      "image": "img/11_house_mit_1_tuer.png"
+      "image": "img/11_house_mit_1_tuer.png",
+      "hideReturn": true
     },
     {
       "id": "s11_with_2",
@@ -3758,7 +3868,8 @@
           "next": "s11_with_3"
         }
       ],
-      "image": "img/11_house_mit_2_wasser.png"
+      "image": "img/11_house_mit_2_wasser.png",
+      "hideReturn": true
     },
     {
       "id": "s11_with_3",
@@ -3790,7 +3901,8 @@
           "next": "s11_with_4"
         }
       ],
-      "image": "img/11_house_mit_3_ofen.png"
+      "image": "img/11_house_mit_3_ofen.png",
+      "hideReturn": true
     },
     {
       "id": "s11_with_4",
@@ -3810,7 +3922,8 @@
           "next": "END"
         }
       ],
-      "image": "img/11_house_mit_4_fenster.png"
+      "image": "img/11_house_mit_4_fenster.png",
+      "hideReturn": true
     }
   ]
 }

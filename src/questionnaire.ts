@@ -135,6 +135,8 @@ export interface QuestionnaireState {
   draft: Draft;
   /** Fragebogen abgeschlossen: beim Neuladen kommt direkt die letzte Seite. */
   done: boolean;
+  /** Persönlicher Code für die letzte Seite; bleibt nach einem Neuladen derselbe. */
+  code?: string;
 }
 
 const STATE_KEY = "questionnaire_state";

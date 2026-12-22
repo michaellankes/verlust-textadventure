@@ -29,7 +29,7 @@ const GUTTER = 32;
 /** Abstand des Players oben und unten zusammen (CSS-Pixel, .player in styles.css). */
 const VERTICAL_PADDING = 24;
 
-interface Viewport {
+export interface Viewport {
   w: number;
   h: number;
   dpr: number;
@@ -80,8 +80,14 @@ export function frameSize(
  * Höhe des längsten Szenentexts samt Knöpfen bei gegebener Bildbreite, gemessen mit
  * denselben CSS-Klassen wie im Spiel. Bedingte Bausteine: nur der längste einer Szene
  * zählt mit (meist schliessen sie sich gegenseitig aus). Variablen zählen als 8 Zeichen.
+ * In der Checkpoint-Szene zählt die Meldung meta.checkpointMessage mit (steht dort über dem Text).
  */
-export function measureTallestScene(scenes: Scene[], width: number, narrow = false): number {
+export function measureTallestScene(
+  scenes: Scene[],
+  width: number,
+  narrow = false,
+  checkpointNote?: string,
+): number {
   // Hülle wie im Spiel, damit die Regeln für schmale Bildschirme (Abstände, Knopfhöhe) greifen.
   const wrap = document.createElement("div");
   wrap.className = "crt-type" + (narrow ? " player-narrow" : "");
@@ -96,17 +102,21 @@ export function measureTallestScene(scenes: Scene[], width: number, narrow = fal
   const body = document.createElement("div");
   body.className = "scene-body";
   wrap.append(body);
+  const note = document.createElement("p");
+  note.className = "checkpoint-note";
+  note.textContent = checkpointNote ?? "";
   const text = document.createElement("p");
   text.className = "scene-text";
   const choices = document.createElement("div");
   choices.className = "choices";
-  body.append(text, choices);
+  body.append(note, text, choices);
   document.body.append(wrap);
   let tallest = 0;
   for (const scene of scenes) {
     const conditional = scene.text
       .filter((b) => b.if && b.say)
       .sort((a, b) => (b.say?.length ?? 0) - (a.say?.length ?? 0))[0];
+    note.style.display = scene.checkpoint && checkpointNote ? "" : "none";
     text.replaceChildren();
     for (const block of scene.text) {
       if (block.if && block !== conditional) continue;
@@ -153,9 +163,49 @@ function readViewport(): Viewport {
   };
 }
 
+/**
+ * Browser-Zoom: Die Schrift wächst mit dem Zoom (CSS-Pixel bleiben gleich, werden aber grösser).
+ * Damit das Bild mitwächst, wird die Grösse so gewählt, als stünde der Zoom noch wie beim Laden
+ * der Seite (`baseDpr`): die Bildbreite in CSS-Pixeln bleibt dann beim Zoomen gleich. Der Faktor
+ * wird danach wieder auf ganze Geräte-Pixel gerundet, damit die Pixel scharf bleiben. Breiter als
+ * das Fenster wird das Bild nicht; ist es mit Text höher als das Fenster, wird gescrollt.
+ */
+export function zoomedFrame(
+  nativeW: number,
+  nativeH: number,
+  vp: Viewport,
+  baseDpr: number,
+  tallestBody?: (imageWidth: number) => number,
+): Frame {
+  const zoom = vp.dpr / baseDpr;
+  if (Math.abs(zoom - 1) < 0.01) return frameSize(nativeW, nativeH, vp, tallestBody);
+  const narrow = vp.narrow ?? vp.w < NARROW_BELOW;
+  // Fenster in den CSS-Pixeln des Zooms beim Laden.
+  const base = frameSize(
+    nativeW,
+    nativeH,
+    { w: vp.w * zoom, h: vp.h * zoom, dpr: baseDpr, narrow },
+    tallestBody,
+  );
+  const availW = Math.max(1, vp.w - (narrow ? 0 : GUTTER));
+  let f: Frame;
+  if (base.scale === null) {
+    const width = Math.min(base.width, availW);
+    f = { width, height: (width * nativeH) / nativeW, scale: null, narrow };
+  } else {
+    const kFit = Math.floor((availW * vp.dpr) / nativeW);
+    const k = Math.max(1, Math.min(Math.round((base.width * vp.dpr) / nativeW), kFit));
+    f = { width: (k * nativeW) / vp.dpr, height: (k * nativeH) / vp.dpr, scale: k, narrow };
+  }
+  if (tallestBody) f.blockHeight = f.height + tallestBody(f.width) + VERTICAL_PADDING;
+  return f;
+}
+
 /** Bildfläche passend zu Fenster und Geschichte; rechnet bei Grössen- oder Zoomänderung neu. */
 export function usePixelFrame(nativeW: number, nativeH: number, story: Story): Frame {
   const [vp, setVp] = useState<Viewport>(readViewport);
+  // Zoom beim Laden der Seite: Bezugsgrösse für zoomedFrame.
+  const [baseDpr] = useState(() => window.devicePixelRatio || 1);
   const [fontsReady, setFontsReady] = useState(false);
 
   useEffect(() => {
@@ -182,19 +232,19 @@ export function usePixelFrame(nativeW: number, nativeH: number, story: Story): F
 
   return useMemo(
     () =>
-      frameSize(nativeW, nativeH, vp, (imageWidth) => {
+      zoomedFrame(nativeW, nativeH, vp, baseDpr, (imageWidth) => {
         // Auf schmalen Bildschirmen läuft der Text über die ganze Breite, nicht nur unter dem Bild.
         const narrow = vp.narrow ?? vp.w < NARROW_BELOW;
         const width = narrow ? vp.w : imageWidth;
         const key = Math.round(width) * (narrow ? -1 : 1);
         let h = cache.current.get(key);
         if (h === undefined) {
-          h = measureTallestScene(story.scenes, width, narrow);
+          h = measureTallestScene(story.scenes, width, narrow, story.meta.checkpointMessage);
           cache.current.set(key, h);
         }
         return h;
       }),
-    [nativeW, nativeH, vp, story, fontsReady],
+    [nativeW, nativeH, vp, baseDpr, story, fontsReady],
   );
 }
 

@@ -1,5 +1,5 @@
 import type { TextBlock, Vars } from "../types";
-import { checkCondition, interpolate } from "../engine";
+import { INPUT_MAX_LENGTH, checkCondition, interpolate, sanitizeName } from "../engine";
 
 /**
  * Rendert die Textbausteine einer Szene als Fliesstext:
@@ -59,7 +59,11 @@ export function TextBlocks({
               type="text"
               value={value}
               placeholder={block.placeholder ?? ""}
-              onChange={(e) => onSetVariable(varName, e.target.value)}
+              maxLength={INPUT_MAX_LENGTH * 2}
+              autoComplete="off"
+              spellCheck={false}
+              // Nur Buchstaben, Leerzeichen, Bindestrich, Apostroph; höchstens 20 Zeichen (engine.ts).
+              onChange={(e) => onSetVariable(varName, sanitizeName(e.target.value))}
               onBlur={() => onCommitInput(varName)}
             />
           );

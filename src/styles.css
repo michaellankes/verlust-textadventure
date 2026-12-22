@@ -25,6 +25,15 @@ input[type="radio"]:focus-visible {
   box-sizing: border-box;
 }
 
+/* Keine Ligaturen: "ff", "fi", "fl" bleiben einzelne Zeichen, auch in Eingabefeldern, Knöpfen
+   und Platzhaltern. !important, weil Regeln mit `font:` den Wert sonst zurücksetzen. */
+*,
+*::before,
+*::after,
+::placeholder {
+  font-variant-ligatures: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -132,21 +141,12 @@ body {
   background: rgba(20, 21, 26, 0.85);
 }
 
-/* Kurze Meldung beim Setzen des Checkpoints (~4 s) */
-.checkpoint-toast {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  z-index: 2;
-  max-width: 90%;
-  padding: 0.4rem 0.9rem;
-  border-radius: 4px;
-  background: rgba(20, 21, 26, 0.85);
-  color: var(--text);
-  font-size: 0.9rem;
-  text-align: center;
-  animation: fade-in 0.3s ease both;
+/* Meldung beim Setzen des Checkpoints: fest unter dem Bild, bis man in der Szene weiterklickt */
+.checkpoint-note {
+  margin: 0 0 0.9rem;
+  padding: 0.35rem 0.7rem;
+  border-left: 3px solid var(--accent);
+  color: var(--accent);
 }
 
 /* Bildfläche: 16:9, volle Breite, ruhige Fläche wenn kein Bild */
@@ -1244,10 +1244,6 @@ body {
   border-radius: 0;
 }
 
-.crt-type .checkpoint-toast {
-  font-size: 0.8em;
-  border-radius: 0;
-}
 
 .crt-type .scene-image {
   border-radius: 0;

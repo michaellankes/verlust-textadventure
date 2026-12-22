@@ -27,7 +27,7 @@ export type EventName =
   | "questionnaire_complete";
 
 interface QueueItem {
-  table: "events" | "answers";
+  table: "events" | "answers" | "completion_codes";
   row: Record<string, unknown>;
 }
 
@@ -159,6 +159,21 @@ export function logPostAnswers(answers: { item: string; value: number | string }
 }
 
 /**
+ * Persönlicher Code: geht allein in die Tabelle completion_codes, ohne Teilnehmer-ID,
+ * Version und Uhrzeit, damit er sich keinen Antworten zuordnen lässt.
+ */
+export function logCompletionCode(code: string): void {
+  if (!loggingActive) return;
+  if (!enabled) {
+    console.debug("[completion_code]", code);
+    return;
+  }
+  queue.push({ table: "completion_codes", row: { code } });
+  saveQueue();
+  void flush();
+}
+
+/**
  * Schickt den Puffer ab. Zeilen werden nach Tabelle und Spalten gruppiert (ein Insert
  * braucht gleiche Spalten); innerhalb einer Gruppe bleibt die Reihenfolge erhalten.
  * Lehnt der Server eine Gruppe ab, bleibt sie im Puffer, die anderen gehen trotzdem raus.
@@ -207,6 +222,8 @@ async function send(table: string, rows: Record<string, unknown>[]): Promise<boo
       body: JSON.stringify(rows),
       keepalive: true,
     });
+    // Ein Code, den es schon gibt (409), ist angekommen; nochmals schicken hilft nicht.
+    if (table === "completion_codes" && res.status === 409) return true;
     if (!res.ok) console.warn(`Logging: ${table} HTTP ${res.status}`);
     return res.ok;
   } catch {

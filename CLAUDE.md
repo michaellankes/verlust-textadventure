@@ -75,10 +75,15 @@ kein Scrollen über mehrere Bildschirme.
   die Fläche in der Röhre: Fenster minus Gehäuse und Innenabstand (je Seite 36 px, unter 600 px 10 px;
   `CRT_INSET` in `pixelFrame.ts` und `--crt-bezel` + `--crt-pad` in `styles.css` müssen übereinstimmen).
   Der Faktor hängt nur von Fenster, Bildgrösse und Geschichte ab und springt nicht von Szene zu Szene. Die
+  Rechnung geht vom Browser-Zoom beim Laden der Seite aus: Zoomt man danach (Strg +/-), wird das Bild wie
+  die Schrift grösser bzw. kleiner (gleiche CSS-Breite, auf ganze Geräte-Pixel gerundet, nie breiter als das
+  Fenster; passt es mit dem Text nicht mehr, wird gescrollt; seit 22.12.2026, `zoomedFrame`). Die
   Textspalte ist höchstens 40em breit. Bilder der möglichen nächsten Szenen werden im Hintergrund vorgeladen.
 - Schriften liegen im Projekt (npm-Pakete `@fontsource/...`, kein Aufruf an Google Fonts): Im Fernseher alles
   in VT323 (Terminalschrift der 80er), Fliesstext 25 px, unter 600 px 22 px. Der Editor nutzt weiter
   Systemschrift; Literata und Pixelify Sans sind noch eingebunden, im Player aber nicht mehr in Gebrauch.
+  Ligaturen sind überall abgeschaltet (`font-variant-ligatures: none`, auch in Eingabefeldern): "ff", "fi",
+  "fl" bleiben einzelne Zeichen.
 - Tastatur: die Tasten 1 bis 9 wählen die Entscheidungen einer Szene bzw. die beiden Knöpfe der
   Prompt-Seite, wie ein Klick (nicht, solange ein Eingabefeld den Fokus hat). Die Nummern stehen klein vor
   den Knöpfen und fehlen auf Touch-Geräten. Der Checkpoint-Knopf hat bewusst keine Taste.
@@ -99,17 +104,19 @@ Geschichte ist in allen Versionen identisch. Die Version steuert nur die Hülle:
 | Version | Erste Seite | Checkpoint-Knopf | Nach der Szene mit `promptAfter: true` |
 | --- | --- | --- | --- |
 | A | Nur Einwilligung | Nicht vorhanden, auch nicht grau | Nichts Besonderes, es geht normal weiter |
-| B | Einwilligung; nach dem Titelbild eine eigene Seite mit `meta.checkpointIntro` (siehe unten) | Vorhanden, sichtbar ausser in Szenen mit `hideReturn` (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
+| B | Einwilligung; nach dem Titelbild eine eigene Seite mit `meta.checkpointIntro` (siehe unten) | Vorhanden, sobald der Checkpoint gesetzt ist, ausser in Szenen mit `hideReturn` (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
 | C | Wie B | Wie B | Vor dem Weitergehen erscheint eine eigene Seite mit dem Text aus `meta.prompt` und zwei Knöpfen: `meta.promptBack` (zurück zum Checkpoint) und `meta.promptContinue` (weiter). |
 
 ### Checkpoint-Knopf (nur B und C)
 
-- Steht oben rechts, immer sichtbar, mit Text, kein Icon-Menü. Ausnahme: In Szenen mit `hideReturn: true`
-  fehlt er ganz (auch nicht grau); in der nächsten Szene ohne das Feld ist er wieder da.
-- Solange kein Checkpoint gesetzt ist: grau, Beschriftung `meta.ui.noCheckpoint`, nicht klickbar.
+- Steht oben rechts, mit Text, kein Icon-Menü. Ausnahme: In Szenen mit `hideReturn: true`
+  fehlt er ganz; in der nächsten Szene ohne das Feld ist er wieder da.
+- Solange kein Checkpoint gesetzt ist, gibt es keinen Knopf (seit 22.12.2026; vorher grau mit
+  `meta.ui.noCheckpoint`, das Feld wird nicht mehr gebraucht).
 - Sobald eine Szene mit `checkpoint: true` betreten wurde: farbig, Beschriftung `meta.ui.returnTo` mit dem
-  Namen aus `meta.checkpointLabel` eingesetzt. Beim Setzen erscheint einmal kurz (etwa 4 Sekunden) die
-  Meldung aus `meta.checkpointMessage`.
+  Namen aus `meta.checkpointLabel` eingesetzt. Beim Setzen steht die Meldung aus `meta.checkpointMessage`
+  in dieser Szene fest unter dem Bild (über dem Text), bis man eine Entscheidung anklickt (seit 22.12.2026;
+  vorher kurz eingeblendet). Bei einer Rückkehr zum Checkpoint erscheint sie nicht noch einmal.
 - Klick: KEINE Bestätigung, keine Warnung. Ein Klick, und man ist wieder in der Checkpoint-Szene, mit exakt
   dem Variablenstand von damals.
 - Der Knopf bleibt bis zum Ende des Spiels aktiv. Rückkehr ist mehrfach möglich. Jede Rückkehr wird geloggt.
@@ -240,6 +247,9 @@ Regeln zum Format:
 - Eingabefelder (`input`) sind Pflicht: Die Knöpfe zur nächsten Szene sind erst aktiv, wenn in jedem
   sichtbaren Eingabefeld der Szene etwas steht (nur Leerzeichen zählen nicht). Ein leeres Feld ist farbig
   hinterlegt; ein Klick auf einen grauen Knopf oder seine Zahlentaste setzt den Cursor ins erste leere Feld.
+- Eingabefelder sind Namensfelder (seit 22.12.2026): nur Buchstaben (auch Umlaute und Akzente), Leerzeichen,
+  Bindestrich und Apostroph, höchstens 20 Zeichen; alles andere wird beim Tippen oder Einfügen weggelassen
+  (`sanitizeName` in `engine.ts`). Eingaben und Freitexte werden nirgends als HTML eingesetzt.
 - `if` ist ein Objekt aus Variable und Wert. Für Zahlen gibt es `gte` und `lte`. Mehrere Bedingungen in einem
   `if` gelten als UND. Mehr Logik braucht es nicht.
 - `choices` sind Knöpfe unter dem Text. `effects` addieren auf Zahlen oder setzen Text. `next` ist entweder
@@ -393,7 +403,17 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 - Senden sofort nach jedem Ereignis. Wenn es fehlschlägt: lokal puffern, bei nächster Gelegenheit nachschicken.
 - Am Ende des Spiels, nur wenn es keinen `meta.questionnaire` gibt: Link zu `meta.questionnaireUrl` mit
   `?pid=<participant_id>&v=<version>` angehängt, und das Ereignis `questionnaire_opened`.
-- Der Anon-Key darf nur in `events` und `answers` einfügen. Keine Leserechte für den Client (Row Level Security).
+- Der Anon-Key darf nur in `events`, `answers` und `completion_codes` einfügen. Keine Leserechte für den
+  Client (Row Level Security, Tabellenrechte nur INSERT).
+- CHECK-Regeln in der Datenbank (seit 22.12.2026, `supabase/schema.sql`): `version` nur A, B oder C;
+  `participant_id` 1 bis 64 Zeichen; `event` höchstens 40, `scene_id` höchstens 100, `survey` und `item`
+  höchstens 64, `value_text` höchstens 1000 Zeichen; `detail` höchstens 16 000 Byte.
+- Persönlicher Code (seit 22.12.2026): Steht `{completionCode}` in `meta.debriefText`, wird nach dem
+  Absenden der letzten Fragebogenseite (ohne Fragebogen: am Ende des Spiels) ein Code erzeugt
+  (`crypto.getRandomValues`, Form `<TITEL>-XXXXXXXX`, also `SOUTH-...`, 8 Zeichen ohne 0, O, 1, I) und an
+  dieser Stelle gezeigt. Gespeichert wird er nur in der Tabelle `completion_codes` (eine Spalte `code`,
+  Primärschlüssel), ohne Teilnehmer-ID, ohne Uhrzeit, ohne Eintrag in `events`. Nach einem Neuladen
+  bleibt derselbe Code stehen. Die Vorschau zeigt einen Code, speichert ihn aber nicht.
 
 ## Erste Seite und letzte Seite
 

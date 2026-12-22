@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Choice, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext, sceneImage } from "../engine";
-import { initLogging, logAnswers, logEvent, logPostAnswers } from "../logging";
+import { initLogging, logAnswers, logCompletionCode, logEvent, logPostAnswers } from "../logging";
+import { CODE_PLACEHOLDER, makeCompletionCode } from "../completionCode";
 import {
   UI_DEFAULTS,
   loadQuestionnaireState,
@@ -61,7 +62,8 @@ export function Player({
   // Das zuletzt gezeigte Bild bleibt stehen, wenn eine Szene keines hat.
   const [image, setImage] = useState<string | null>(null);
   const [checkpoint, setCheckpoint] = useState<CheckpointState | null>(null);
-  const [showCheckpointToast, setShowCheckpointToast] = useState(false);
+  // Meldung meta.checkpointMessage: steht in der Checkpoint-Szene fest unter dem Bild, bis man weiterklickt.
+  const [showCheckpointNote, setShowCheckpointNote] = useState(false);
   // Ziel, das nach der Prompt-Seite (Version C) angesteuert wird.
   const [pendingTarget, setPendingTarget] = useState<string | null>(null);
   // remember-Variablen überleben die Rückkehr zum Checkpoint:
@@ -144,13 +146,6 @@ export function Player({
     return result;
   }, [scene, vars, image]);
 
-  // Checkpoint-Meldung nach etwa 4 Sekunden ausblenden.
-  useEffect(() => {
-    if (!showCheckpointToast) return;
-    const timer = setTimeout(() => setShowCheckpointToast(false), 4000);
-    return () => clearTimeout(timer);
-  }, [showCheckpointToast]);
-
   function setVariable(name: string, value: string, source?: "choose") {
     const next = { ...vars, [name]: value };
     setVars(next);
@@ -164,11 +159,26 @@ export function Player({
     logEvent("input", sceneId, { variable: name, value: vars[name] ?? "", vars });
   }
 
+  // Persönlicher Code, nur wenn meta.debriefText {completionCode} enthält. Mit Fragebogen steht er
+  // in qState (überlebt ein Neuladen), sonst nur hier.
+  const usesCode = story.meta.debriefText.includes(CODE_PLACEHOLDER);
+  const [codeNoQuestionnaire, setCodeNoQuestionnaire] = useState<string | null>(null);
+  const completionCode = qState?.code ?? codeNoQuestionnaire;
+
+  /** Erzeugt den Code und schickt ihn allein in completion_codes (ohne ID, ohne Uhrzeit). */
+  function newCompletionCode(): string | undefined {
+    if (!usesCode) return undefined;
+    const code = makeCompletionCode(story.meta.title);
+    logCompletionCode(code);
+    return code;
+  }
+
   function endGame(finalVars: Vars) {
     logEvent("end", sceneId, { vars: finalVars });
     if (story.meta.questionnaire) {
       startQuestionnaire();
     } else {
+      setCodeNoQuestionnaire(newCompletionCode() ?? null);
       setPhase("end");
     }
   }
@@ -203,8 +213,10 @@ export function Player({
     if (!qState) return;
     const total = visiblePages(story.meta.questionnaire!, version).length;
     if (index >= total) {
-      setQState((prev) => prev && { ...prev, page: total, draft: {}, done: true });
       logEvent("questionnaire_complete", null, {});
+      // Code erst nach dem Absenden der letzten Seite; nach einem Neuladen bleibt er derselbe.
+      const code = qState.code ?? newCompletionCode();
+      setQState((prev) => prev && { ...prev, page: total, draft: {}, done: true, code });
       setPhase("end");
       return;
     }
@@ -238,7 +250,7 @@ export function Player({
         vars: varsAtEntry,
         image: imageAtEntry,
       });
-      setShowCheckpointToast(true);
+      setShowCheckpointNote(true);
       logEvent("checkpoint_set", target, { vars: varsAtEntry });
     }
   }
@@ -254,6 +266,7 @@ export function Player({
     const target = resolveNext(choice.next, nextVars);
     setVars(nextVars);
     setImage(effectiveImage);
+    setShowCheckpointNote(false);
     logEvent("choice", scene.id, { label: choice.label, vars: nextVars });
     leaveScene(scene, target, nextVars, effectiveImage);
   }
@@ -558,7 +571,7 @@ export function Player({
   if (phase === "end" || !scene) {
     return (
       <>
-        <EndPage story={story} version={version} preview={preview} />
+        <EndPage story={story} version={version} preview={preview} code={completionCode} />
         {varsPanel}
       </>
     );
@@ -576,23 +589,17 @@ export function Player({
           frame={frame}
           onNativeSize={updateNativeSize}
         />
-        {/* hideReturn: in dieser Szene fehlt der Knopf ganz (auch nicht grau). */}
-        {version !== "A" && !scene.hideReturn && (
-          <button
-            className={"checkpoint-button" + (checkpoint ? " checkpoint-active" : "")}
-            disabled={!checkpoint}
-            onClick={returnToCheckpoint}
-          >
-            {checkpoint
-              ? interpolate(meta.ui.returnTo, { checkpointLabel: meta.checkpointLabel })
-              : meta.ui.noCheckpoint}
+        {/* Erst ab gesetztem Checkpoint (kein grauer Knopf davor); hideReturn: in dieser Szene fehlt er ganz. */}
+        {version !== "A" && checkpoint && !scene.hideReturn && (
+          <button className="checkpoint-button checkpoint-active" onClick={returnToCheckpoint}>
+            {interpolate(meta.ui.returnTo, { checkpointLabel: meta.checkpointLabel })}
           </button>
-        )}
-        {showCheckpointToast && (
-          <div className="checkpoint-toast">{meta.checkpointMessage}</div>
         )}
       </div>
       <div className="scene-body" ref={sceneBodyRef}>
+        {showCheckpointNote && meta.checkpointMessage && (
+          <p className="checkpoint-note">{meta.checkpointMessage}</p>
+        )}
         <TextBlocks
           blocks={scene.text}
           vars={vars}
@@ -669,18 +676,22 @@ function EndPage({
   story,
   version,
   preview,
+  code,
 }: {
   story: Story;
   version: Version;
   preview: boolean;
+  /** Persönlicher Code für {completionCode} in meta.debriefText. */
+  code: string | null;
 }) {
   const { meta } = story;
+  const debrief = code ? meta.debriefText.split(CODE_PLACEHOLDER).join(code) : meta.debriefText;
   // Mit eingebautem Fragebogen gibt es keinen externen Link mehr.
   if (meta.questionnaire) {
     return (
       <div className="page">
         <PageTitle title={meta.title} />
-        <p className="page-text">{meta.debriefText}</p>
+        <p className="page-text">{debrief}</p>
       </div>
     );
   }
@@ -689,7 +700,7 @@ function EndPage({
   return (
     <div className="page">
       <PageTitle title={meta.title} />
-      <p className="page-text">{meta.debriefText}</p>
+      <p className="page-text">{debrief}</p>
       <a
         className="choice-button questionnaire-link"
         href={url}
