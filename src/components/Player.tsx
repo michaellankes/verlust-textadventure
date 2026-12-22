@@ -600,8 +600,9 @@ export function Player({
           frame={frame}
           onNativeSize={updateNativeSize}
         />
-        {/* Erst ab gesetztem Checkpoint (kein grauer Knopf davor); hideReturn: in dieser Szene fehlt er ganz. */}
-        {version !== "A" && checkpoint && !scene.hideReturn && (
+        {/* Erst ab gesetztem Checkpoint (kein grauer Knopf davor); hideReturn: in dieser Szene fehlt er ganz.
+            Version C: in der Szene mit promptAfter fehlt er auch, denn gleich danach kommt die Frage. */}
+        {version !== "A" && checkpoint && !scene.hideReturn && !(version === "C" && scene.promptAfter) && (
           <button className="checkpoint-button checkpoint-active" onClick={returnToCheckpoint}>
             {interpolate(meta.ui.returnTo, { checkpointLabel: meta.checkpointLabel })}
           </button>

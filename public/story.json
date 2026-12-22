@@ -1664,13 +1664,13 @@
           "if": {
             "filledBottle": "yes"
           },
-          "say": "He has drunk from it, and he is still standing. The water is clean enough. While the bottle fills you see footprints under the roof, half covered by snow."
+          "say": "He has drunk from it, and he is still standing. The water is clean enough. While the bottle fills you see footprints at the edge of the porch, half covered by snow."
         },
         {
           "if": {
             "filledBottle": "no"
           },
-          "say": "You do not know this water. You leave your bottle as it is and wait until he has finished. Then you see footprints under the roof, half covered by snow."
+          "say": "You do not know this water. You leave your bottle as it is and wait until he has finished. Then you see footprints at the edge of the porch, half covered by snow."
         },
         {
           "say": " There are two sizes, and one of them is small. They lead back to the road and on, the way you are going."
@@ -1858,7 +1858,7 @@
       "title": "The supermarket",
       "text": [
         {
-          "say": "At noon you see a supermarket from the road, a low building with a car park. One end of the roof has broken in, and the rest sags. Behind the glass doors you can see shelves, and there are still things on them. Your bag is light."
+          "say": "At noon you see a supermarket from the road, a low building with a car park. One end of the roof has broken in, and the rest sags. Behind the glass doors you can see shelves, and there are still things on them. You do not have enough for the days ahead."
         },
         {
           "say": "\n\n{dogName} stops at the edge of the car park and barks. You have not heard him bark before. The closer you go to the doors, the more he barks."
@@ -2076,7 +2076,7 @@
           "if": {
             "wentIn": "yes"
           },
-          "say": "He had known about the roof. You do not know how. One step further inside, and you would be under it now. "
+          "say": "He had known about the roof. You do not know how. A moment longer at that door, and you would be under it now. "
         },
         {
           "if": {
@@ -2788,7 +2788,7 @@
           "say": "You leave the shoe by the ash. He looks back at it once. "
         },
         {
-          "say": "In the afternoon the snow stops for an hour. He does not walk behind you any more. He walks beside you, and when your hand hangs down, his head is under it."
+          "say": "In the afternoon the snow stops for an hour. He walks close beside you, and when your hand hangs down, his head is under it."
         },
         {
           "say": " You do not know when that started."

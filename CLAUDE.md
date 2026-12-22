@@ -113,10 +113,12 @@ Geschichte ist in allen Versionen identisch. Die Version steuert nur die Hülle:
 | --- | --- | --- | --- |
 | A | Nur Einwilligung | Nicht vorhanden, auch nicht grau | Nichts Besonderes, es geht normal weiter |
 | B | Einwilligung; nach dem Titelbild eine eigene Seite mit `meta.checkpointIntro` (siehe unten) | Vorhanden, sobald der Checkpoint gesetzt ist, ausser in Szenen mit `hideReturn` (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
-| C | Wie B | Wie B | Vor dem Weitergehen erscheint eine eigene Seite mit dem Text aus `meta.prompt` und zwei Knöpfen: `meta.promptBack` (zurück zum Checkpoint) und `meta.promptContinue` (weiter). |
+| C | Wie B | Wie B, fehlt aber auch in der Szene mit `promptAfter: true` (direkt danach kommt die Frage) | Vor dem Weitergehen erscheint eine eigene Seite mit dem Text aus `meta.prompt` und zwei Knöpfen: `meta.promptBack` (zurück zum Checkpoint) und `meta.promptContinue` (weiter). |
 
 ### Checkpoint-Knopf (nur B und C)
 
+- In Version C fehlt er zusätzlich in der Szene mit `promptAfter: true` (seit 22.12.2026), damit niemand
+  zurückkehrt, ohne die Frage gesehen zu haben. In B steht er dort.
 - Steht oben rechts, mit Text, kein Icon-Menü. Ausnahme: In Szenen mit `hideReturn: true`
   fehlt er ganz; in der nächsten Szene ohne das Feld ist er wieder da.
 - Solange kein Checkpoint gesetzt ist, gibt es keinen Knopf (seit 22.12.2026; vorher grau mit
