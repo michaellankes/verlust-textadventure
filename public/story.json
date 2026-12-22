@@ -183,6 +183,14 @@
               "text": "Losing the dog in the river was a result of my decisions."
             },
             {
+              "id": "own_decision",
+              "text": "How the story ended was my own decision."
+            },
+            {
+              "id": "own_responsible",
+              "text": "I feel responsible for how the story ended."
+            },
+            {
               "id": "peace_atpeace",
               "text": "I am at peace with how the story ended."
             },
@@ -246,7 +254,7 @@
               "scale": 7,
               "minLabel": "strongly disagree",
               "maxLabel": "strongly agree",
-              "text": "Going back to the warehouse means losing something that mattered to me."
+              "text": "Going back to the warehouse meant, or would have meant, giving up something that mattered to me."
             }
           ]
         },
@@ -1622,7 +1630,7 @@
       "title": "The puddle",
       "text": [
         {
-          "say": "The road leads through an estate of terraced houses. All the doors are open. The cars are white shapes. Your bottle is nearly empty."
+          "say": "The road leads through an estate of terraced houses. All the doors are open. The cars are white shapes. You have hardly any water left."
         },
         {
           "say": " {dogName} leaves the road and goes under a porch roof. There is a puddle there that the snow has not reached. He drinks, and then he looks at you."
@@ -1704,6 +1712,7 @@
           "next": "s05_estate_5"
         }
       ],
+      "image": "img/05_estate_4b_spuren_nah.png",
       "hideReturn": true
     },
     {
@@ -2897,7 +2906,15 @@
       "text": [
         {
           "if": {
-            "whCare": "paw"
+            "whCare": "paw",
+            "clothFor": "dog"
+          },
+          "say": "You take his paw and turn it to the fire. He lets you lift the edge of the cloth. The cut is closing. "
+        },
+        {
+          "if": {
+            "whCare": "paw",
+            "clothFor": "me"
           },
           "say": "You take his paw and turn it to the fire. He lets you look. The cut is closing at the edges. "
         },
@@ -2915,16 +2932,49 @@
         },
         {
           "if": {
+            "whCare": "ears",
             "clothFor": "dog"
           },
           "say": "The cloth is still on his paw. "
         },
         {
           "if": {
+            "whCare": "ears",
             "clothFor": "me",
             "washedPaw": "no"
           },
           "say": "He still holds the paw off the floor when he lies down. "
+        },
+        {
+          "if": {
+            "whCare": "ears",
+            "clothFor": "me",
+            "washedPaw": "yes"
+          },
+          "say": "The cut on his paw has dried. "
+        },
+        {
+          "if": {
+            "whCare": "fire",
+            "clothFor": "dog"
+          },
+          "say": "The cloth is still on his paw. "
+        },
+        {
+          "if": {
+            "whCare": "fire",
+            "clothFor": "me",
+            "washedPaw": "no"
+          },
+          "say": "He still holds the paw off the floor when he lies down. "
+        },
+        {
+          "if": {
+            "whCare": "fire",
+            "clothFor": "me",
+            "washedPaw": "yes"
+          },
+          "say": "The cut on his paw has dried. "
         },
         {
           "if": {
@@ -3361,7 +3411,6 @@
         }
       ],
       "image": "img/10_ford_2_mitte.png",
-      "imageReturn": "img/10_ford_2b_tragen.png",
       "hideReturn": true
     },
     {
@@ -3724,7 +3773,22 @@
         },
         {
           "if": {
-            "tookShoe": "yes"
+            "tookShoe": "yes",
+            "tookDrawing": "yes"
+          },
+          "say": " You put the small shoe next to it."
+        },
+        {
+          "if": {
+            "tookShoe": "yes",
+            "tookDrawing": "no"
+          },
+          "say": " You put the small shoe on the shelf above the stove."
+        },
+        {
+          "if": {
+            "tookShoe": "yes",
+            "tookDrawing": ""
           },
           "say": " You put the small shoe on the shelf above the stove."
         },
@@ -3888,7 +3952,22 @@
         },
         {
           "if": {
-            "tookShoe": "yes"
+            "tookShoe": "yes",
+            "tookDrawing": "yes"
+          },
+          "say": " You put the small shoe next to it. He smells it, and leaves it there."
+        },
+        {
+          "if": {
+            "tookShoe": "yes",
+            "tookDrawing": "no"
+          },
+          "say": " You put the small shoe on the shelf above the stove. He smells it, and leaves it there."
+        },
+        {
+          "if": {
+            "tookShoe": "yes",
+            "tookDrawing": ""
           },
           "say": " You put the small shoe on the shelf above the stove. He smells it, and leaves it there."
         },
