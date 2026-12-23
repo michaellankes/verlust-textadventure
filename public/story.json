@@ -1739,10 +1739,10 @@
       "title": "A door",
       "text": [
         {
-          "say": "A few houses further on he stops in front of a door. This time he does not wait. He stands stiff, with his head low, and growls."
+          "say": "A few houses further on you notice that he is no longer beside you. He has stopped in the road, in front of one of the doors. He stands stiff, his ears up, and growls."
         },
         {
-          "say": " You call him: \"{dogName}.\" He does not come."
+          "say": " You raise your hand and call him: \"{dogName}.\" He does not come."
         }
       ],
       "choices": [
