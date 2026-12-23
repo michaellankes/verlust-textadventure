@@ -1767,13 +1767,13 @@
       "title": "The hall",
       "text": [
         {
-          "say": "The hall smells of something you do not want to name. One door on the left is closed. You try the handle. It is locked, from the inside."
+          "say": "The hall smells of something you do not want to name. At the end of the hall one door is closed. You try the handle. It is locked, from the inside."
         },
         {
           "say": " Whoever is in that room has been there a long time. You go back out."
         },
         {
-          "say": "\n\n{dogName} is where you left him. He has stopped growling. He was not asking you to go in. He was telling you what was there."
+          "say": "\n\n{dogName} is waiting in the front door. He has come that far and no further. He has stopped growling. He was not asking you to go in. He was telling you what was there."
         }
       ],
       "choices": [
