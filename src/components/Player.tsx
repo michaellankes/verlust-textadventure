@@ -22,6 +22,14 @@ import { PromptPage, getPromptOrder } from "./PromptPage";
 import { STUDY_MODE } from "../studyMode";
 import { QuestionnaireIntro, QuestionnairePageView } from "./QuestionnaireView";
 
+/**
+ * Unsichtbare Mindestzeit (Millisekunden) nach dem Erscheinen einer Szene: So lange wird keine
+ * Auswahl angenommen (Knöpfe, Tasten, Auswahlwörter im Text). Die Knöpfe sehen dabei aus wie immer.
+ */
+const CHOICE_LOCK_MS = 400;
+/** Szenen mit längerer Mindestzeit; hier ist auch der Checkpoint-Knopf so lange ohne Wirkung. */
+const SCENE_LOCK_MS: Record<string, number> = { s11_without_5: 2000, s11_without_6: 2000 };
+
 type Phase = "consent" | "title" | "intro" | "scene" | "survey" | "prompt" | "questionnaire" | "end";
 
 /**
@@ -154,7 +162,16 @@ export function Player({
     return result;
   }, [scene, vars, image]);
 
+  // Zeitpunkt, zu dem die gezeigte Szene erschienen ist (auch nach einer Rückkehr neu gesetzt).
+  const sceneShownAt = useRef(0);
+  useLayoutEffect(() => {
+    sceneShownAt.current = performance.now();
+  }, [phase, sceneId, vars.returns]);
+  /** Steht die Szene erst kürzer als so viele Millisekunden da? */
+  const shownLessThan = (ms: number) => performance.now() - sceneShownAt.current < ms;
+
   function setVariable(name: string, value: string, source?: "choose") {
+    if (source === "choose" && shownLessThan(CHOICE_LOCK_MS)) return;
     const next = { ...vars, [name]: value };
     setVars(next);
     if (source === "choose") {
@@ -265,6 +282,7 @@ export function Player({
 
   function handleChoice(choice: Choice) {
     if (!scene) return;
+    if (shownLessThan(SCENE_LOCK_MS[scene.id] ?? CHOICE_LOCK_MS)) return;
     let nextVars = vars;
     if (choice.remember && !nextVars[choice.remember]) {
       nextVars = { ...nextVars, [choice.remember]: choice.label };
@@ -594,7 +612,12 @@ export function Player({
         {/* Erst ab gesetztem Checkpoint (kein grauer Knopf davor); hideReturn: in dieser Szene fehlt er ganz.
             Version C: in der Szene mit promptAfter fehlt er auch, denn gleich danach kommt die Frage. */}
         {version !== "A" && checkpoint && !scene.hideReturn && !(version === "C" && scene.promptAfter) && (
-          <button className="checkpoint-button checkpoint-active" onClick={returnToCheckpoint}>
+          <button
+            className="checkpoint-button checkpoint-active"
+            onClick={() => {
+              if (!shownLessThan(SCENE_LOCK_MS[scene.id] ?? 0)) returnToCheckpoint();
+            }}
+          >
             {interpolate(meta.ui.returnTo, { checkpointLabel: meta.checkpointLabel })}
           </button>
         )}

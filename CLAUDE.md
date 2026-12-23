@@ -95,6 +95,11 @@ kein Scrollen über mehrere Bildschirme.
 - Tastatur: die Tasten 1 bis 9 wählen die Entscheidungen einer Szene, wie ein Klick (nicht, solange ein
   Eingabefeld den Fokus hat). Die Nummern stehen klein vor den Knöpfen und fehlen auf Touch-Geräten. Der
   Checkpoint-Knopf und die Prompt-Seite (seit 22.12.2026) haben bewusst keine Tasten.
+- Unsichtbare Mindestzeit (seit 23.12.2026, in A, B und C): Eine Auswahl (Knopf, Taste oder Auswahlwort im
+  Text) wird erst 400 ms nach dem Erscheinen einer Szene angenommen (`CHOICE_LOCK_MS` in `Player.tsx`). In
+  `s11_without_5` und `s11_without_6` sind es 2 Sekunden, und dort gilt das auch für den Checkpoint-Knopf
+  (`SCENE_LOCK_MS`, feste Szenen-IDs im Code: beim Umbenennen dieser Szenen mitändern). Am Bildschirm ist
+  davon nichts zu sehen: nichts wird grau, die Ziffern bleiben; zu frühe Klicks und Tasten verfallen.
 - Einwilligung, Fragebogen und letzte Seite tragen oben `meta.title` in der Pixelschrift; der Fragebogen
   zeigt zusätzlich einen schmalen Fortschrittsbalken neben dem Text aus `meta.ui.progress`.
 - Schmale Bildschirme (unter 600 px): Bild ohne Seitenrand (weiter ganzzahlig, deshalb nicht immer ganz
