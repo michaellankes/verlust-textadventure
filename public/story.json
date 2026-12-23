@@ -795,10 +795,10 @@
           "say": "You do not search. Others have, more than once, and your fingers are cold enough. "
         },
         {
-          "say": "By the door there is a bowl on the floor, the kind you put down for a dog. It is empty. There is no dog."
+          "say": "Outside, by the door, there is a bowl on the ground, the kind you put down for a dog. It is empty. There is no dog."
         },
         {
-          "say": " You go back out to the road."
+          "say": " You go back to the road."
         }
       ],
       "choices": [
