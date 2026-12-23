@@ -795,10 +795,10 @@
           "say": "You do not search. Others have, more than once, and your fingers are cold enough. "
         },
         {
-          "say": "Outside, by the door, there is a bowl on the ground, the kind you put down for a dog. It is empty. There is no dog."
+          "say": "On the floor by the back door there is a bowl, the kind you put down for a dog. It is empty. There is no dog."
         },
         {
-          "say": " You go back to the road."
+          "say": " You go back out to the road."
         }
       ],
       "choices": [
@@ -1087,7 +1087,7 @@
       "title": "Fifty steps",
       "text": [
         {
-          "say": "You climb out and walk. He does not move. After fifty steps you hear something behind you."
+          "say": "You climb out and walk, and you do not look back. After fifty steps you hear something behind you."
         }
       ],
       "choices": [
@@ -1500,13 +1500,13 @@
           "if": {
             "dogNature": "only watches you"
           },
-          "say": " After a while {dogName} lies down at the foot of the bed."
+          "say": " {dogName} stands in the room and watches you. After a while he lies down at the foot of the bed."
         },
         {
           "if": {
             "dogNature": "moves his tail, once"
           },
-          "say": " {dogName} stands in the door for a moment. Then he jumps up and lies against your legs."
+          "say": " {dogName} stands in the room for a moment. Then he jumps up and lies against your legs."
         },
         {
           "say": "\n\nBefore he sleeps he goes to the front door once more. He stands there. Then he comes back."
@@ -3162,7 +3162,16 @@
           "say": " It is wide and brown and loud, with ice along both banks."
         },
         {
+          "if": {
+            "washedPaw": "yes"
+          },
           "say": "\n\n{dogName} runs ahead, stops, and looks back until you have caught up."
+        },
+        {
+          "if": {
+            "washedPaw": "no"
+          },
+          "say": "\n\nThis morning {dogName} puts the paw down again, carefully at first. Then he runs ahead, stops, and looks back until you have caught up."
         }
       ],
       "choices": [
