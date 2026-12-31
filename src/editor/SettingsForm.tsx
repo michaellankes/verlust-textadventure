@@ -1,13 +1,16 @@
-import type { Meta, Story, Survey } from "../types";
+import type { Meta, Story, Survey, Version } from "../types";
 import { UI_DEFAULTS } from "../questionnaire";
 import { QuestionnaireForm } from "./QuestionnaireForm";
 
 /** Einstellungen: alles aus meta. */
 export function SettingsForm({
   story,
+  images,
   onChange,
 }: {
   story: Story;
+  /** Dateien aus img/, für die Bildauswahl im Fragebogen. */
+  images: string[];
   onChange: (meta: Meta) => void;
 }) {
   const meta = story.meta;
@@ -18,6 +21,16 @@ export function SettingsForm({
     if (value) ui[key] = value;
     else delete ui[key];
     set({ ui: ui as Meta["ui"] });
+  };
+
+  /** Satz zur Version für {versionNote}; leere Felder fallen weg. */
+  const setVersionNote = (version: Version, value: string) => {
+    const notes = { ...meta.debriefVersionNote };
+    if (value) notes[version] = value;
+    else delete notes[version];
+    const next = { ...meta, debriefVersionNote: notes };
+    if (Object.keys(notes).length === 0) delete (next as Meta).debriefVersionNote;
+    onChange(next);
   };
 
   const text = (label: string, key: keyof Meta, long = false) => (
@@ -121,7 +134,25 @@ export function SettingsForm({
           />
         </label>
       </div>
-      <div className="ed-row">{text("Debrief-Text", "debriefText", true)}</div>
+      <div className="ed-row">
+        {text(
+          "Debrief-Text ({completionCode} = persönlicher Code, {versionNote} = Satz zur Version, siehe unten)",
+          "debriefText",
+          true,
+        )}
+      </div>
+      <div className="ed-row">
+        {(["A", "B", "C"] as const).map((v) => (
+          <label key={v} className="ed-label ed-grow">
+            Satz für {"{versionNote}"} in Version {v}
+            <input
+              className="ed-input"
+              value={meta.debriefVersionNote?.[v] ?? ""}
+              onChange={(e) => setVersionNote(v, e.target.value)}
+            />
+          </label>
+        ))}
+      </div>
       <div className="ed-row">{text("Fragebogen-Link", "questionnaireUrl")}</div>
 
       <h3 className="ed-heading">Checkpoint (Versionen B und C)</h3>
@@ -201,6 +232,15 @@ export function SettingsForm({
             value={meta.ui?.range ?? ""}
             placeholder={UI_DEFAULTS.range}
             onChange={(e) => setUi("range", e.target.value)}
+          />
+        </label>
+        <label className="ed-label ed-grow">
+          Fragebogen: Zurück-Knopf (ab Seite 2)
+          <input
+            className="ed-input"
+            value={meta.ui?.back ?? ""}
+            placeholder={UI_DEFAULTS.back}
+            onChange={(e) => setUi("back", e.target.value)}
           />
         </label>
       </div>
@@ -303,6 +343,7 @@ export function SettingsForm({
       <h3 className="ed-heading">Fragebogen</h3>
       <QuestionnaireForm
         questionnaire={meta.questionnaire}
+        images={images}
         onChange={(questionnaire) => {
           const next = { ...meta, questionnaire };
           if (!questionnaire) delete next.questionnaire;

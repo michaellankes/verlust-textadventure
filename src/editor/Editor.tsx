@@ -308,7 +308,7 @@ export function Editor() {
 
       {tab === "settings" && (
         <section className="ed-panel">
-          <SettingsForm story={story} onChange={(meta: Meta) => setStory({ ...story, meta })} />
+          <SettingsForm story={story} images={images} onChange={(meta: Meta) => setStory({ ...story, meta })} />
         </section>
       )}
 

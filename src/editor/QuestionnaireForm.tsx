@@ -7,6 +7,7 @@ import type {
   ScaleFields,
   Version,
 } from "../types";
+import { ImagePicker } from "./fields";
 
 const TYPES: { value: QuestionType; label: string }[] = [
   { value: "scale", label: "Skala" },
@@ -38,9 +39,11 @@ const num = (raw: string): number | undefined => (raw.trim() === "" ? undefined 
 /** Fragebogen nach dem Spiel: Seiten und Fragen als Formular, dazu roh als JSON. */
 export function QuestionnaireForm({
   questionnaire,
+  images,
   onChange,
 }: {
   questionnaire: Questionnaire | undefined;
+  images: string[];
   onChange: (q: Questionnaire | undefined) => void;
 }) {
   const [showJson, setShowJson] = useState(false);
@@ -138,6 +141,7 @@ export function QuestionnaireForm({
         <PageForm
           key={i}
           page={page}
+          images={images}
           index={i}
           count={q.pages.length}
           onChange={(p) => setPage(i, p)}
@@ -174,6 +178,7 @@ export function QuestionnaireForm({
 
 function PageForm({
   page,
+  images,
   index,
   count,
   onChange,
@@ -181,6 +186,7 @@ function PageForm({
   onDelete,
 }: {
   page: QuestionPage;
+  images: string[];
   index: number;
   count: number;
   onChange: (page: QuestionPage) => void;
@@ -261,6 +267,7 @@ function PageForm({
             key={i}
             page={page}
             item={item}
+            images={images}
             index={i}
             count={page.items.length}
             onChange={(it) => setItems(page.items.map((x, j) => (j === i ? it : x)))}
@@ -330,6 +337,7 @@ function ScaleFieldsRow<T extends ScaleFields>({
 function ItemForm({
   page,
   item,
+  images,
   index,
   count,
   onChange,
@@ -338,6 +346,7 @@ function ItemForm({
 }: {
   page: QuestionPage;
   item: QuestionItem;
+  images: string[];
   index: number;
   count: number;
   onChange: (item: QuestionItem) => void;
@@ -418,6 +427,11 @@ function ItemForm({
           </label>
         </div>
       )}
+
+      <div className="ed-row ed-sub">
+        <span className="ed-hint">Bild über der Frage</span>
+        <ImagePicker value={item.image} images={images} onChange={(v) => set("image", v)} />
+      </div>
 
       <details className="ed-sub q-version-texts" open={Object.keys(versionTexts).length > 0}>
         <summary className="ed-hint">Anderer Text für einzelne Versionen</summary>

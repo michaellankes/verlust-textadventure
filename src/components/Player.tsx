@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Choice, Scene, Story, Vars, Version } from "../types";
 import { applyEffects, checkCondition, interpolate, resolveNext, sceneImage } from "../engine";
 import { initLogging, logAnswers, logCompletionCode, logEvent, logPostAnswers } from "../logging";
-import { CODE_PLACEHOLDER, makeCompletionCode } from "../completionCode";
+import { CODE_PLACEHOLDER, VERSION_NOTE_PLACEHOLDER, makeCompletionCode } from "../completionCode";
 import {
   UI_DEFAULTS,
   loadQuestionnaireState,
@@ -162,11 +162,11 @@ export function Player({
     return result;
   }, [scene, vars, image]);
 
-  // Zeitpunkt, zu dem die gezeigte Szene erschienen ist (auch nach einer Rückkehr neu gesetzt).
+  // Zeitpunkt, zu dem die gezeigte Szene oder Fragebogenseite erschienen ist (auch nach einer Rückkehr neu gesetzt).
   const sceneShownAt = useRef(0);
   useLayoutEffect(() => {
     sceneShownAt.current = performance.now();
-  }, [phase, sceneId, vars.returns]);
+  }, [phase, sceneId, vars.returns, qState?.page]);
   /** Steht die Szene erst kürzer als so viele Millisekunden da? */
   const shownLessThan = (ms: number) => performance.now() - sceneShownAt.current < ms;
 
@@ -218,6 +218,7 @@ export function Player({
   function startQuestionnaire() {
     const pages = visiblePages(story.meta.questionnaire!, version);
     const orders = shuffleOrders(pages);
+    preloadImages(pages.flatMap((p) => p.items.map((i) => i.image)));
     setQState({
       pid: preview ? "preview" : getParticipantId(),
       version,
@@ -245,13 +246,26 @@ export function Player({
       setPhase("end");
       return;
     }
-    setQState((prev) => prev && { ...prev, page: index, draft: {} });
+    // Die Eingaben bleiben stehen, damit sie beim Zurückgehen wieder da sind.
+    setQState((prev) => prev && { ...prev, page: index });
   }
 
   function submitQuestionnairePage(answers: Answer[]) {
-    if (!qState) return;
+    // Ein Doppelklick soll keine Seite überspringen, die nach dem Zurückgehen schon ausgefüllt ist.
+    if (!qState || shownLessThan(CHOICE_LOCK_MS)) return;
+    // Auch beim zweiten Abschicken einer Seite wieder alle Antworten: in der Auswertung zählt die letzte.
     logPostAnswers(answers);
+    setQState(
+      (prev) => prev && { ...prev, sent: [...new Set([...(prev.sent ?? []), ...answers.map((a) => a.item)])] },
+    );
     goToQuestionnairePage(qState.page + 1);
+  }
+
+  /** Zurück zur vorigen Fragebogenseite. `pageId`: die Seite, auf der geklickt wurde. */
+  function backQuestionnairePage(pageId: string) {
+    if (!qState || qState.page < 1 || shownLessThan(CHOICE_LOCK_MS)) return;
+    logEvent("questionnaire_back", null, { page: pageId });
+    goToQuestionnairePage(qState.page - 1);
   }
 
   /** Wechselt zur Zielszene oder beendet das Spiel; setzt beim ersten Betreten den Checkpoint. */
@@ -577,11 +591,14 @@ export function Player({
           requiredLabel={meta.ui.required ?? UI_DEFAULTS.required}
           rangeLabel={meta.ui.range ?? UI_DEFAULTS.range}
           continueLabel={continueLabel}
+          backLabel={meta.ui.back ?? UI_DEFAULTS.back}
           draft={qState.draft}
+          sent={qState.sent}
           onDraft={(itemId, value) =>
             setQState((prev) => prev && { ...prev, draft: { ...prev.draft, [itemId]: value } })
           }
           onSubmit={submitQuestionnairePage}
+          onBack={qState.page > 0 ? () => backQuestionnairePage(page.id) : undefined}
         />
         {varsPanel}
       </>
@@ -711,13 +728,18 @@ function EndPage({
   code: string | null;
 }) {
   const { meta } = story;
-  const debrief = code ? meta.debriefText.split(CODE_PLACEHOLDER).join(code) : meta.debriefText;
+  const debrief = (
+    <DebriefText
+      text={meta.debriefText.split(VERSION_NOTE_PLACEHOLDER).join(meta.debriefVersionNote?.[version] ?? "")}
+      code={code}
+    />
+  );
   // Mit eingebautem Fragebogen gibt es keinen externen Link mehr.
   if (meta.questionnaire) {
     return (
       <div className="page">
         <PageTitle title={meta.title} />
-        <p className="page-text">{debrief}</p>
+        {debrief}
       </div>
     );
   }
@@ -726,7 +748,7 @@ function EndPage({
   return (
     <div className="page">
       <PageTitle title={meta.title} />
-      <p className="page-text">{debrief}</p>
+      {debrief}
       <a
         className="choice-button questionnaire-link"
         href={url}
@@ -737,6 +759,33 @@ function EndPage({
         {meta.questionnaireUrl}
       </a>
     </div>
+  );
+}
+
+/**
+ * Text der letzten Seite. Der Absatz mit {completionCode} steht in einem eigenen Kasten, der Code
+ * darin gross; alles andere ist gewöhnlicher Text.
+ */
+function DebriefText({ text, code }: { text: string; code: string | null }) {
+  const paragraphs = text.split(/\n{2,}/);
+  const boxed = code ? paragraphs.findIndex((p) => p.includes(CODE_PLACEHOLDER)) : -1;
+  if (!code || boxed < 0) return <p className="page-text">{text}</p>;
+  const fill = (part: string[]) => part.join("\n\n").split(CODE_PLACEHOLDER).join(code);
+  const before = fill(paragraphs.slice(0, boxed));
+  const after = fill(paragraphs.slice(boxed + 1));
+  return (
+    <>
+      {before && <p className="page-text">{before}</p>}
+      <p className="page-text code-box">
+        {paragraphs[boxed].split(CODE_PLACEHOLDER).map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && <strong className="code-value">{code}</strong>}
+            {part}
+          </Fragment>
+        ))}
+      </p>
+      {after && <p className="page-text">{after}</p>}
+    </>
   );
 }
 

@@ -436,6 +436,37 @@ body {
   margin: 0;
 }
 
+/* Zurück (ab Seite 2) links neben Weiter */
+.q-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.q-actions .choice-button {
+  flex: 1;
+}
+
+/* nicht grau, sonst wirkt der Knopf gesperrt */
+.q-actions .secondary-button {
+  color: var(--text);
+}
+
+/* Letzte Seite: Absatz mit dem persönlichen Code */
+.code-box {
+  padding: 0.7em 0.9em;
+  border: 2px solid var(--accent);
+  background: rgba(201, 168, 106, 0.1);
+}
+
+.code-value {
+  font-size: 1.8em;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
 .q-required-hint,
 .q-range-hint {
   margin: 0;

@@ -11,6 +11,7 @@ export const UI_DEFAULTS = {
   range: "Please enter a number between {min} and {max}.",
   agree: "OK",
   begin: "Begin your journey",
+  back: "Back",
 };
 
 /** Roh-Eingaben pro Frage: Zahl bei "scale", sonst der eingegebene oder gewählte Text. */
@@ -97,11 +98,22 @@ export function missingItems(page: QuestionPage, items: QuestionItem[], draft: D
     .map((item) => item.id);
 }
 
-export function collectAnswers(page: QuestionPage, items: QuestionItem[], draft: Draft): Answer[] {
+/**
+ * Antworten einer Seite zum Abschicken. Leere Fragen ergeben keine Zeile. Ausnahme: Die Frage wurde
+ * schon einmal beantwortet abgeschickt (`sent`) und nach dem Zurückgehen geleert. Dann geht ein
+ * leerer Text mit, sonst bliebe in der Auswertung (der letzte Eintrag zählt) die alte Antwort stehen.
+ */
+export function collectAnswers(
+  page: QuestionPage,
+  items: QuestionItem[],
+  draft: Draft,
+  sent: string[] = [],
+): Answer[] {
   const answers: Answer[] = [];
   for (const item of items) {
     const res = evaluate(page, item, draft[item.id]);
     if (res.value !== undefined) answers.push({ item: item.id, value: res.value });
+    else if (sent.includes(item.id)) answers.push({ item: item.id, value: "" });
   }
   return answers;
 }
@@ -139,8 +151,10 @@ export interface QuestionnaireState {
   /** -1 = Einleitungsseite, sonst Index in visiblePages(). */
   page: number;
   orders: Record<string, string[]>;
-  /** Eingaben der aktuellen Seite, damit sie ein Neuladen überstehen. */
+  /** Eingaben aller Seiten: sie überstehen ein Neuladen und das Vor- und Zurückgehen. */
   draft: Draft;
+  /** Fragen, zu denen schon eine Antwort abgeschickt wurde (siehe collectAnswers). */
+  sent?: string[];
   /** Fragebogen abgeschlossen: beim Neuladen kommt direkt die letzte Seite. */
   done: boolean;
   /** Persönlicher Code für die letzte Seite; bleibt nach einem Neuladen derselbe. */

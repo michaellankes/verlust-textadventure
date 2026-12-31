@@ -84,7 +84,10 @@ export interface Meta {
   promptBack: string;
   promptContinue: string;
   consentText: string;
+  /** Letzte Seite. {completionCode} = persönlicher Code, {versionNote} = Satz aus debriefVersionNote. */
   debriefText: string;
+  /** Satz zur gespielten Version, ersetzt {versionNote} in debriefText. */
+  debriefVersionNote?: Partial<Record<Version, string>>;
   questionnaireUrl: string;
   /** Variablen, deren Werte nie geloggt werden (z. B. ein eingegebener Name). */
   doNotLog?: string[];
@@ -110,6 +113,8 @@ export interface QuestionItem extends ScaleFields {
   /** Überschreibt den Typ der Seite. */
   type?: QuestionType;
   textByVersion?: Partial<Record<Version, string>>;
+  /** Bild über der Frage (z. B. "img/..."), scharf vergrössert wie im Spiel. */
+  image?: string;
   optional?: boolean;
   options?: string[];
   min?: number;

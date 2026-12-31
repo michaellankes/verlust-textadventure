@@ -4,6 +4,9 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 /** Platzhalter in meta.debriefText, an dessen Stelle der Code steht. */
 export const CODE_PLACEHOLDER = "{completionCode}";
 
+/** Platzhalter in meta.debriefText für den Satz aus meta.debriefVersionNote. */
+export const VERSION_NOTE_PLACEHOLDER = "{versionNote}";
+
 /**
  * Zufälliger persönlicher Code, z. B. SOUTH-K7QZ2MWD: vorne der Titel der Geschichte
  * (nur A bis Z, in Grossbuchstaben), dann 8 Zeichen aus crypto.getRandomValues.

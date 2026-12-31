@@ -1,6 +1,7 @@
 // Prüfung beim Speichern/Exportieren: Fehler als Liste, kein Absturz.
 
-import type { Condition, NextTarget, Questionnaire, Story } from "../types";
+import type { Condition, NextTarget, Questionnaire, Story, Version } from "../types";
+import { VERSION_NOTE_PLACEHOLDER } from "../completionCode";
 
 export function collectNextTargets(next: NextTarget): string[] {
   if (typeof next === "string") return [next];
@@ -105,6 +106,21 @@ export function validateStory(story: Story): string[] {
   const prompts = story.scenes.filter((s) => s.promptAfter).map((s) => s.id);
   if (prompts.length > 1) {
     errors.push(`Höchstens eine Szene darf "Prompt danach" haben, gefunden: ${prompts.join(", ")}.`);
+  }
+
+  // Letzte Seite: {versionNote} braucht für jede Version einen Satz.
+  const notes = story.meta.debriefVersionNote ?? {};
+  for (const v of Object.keys(notes)) {
+    if (!VERSIONS.includes(v)) {
+      errors.push(`Einstellung debriefVersionNote: nur A, B oder C sind möglich, nicht "${v}".`);
+    }
+  }
+  if (story.meta.debriefText?.includes(VERSION_NOTE_PLACEHOLDER)) {
+    for (const v of VERSIONS) {
+      if (!notes[v as Version]) {
+        errors.push(`Debrief-Text: {versionNote} kommt vor, aber für Version ${v} fehlt der Satz.`);
+      }
+    }
   }
 
   if (story.meta.questionnaire) errors.push(...validateQuestionnaire(story.meta.questionnaire));

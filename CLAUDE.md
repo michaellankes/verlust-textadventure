@@ -301,14 +301,15 @@ Regeln zum Format:
   mit Platzhalter (so wie sie in `story.json` steht), und `remember` speichert sie ebenso.
 - Variablen werden alle in `variables` angelegt. `returns` ist reserviert und wird von der Hülle gezählt.
 - `meta.doNotLog` (optional) ist eine Liste von Variablennamen, deren Werte nie geloggt werden, zum Beispiel
-  `["playerName"]` für einen eingegebenen Namen. Sie fehlen im Variablenstand jedes Ereignisses; `choose`- und
+  `["playerName", "dogName"]` für eingegebene Namen (in "South" beide,
+  seit 31.12.2026). Sie fehlen im Variablenstand jedes Ereignisses; `choose`- und
   `input`-Ereignisse zu diesen Variablen werden ohne Wert und mit `"redacted": true` geloggt.
 - `meta.ui` kann zusätzlich `progress` (Fortschritt im Fragebogen, `{current}` und `{total}` werden ersetzt,
   Standard "Page {current} of {total}"), `required` (Hinweis bei fehlenden Antworten, Standard "Please
   answer the marked questions."), `agree` (Beschriftung des Häkchens der Einwilligung, Standard "OK") und
   `begin` (Knopf auf dem Titelbildschirm, Standard "Begin your journey") sowie `range` (Hinweis unter einem
   Zahlenfeld, `{min}` und `{max}` werden ersetzt, Standard "Please enter a number between {min} and {max}.")
-  enthalten. Den Vollbild-Knopf
+  und `back` (Zurück-Knopf im Fragebogen, Standard "Back") enthalten. Den Vollbild-Knopf
   (`fullscreen`) gibt es seit 20.12.2026 nicht mehr.
 
 ## Fragebogen nach dem Spiel (`meta.questionnaire`, optional)
@@ -317,9 +318,11 @@ Ablauf, wenn `meta.questionnaire` vorhanden ist:
 
 1. Nach der letzten Szene (Ziel `END`) kommt nicht die letzte Seite, sondern der Fragebogen.
 2. Zuerst eine Seite mit `intro` und dem Knopf `meta.ui.continue`. Dann jede Seite aus `pages` einzeln, mit
-   Fortschrittsanzeige (Seite x von y, gezählt werden nur die Seiten dieser Version). Kein Zurück.
-3. Erst nach der letzten Fragebogenseite kommt die letzte Seite mit `meta.debriefText`. Die Aufklärung
-   erscheint nie vor dem Fragebogen.
+   Fortschrittsanzeige (Seite x von y, gezählt werden nur die Seiten dieser Version).
+3. Zurück-Knopf (`meta.ui.back`, seit 31.12.2026) ab Seite 2, links neben Weiter; er geht auch mit offenen
+   Fragen. Alle Eingaben bleiben beim Vor- und Zurückgehen stehen. Jeder Klick wird als `questionnaire_back`
+   geloggt. Erst nach der letzten Fragebogenseite kommt die letzte Seite mit `meta.debriefText`. Die Aufklärung
+   erscheint nie vor dem Fragebogen, und von der letzten Seite führt nichts zurück.
 4. Ab der Einleitungsseite gibt es keinen Checkpoint-Knopf mehr; eine Rückkehr ins Spiel ist nicht möglich.
 5. `meta.questionnaireUrl` wird dann ignoriert (kein Link auf der letzten Seite). Ohne Fragebogen bleibt
    alles wie bisher.
@@ -348,7 +351,9 @@ Format:
   erscheint nur in diesen Versionen; fehlt das Feld, in allen) und `shuffle: true` (Reihenfolge der Fragen
   pro Person zufällig; die gezogene Reihenfolge bleibt auch nach einem Neuladen gleich).
 - Jede Frage hat `id` (eindeutig im ganzen Fragebogen) und `text`. Optional: `type` (überschreibt den Typ der
-  Seite), `textByVersion` (anderer Text für einzelne Versionen), `optional: true`.
+  Seite), `textByVersion` (anderer Text für einzelne Versionen), `optional: true`, `image` (seit 31.12.2026:
+  Bild über der Frage, ganzzahlig und scharf vergrössert mit demselben Raster wie im Spiel, höchstens so breit
+  wie die Frage und höchstens 42 % der Fensterhöhe; `QuestionImage.tsx`).
 - Typen: `scale` (Stufen 1 bis `scale`, `minLabel` und `maxLabel` an den Enden; die drei Felder stehen an der
   Seite oder an der Frage, die Frage gewinnt; nichts ist vorausgewählt), `choice` (eine Antwort aus `options`,
   Radioknöpfe), `text` (mehrzeilig, höchstens 1000 Zeichen), `number` (ganze Zahl zwischen `min` und `max`).
@@ -357,7 +362,7 @@ Format:
   ausserhalb von `min`/`max` wird auch bei `optional: true` markiert; unter dem Feld steht dann, sobald man es
   verlässt oder auf Weiter klickt, der Hinweis aus `meta.ui.range`.
 - Wird die Seite mitten im Fragebogen neu geladen, geht es auf derselben Fragebogenseite weiter (mit derselben
-  Teilnehmer-ID und Version und den schon gegebenen Antworten dieser Seite). Nach dem Abschluss führt ein
+  Teilnehmer-ID und Version und den schon gegebenen Antworten). Nach dem Abschluss führt ein
   Neuladen direkt zur letzten Seite. Die Editor-Vorschau merkt sich nichts.
 
 ## Editor (die Maske)
@@ -404,7 +409,7 @@ Tabelle `events` in Supabase, eine Zeile pro Ereignis:
 | participant_id | Zufällige ID, beim Start erzeugt, in localStorage gehalten |
 | version | A, B oder C |
 | t | Zeitstempel (ISO, Millisekunden) |
-| event | `start`, `title_begin`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened`, `questionnaire_start`, `questionnaire_complete` |
+| event | `start`, `title_begin`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened`, `questionnaire_start`, `questionnaire_back`, `questionnaire_complete` |
 | scene_id | Szene, in der es passiert ist |
 | detail | JSON: Beschriftung der Entscheidung, gewählte Option, Eingabe, Variablenstand nach dem Ereignis |
 
@@ -424,6 +429,11 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
 - Fragebogen: gespeichert wird nach jeder Seite beim Klick auf Weiter, eine Zeile pro beantworteter Frage
   (leere Freitexte und leer gelassene optionale Fragen ergeben keine Zeile). `questionnaire_start` enthält
   im `detail` die gezeigten Seiten und, für Seiten mit `shuffle`, die gezeigte Reihenfolge der Fragen.
+- Wird eine Seite nach dem Zurückgehen erneut abgeschickt, kommen alle ihre Antworten noch einmal in
+  `answers` (seit 31.12.2026). In der Auswertung zählt je Person und `item` die Zeile mit dem spätesten `t`.
+  Wurde eine schon abgeschickte Antwort dabei geleert (Freitext, optionale Frage), geht eine Zeile mit leerem
+  `value_text` mit; das heisst "keine Antwort". `questionnaire_back` enthält im `detail` als `page` die id der
+  Seite, auf der geklickt wurde.
 - Zeilen, die der Server ablehnt oder die nicht ankommen, bleiben im lokalen Puffer und werden im Hintergrund
   erneut geschickt; das blockiert die anderen Zeilen nicht, und die Person kann trotzdem weiter.
 
@@ -457,7 +467,9 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
   Checkpoint-Knopf. Der Klick wird als `title_begin` geloggt (Szene = `startScene`, `detail` leer); `start`
   bleibt beim Klick auf den Start-Knopf. Ohne `meta.titleImage` geht es wie früher direkt zur ersten Szene.
 - Letzte Seite: `meta.debriefText` und der Link zum Fragebogen. Mit `meta.questionnaire` kommt sie erst nach
-  dem Fragebogen und zeigt nur `meta.debriefText`.
+  dem Fragebogen und zeigt nur `meta.debriefText`. `{versionNote}` darin wird durch den Satz der gespielten
+  Version aus `meta.debriefVersionNote` (`{ "A": ..., "B": ..., "C": ... }`) ersetzt; der Absatz mit
+  `{completionCode}` steht in einem eigenen Kasten, der Code darin gross (seit 31.12.2026).
 
 ## Veröffentlichung (GitHub Pages, seit 20.12.2026)
 

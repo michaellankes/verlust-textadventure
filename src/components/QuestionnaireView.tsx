@@ -13,6 +13,7 @@ import {
   type Draft,
 } from "../questionnaire";
 import { PageTitle } from "./PageTitle";
+import { QuestionImage } from "./QuestionImage";
 
 export function QuestionnaireIntro({
   title,
@@ -36,7 +37,10 @@ export function QuestionnaireIntro({
   );
 }
 
-/** Eine Fragebogenseite. Kein Zurück; Weiter erst, wenn alle Pflichtfragen beantwortet sind. */
+/**
+ * Eine Fragebogenseite. Weiter erst, wenn alle Pflichtfragen beantwortet sind; Zurück (ab Seite 2)
+ * geht immer, auch mit offenen Fragen. Die Eingaben bleiben dabei stehen.
+ */
 export function QuestionnairePageView({
   title,
   page,
@@ -48,9 +52,12 @@ export function QuestionnairePageView({
   requiredLabel,
   rangeLabel,
   continueLabel,
+  backLabel,
   draft,
+  sent,
   onDraft,
   onSubmit,
+  onBack,
 }: {
   title?: string;
   page: QuestionPage;
@@ -62,9 +69,14 @@ export function QuestionnairePageView({
   requiredLabel: string;
   rangeLabel: string;
   continueLabel: string;
+  backLabel: string;
   draft: Draft;
+  /** Fragen, zu denen schon eine Antwort abgeschickt wurde. */
+  sent?: string[];
   onDraft: (itemId: string, value: string | number) => void;
   onSubmit: (answers: Answer[]) => void;
+  /** Zurück zur vorigen Seite; fehlt auf der ersten Seite. */
+  onBack?: () => void;
 }) {
   // Fragen, die beim Klick auf Weiter gefehlt haben. Die Markierung verschwindet,
   // sobald die Frage gültig beantwortet ist.
@@ -85,7 +97,7 @@ export function QuestionnairePageView({
       itemRefs.current[missing[0]]?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    onSubmit(collectAnswers(page, items, draft));
+    onSubmit(collectAnswers(page, items, draft, sent));
   }
 
   const anyMarked = items.some((i) => showMarker(i.id));
@@ -117,6 +129,7 @@ export function QuestionnairePageView({
           }}
           className={"q-item" + (showMarker(item.id) ? " q-missing" : "")}
         >
+          {item.image && <QuestionImage src={item.image} />}
           <p className="q-text">{itemText(item, version)}</p>
           <QuestionInput
             page={page}
@@ -130,9 +143,16 @@ export function QuestionnairePageView({
       ))}
 
       {anyMarked && <p className="q-required-hint">{requiredLabel}</p>}
-      <button className="choice-button" onClick={handleContinue}>
-        {continueLabel}
-      </button>
+      <div className="q-actions">
+        {onBack && (
+          <button className="secondary-button" onClick={onBack}>
+            {backLabel}
+          </button>
+        )}
+        <button className="choice-button" onClick={handleContinue}>
+          {continueLabel}
+        </button>
+      </div>
     </div>
   );
 }

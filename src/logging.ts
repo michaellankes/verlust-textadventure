@@ -24,6 +24,7 @@ export type EventName =
   | "end"
   | "questionnaire_opened"
   | "questionnaire_start"
+  | "questionnaire_back"
   | "questionnaire_complete";
 
 interface QueueItem {
