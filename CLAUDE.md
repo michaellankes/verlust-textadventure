@@ -117,7 +117,7 @@ Geschichte ist in allen Versionen identisch. Die Version steuert nur die Hülle:
 | Version | Erste Seite | Checkpoint-Knopf | Nach der Szene mit `promptAfter: true` |
 | --- | --- | --- | --- |
 | A | Nur Einwilligung | Nicht vorhanden, auch nicht grau | Nichts Besonderes, es geht normal weiter |
-| B | Einwilligung; nach dem Titelbild eine eigene Seite mit `meta.checkpointIntro` (siehe unten) | Vorhanden, sobald der Checkpoint gesetzt ist, ausser in Szenen mit `hideReturn` (siehe unten) | Nichts Besonderes, es geht normal weiter. Der Knopf bleibt, wird nicht erwähnt. |
+| B | Einwilligung; nach dem Titelbild eine eigene Seite mit `meta.checkpointIntro` (siehe unten) | Vorhanden, sobald der Checkpoint gesetzt ist, ausser in Szenen mit `hideReturn` (siehe unten) | Nichts Besonderes, es geht normal weiter. In der Szene selbst weist `meta.returnAvailableMessage` auf den Knopf hin (siehe unten). |
 | C | Wie B | Wie B, fehlt aber auch in der Szene mit `promptAfter: true` (direkt danach kommt die Frage) | Vor dem Weitergehen erscheint eine eigene Seite mit dem Text aus `meta.prompt` und zwei Knöpfen: `meta.promptBack` (zurück zum Checkpoint) und `meta.promptContinue` (weiter). |
 
 ### Prompt-Seite (nur C, seit 22.12.2026 so)
@@ -141,6 +141,10 @@ Geschichte ist in allen Versionen identisch. Die Version steuert nur die Hülle:
   Namen aus `meta.checkpointLabel` eingesetzt. Beim Setzen steht die Meldung aus `meta.checkpointMessage`
   in dieser Szene fest unter dem Bild (über dem Text), bis man eine Entscheidung anklickt (seit 22.12.2026;
   vorher kurz eingeblendet). Bei einer Rückkehr zum Checkpoint erscheint sie nicht noch einmal.
+- Hinweis auf den Knopf (nur Version B, seit 1.1.2027): In der Szene mit `promptAfter: true` steht
+  `meta.returnAvailableMessage` (optional), sobald dort der Knopf sichtbar ist, im selben Stil und an derselben
+  Stelle wie die Checkpoint-Meldung, jedes Mal, wenn diese Szene gezeigt wird. Ereignis `return_hint_shown`.
+  Nicht in A und C und in keiner anderen Szene (`hasReturnHint` in `Player.tsx`).
 - Klick: KEINE Bestätigung, keine Warnung. Ein Klick, und man ist wieder in der Checkpoint-Szene, mit exakt
   dem Variablenstand von damals.
 - Der Knopf bleibt bis zum Ende des Spiels aktiv. Rückkehr ist mehrfach möglich. Jede Rückkehr wird geloggt.
@@ -354,6 +358,11 @@ Format:
   Seite), `textByVersion` (anderer Text für einzelne Versionen), `optional: true`, `image` (seit 31.12.2026:
   Bild über der Frage, ganzzahlig und scharf vergrössert mit demselben Raster wie im Spiel, höchstens so breit
   wie die Frage und höchstens 42 % der Fensterhöhe; `QuestionImage.tsx`).
+- Fragen je nach Verlauf (seit 1.1.2027): Eine Frage kann `versions` tragen (wie eine Seite) und `showIf`
+  (Schreibweise wie `if`, geprüft gegen den Variablenstand am Spielende, zum Beispiel `{ "returns": 0 }` oder
+  `{ "returns": { "gte": 1 } }`). Nicht gezeigte Fragen sind keine Pflicht und werden nicht gespeichert. Eine Seite
+  ohne sichtbare Frage wird übersprungen und zählt im Fortschritt nicht mit. Für ein Neuladen merkt sich der
+  Browser nur die Variablen, die in einem `showIf` vorkommen.
 - Typen: `scale` (Stufen 1 bis `scale`, `minLabel` und `maxLabel` an den Enden; die drei Felder stehen an der
   Seite oder an der Frage, die Frage gewinnt; nichts ist vorausgewählt), `choice` (eine Antwort aus `options`,
   Radioknöpfe), `text` (mehrzeilig, höchstens 1000 Zeichen), `number` (ganze Zahl zwischen `min` und `max`).
@@ -397,7 +406,7 @@ Format:
 - Prüfung beim Speichern: jede Szenen-ID, auf die verwiesen wird, muss existieren; jede Variable in `{...}`
   und in Bedingungen muss angelegt sein; jede Szene muss vom Start aus erreichbar sein; höchstens ein
   Checkpoint und ein `promptAfter`. Im Fragebogen: jede Frage hat eine eindeutige `id`; `scale` hat eine
-  Stufenzahl und beide Beschriftungen; `choice` hat mindestens zwei Optionen; in `versions` und
+  Stufenzahl und beide Beschriftungen; `choice` hat mindestens zwei Optionen; jede Variable in `showIf` ist angelegt; in `versions` und
   `textByVersion` stehen nur A, B oder C. Fehler als Liste anzeigen, nicht abstürzen.
 
 ## Logging
@@ -409,7 +418,7 @@ Tabelle `events` in Supabase, eine Zeile pro Ereignis:
 | participant_id | Zufällige ID, beim Start erzeugt, in localStorage gehalten |
 | version | A, B oder C |
 | t | Zeitstempel (ISO, Millisekunden) |
-| event | `start`, `title_begin`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened`, `questionnaire_start`, `questionnaire_back`, `questionnaire_complete` |
+| event | `start`, `title_begin`, `scene`, `choice`, `choose`, `input`, `checkpoint_set`, `checkpoint_return`, `return_hint_shown`, `prompt_shown`, `prompt_answer`, `survey_shown`, `end`, `questionnaire_opened`, `questionnaire_start`, `questionnaire_back`, `questionnaire_complete` |
 | scene_id | Szene, in der es passiert ist |
 | detail | JSON: Beschriftung der Entscheidung, gewählte Option, Eingabe, Variablenstand nach dem Ereignis |
 
@@ -458,7 +467,8 @@ Tabelle `answers`, eine Zeile pro Survey-Item:
   Versionen gleich. Ohne Häkchen geht es nicht weiter. Keinen Vollbild-Knopf (seit 20.12.2026 entfernt).
 - Hinweisseite zum Checkpoint (nur B und C, seit 20.12.2026; vorher stand der Satz auf der ersten Seite):
   nach dem Titelbildschirm (ohne Titelbild nach dem Start-Knopf) und vor `meta.startScene` eine eigene
-  Seite mit `meta.checkpointIntro` und dem Knopf `meta.ui.continue` (Taste 1), ohne Checkpoint-Knopf. In
+  Seite mit `meta.checkpointIntro` und dem Knopf `meta.ui.continue` (Taste 1). Unter dem Text steht seit 1.1.2027
+  ein Muster des Checkpoint-Knopfs: gleiches Aussehen und gleiche Beschriftung wie im Spiel, nicht klickbar. In
   Version A gibt es sie nicht, ebenso wenn `meta.checkpointIntro` leer ist. Kein eigenes Ereignis im Log.
 - Titelbildschirm (optional, seit 19.12.2026): Steht in `meta.titleImage` ein Bild (zum Beispiel
   `"title/title_a_strasse_mit_schrift.png"`, Datei unter `public/title/`), kommt nach dem Start-Knopf der

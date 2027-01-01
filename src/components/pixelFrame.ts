@@ -150,13 +150,15 @@ export function visibleBlockSets(blocks: { if?: Condition }[]): Set<number>[] {
  * Höhe des längsten Szenentexts samt Knöpfen bei gegebener Spaltenbreite und Schrift, gemessen mit
  * denselben CSS-Klassen wie im Spiel. Bedingte Bausteine zählen so zusammen, wie sie zusammen
  * sichtbar sein können (visibleBlockSets). Variablen zählen als 8 Zeichen.
- * In der Checkpoint-Szene zählt die Meldung meta.checkpointMessage mit (steht dort über dem Text).
+ * In der Checkpoint-Szene zählt die Meldung meta.checkpointMessage mit (steht dort über dem Text), in der
+ * Szene mit promptAfter der Hinweis meta.returnAvailableMessage (in allen Versionen gleich gerechnet).
  */
 export function measureTallestScene(
   scenes: Scene[],
   width: number,
   narrow = false,
   checkpointNote?: string,
+  returnNote?: string,
   fontSize?: number,
 ): number {
   // Hülle wie im Spiel, damit die Regeln für schmale Bildschirme (Abstände, Knopfhöhe) greifen.
@@ -176,7 +178,6 @@ export function measureTallestScene(
   wrap.append(body);
   const note = document.createElement("p");
   note.className = "checkpoint-note";
-  note.textContent = checkpointNote ?? "";
   const text = document.createElement("p");
   text.className = "scene-text";
   const choices = document.createElement("div");
@@ -185,7 +186,9 @@ export function measureTallestScene(
   document.body.append(wrap);
   let tallest = 0;
   for (const scene of scenes) {
-    note.style.display = scene.checkpoint && checkpointNote ? "" : "none";
+    const noteText = (scene.checkpoint && checkpointNote) || (scene.promptAfter && returnNote) || "";
+    note.textContent = noteText;
+    note.style.display = noteText ? "" : "none";
     choices.replaceChildren(
       ...scene.choices.map((choice, i) => {
         const button = document.createElement("button");
@@ -321,7 +324,8 @@ export function usePixelFrame(nativeW: number, nativeH: number, story: Story): F
         const key = `${Math.round(width)}/${fontSize}/${narrow}`;
         let h = cache.current.get(key);
         if (h === undefined) {
-          h = measureTallestScene(story.scenes, width, narrow, story.meta.checkpointMessage, fontSize);
+          const { checkpointMessage, returnAvailableMessage } = story.meta;
+          h = measureTallestScene(story.scenes, width, narrow, checkpointMessage, returnAvailableMessage, fontSize);
           cache.current.set(key, h);
         }
         return h;

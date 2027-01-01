@@ -18,6 +18,7 @@ export type EventName =
   | "input"
   | "checkpoint_set"
   | "checkpoint_return"
+  | "return_hint_shown"
   | "prompt_shown"
   | "prompt_answer"
   | "survey_shown"

@@ -157,8 +157,11 @@ export function SettingsForm({
 
       <h3 className="ed-heading">Checkpoint (Versionen B und C)</h3>
       <div className="ed-row">{text("Name des Checkpoints", "checkpointLabel")}</div>
-      <div className="ed-row">{text("Satz auf der Einwilligungsseite", "checkpointIntro", true)}</div>
+      <div className="ed-row">{text("Hinweisseite vor der ersten Szene (darunter steht ein Muster des Knopfs)", "checkpointIntro", true)}</div>
       <div className="ed-row">{text("Meldung beim Setzen", "checkpointMessage")}</div>
+      <div className="ed-row">
+        {text("Hinweis auf den Knopf in der Szene mit „Prompt danach“ (nur Version B)", "returnAvailableMessage")}
+      </div>
 
       <h3 className="ed-heading">Prompt (Version C)</h3>
       <div className="ed-row">{text("Prompt-Text", "prompt", true)}</div>
@@ -344,6 +347,7 @@ export function SettingsForm({
       <QuestionnaireForm
         questionnaire={meta.questionnaire}
         images={images}
+        variables={story.variables}
         onChange={(questionnaire) => {
           const next = { ...meta, questionnaire };
           if (!questionnaire) delete next.questionnaire;

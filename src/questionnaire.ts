@@ -1,6 +1,7 @@
 // Fragebogen nach dem Spiel: reine Logik ohne UI.
 
-import type { QuestionItem, QuestionPage, QuestionType, Questionnaire, Version } from "./types";
+import type { QuestionItem, QuestionPage, QuestionType, Questionnaire, Vars, Version } from "./types";
+import { checkCondition } from "./engine";
 
 export const TEXT_MAX = 1000;
 
@@ -22,8 +23,28 @@ export interface Answer {
   value: number | string;
 }
 
-export function visiblePages(q: Questionnaire, version: Version): QuestionPage[] {
-  return q.pages.filter((p) => !p.versions || p.versions.length === 0 || p.versions.includes(version));
+function forVersion(x: { versions?: Version[] }, version: Version): boolean {
+  return !x.versions || x.versions.length === 0 || x.versions.includes(version);
+}
+
+/**
+ * Seiten für diese Person, jede nur mit ihren sichtbaren Fragen (`versions` an Seite und Frage,
+ * `showIf` gegen den Variablenstand am Spielende). Seiten ohne sichtbare Frage fallen weg.
+ */
+export function visiblePages(q: Questionnaire, version: Version, endVars: Vars): QuestionPage[] {
+  return q.pages
+    .filter((p) => forVersion(p, version))
+    .map((p) => ({
+      ...p,
+      items: p.items.filter((i) => forVersion(i, version) && checkCondition(i.showIf, endVars)),
+    }))
+    .filter((p) => p.items.length > 0);
+}
+
+/** Nur die Variablen, die in einem `showIf` vorkommen: mehr muss für ein Neuladen nicht gemerkt werden. */
+export function showIfVars(q: Questionnaire, vars: Vars): Vars {
+  const names = new Set(q.pages.flatMap((p) => p.items.flatMap((i) => Object.keys(i.showIf ?? {}))));
+  return Object.fromEntries(Object.entries(vars).filter(([name]) => names.has(name)));
 }
 
 export function itemType(page: QuestionPage, item: QuestionItem): QuestionType {
@@ -151,6 +172,8 @@ export interface QuestionnaireState {
   /** -1 = Einleitungsseite, sonst Index in visiblePages(). */
   page: number;
   orders: Record<string, string[]>;
+  /** Variablenstand am Spielende, nur die Variablen aus `showIf` (siehe showIfVars). */
+  endVars: Vars;
   /** Eingaben aller Seiten: sie überstehen ein Neuladen und das Vor- und Zurückgehen. */
   draft: Draft;
   /** Fragen, zu denen schon eine Antwort abgeschickt wurde (siehe collectAnswers). */

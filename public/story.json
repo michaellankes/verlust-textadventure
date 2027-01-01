@@ -9,7 +9,8 @@
       "C": 40
     },
     "checkpointLabel": "the warehouse",
-    "checkpointIntro": "One thing before you start. During the story the game saves one checkpoint. Later on, a button appears in the top right of the picture. With it you can return to that point in the story. Everything that happened after it is then undone. You do not have to use it.",
+    "checkpointIntro": "One thing before you start. During the story the game saves one checkpoint. Later on, a button like the one below appears in the top right of the picture. With it you can return to that point in the story. Everything that happened after it is then undone. You do not have to use it.",
+    "returnAvailableMessage": "The return button is now active (top right).",
     "checkpointMessage": "Checkpoint saved. Later on, a button in the top right of the picture lets you return here.",
     "prompt": "You can go back to the warehouse, to the evening before you reached the river. Everything that happened after that evening is then undone. Or you can leave things as they are now, and go on. Either is fine.",
     "promptBack": "Go back to the warehouse",
@@ -126,15 +127,15 @@
           "items": [
             {
               "id": "refl_reflective",
-              "text": "reflective"
+              "text": "reflective (thinking back over what happened)"
             },
             {
               "id": "refl_contemplative",
-              "text": "contemplative"
+              "text": "contemplative (thinking quietly and deeply)"
             },
             {
               "id": "refl_thoughtful",
-              "text": "thoughtful"
+              "text": "thoughtful (busy with my own thoughts)"
             }
           ]
         },
@@ -161,12 +162,12 @@
           ]
         },
         {
-          "id": "q5_outcome",
+          "id": "q5a_loss",
           "type": "scale",
           "scale": 7,
           "minLabel": "strongly disagree",
           "maxLabel": "strongly agree",
-          "instruction": "How much do you agree with these statements?",
+          "instruction": "These two statements are about the moment when you lost the dog in the river. (For some players this was undone later. Please answer for that moment.)",
           "items": [
             {
               "id": "resp_responsible",
@@ -175,7 +176,17 @@
             {
               "id": "resp_decisions",
               "text": "Losing the dog in the river was a result of my decisions."
-            },
+            }
+          ]
+        },
+        {
+          "id": "q5b_outcome",
+          "type": "scale",
+          "scale": 7,
+          "minLabel": "strongly disagree",
+          "maxLabel": "strongly agree",
+          "instruction": "These statements are about how the story ended for you.",
+          "items": [
             {
               "id": "own_decision",
               "text": "How the story ended was my own decision."
@@ -226,7 +237,7 @@
             },
             {
               "id": "aware_saw",
-              "text": "After the river, did you see the button 'Return to the warehouse'?",
+              "text": "After you lost the dog in the river, did you see the button 'Return to the warehouse'?",
               "options": [
                 "Yes",
                 "No",
@@ -235,7 +246,10 @@
             },
             {
               "id": "aware_thought",
-              "text": "After the river, did you think about going back?",
+              "showIf": {
+                "returns": 0
+              },
+              "text": "After you lost the dog in the river, did you think about going back?",
               "options": [
                 "Yes",
                 "No"
@@ -243,7 +257,25 @@
             },
             {
               "id": "expect_back",
+              "showIf": {
+                "returns": 0
+              },
               "text": "What did you expect would happen to the dog if you went back?",
+              "options": [
+                "The dog would survive",
+                "The dog might die again",
+                "The dog would die again",
+                "I did not think about it"
+              ]
+            },
+            {
+              "id": "expect_back_returned",
+              "showIf": {
+                "returns": {
+                  "gte": 1
+                }
+              },
+              "text": "Before you went back for the first time, what did you expect would happen to the dog?",
               "options": [
                 "The dog would survive",
                 "The dog might die again",
@@ -268,11 +300,37 @@
           "items": [
             {
               "id": "open_why",
+              "versions": [
+                "A"
+              ],
               "image": "img/09_warehouse_3_handschuh.png",
-              "text": "After the river you could go back to the warehouse (the picture shows that evening) or go on. What did you do, and why?",
-              "textByVersion": {
-                "A": "Imagine the game had let you return to the evening in the warehouse (see the picture), before the river, and play on from there. Would you have gone back? Why, or why not?"
-              }
+              "text": "Imagine the game had let you return to the evening in the warehouse (see the picture), before the river, and play on from there. Would you have gone back? Why, or why not?"
+            },
+            {
+              "id": "open_why_stayed",
+              "versions": [
+                "B",
+                "C"
+              ],
+              "showIf": {
+                "returns": 0
+              },
+              "image": "img/09_warehouse_3_handschuh.png",
+              "text": "After you lost the dog, you could have gone back to the evening in the warehouse (see the picture). You did not go back. Why not?"
+            },
+            {
+              "id": "open_why_returned",
+              "versions": [
+                "B",
+                "C"
+              ],
+              "showIf": {
+                "returns": {
+                  "gte": 1
+                }
+              },
+              "image": "img/09_warehouse_3_handschuh.png",
+              "text": "After you lost the dog, you went back to the evening in the warehouse (see the picture). Why?"
             },
             {
               "id": "open_remember",
@@ -384,13 +442,11 @@
     "myInjury": 0,
     "lookedMap": "",
     "lookedCase": "",
-    "lookedSign": "",
     "sharedFood": "",
     "threwGlove": "",
     "wentIn": "",
     "clothFor": "",
     "washedPaw": "",
-    "stayedAwake": "",
     "carried": "",
     "drankFirst": "",
     "searchedCounter": "",
@@ -579,7 +635,7 @@
         {
           "label": "Walk on",
           "effects": {},
-          "next": "s01_road_5"
+          "next": "s01_road_6"
         }
       ],
       "image": "img/01_suitcase.png",
@@ -600,57 +656,6 @@
         {
           "label": "Walk on",
           "effects": {},
-          "next": "s01_road_5"
-        }
-      ],
-      "hideReturn": true
-    },
-    {
-      "id": "s01_road_5",
-      "title": "The sign",
-      "text": [
-        {
-          "if": {
-            "lookedCase": ""
-          },
-          "say": "You leave the suitcase closed. Someone packed it with care, and you do not want to go through their things. "
-        },
-        {
-          "say": "A little further on, a field path leaves the road. Someone has taped a sheet of paper over the road sign there. Rain has washed out most of the writing, but you can still see a number and an arrow."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Look closer",
-          "effects": {
-            "lookedSign": "yes"
-          },
-          "next": "s01_road_5b"
-        },
-        {
-          "label": "Walk on",
-          "effects": {},
-          "next": "s01_road_6"
-        }
-      ],
-      "image": "img/01_sign.png",
-      "hideReturn": true
-    },
-    {
-      "id": "s01_road_5b",
-      "title": "The paper",
-      "text": [
-        {
-          "say": "The arrow points down the field path to a village. The number could be a date, or a count of people, and whoever wrote it wanted others to come."
-        },
-        {
-          "say": " But the paper is old, no smoke rises over the roofs, and the path lies under deep snow without a single track. The village would cost you two hours, and it looks as empty as every other one. You stay on the road."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Walk on",
-          "effects": {},
           "next": "s01_road_6"
         }
       ],
@@ -662,9 +667,9 @@
       "text": [
         {
           "if": {
-            "lookedSign": ""
+            "lookedCase": ""
           },
-          "say": "You do not go closer. Whatever the paper says, it was written long ago. "
+          "say": "You leave the suitcase closed. Someone packed it with care, and you do not want to go through their things. "
         },
         {
           "say": "The road goes on south. Somewhere ahead there is a river, and beyond the river lies the coast. You do not know if it is true that people are still living there, but it is the only plan you have."
@@ -836,7 +841,7 @@
       "title": "By the driver's seat",
       "text": [
         {
-          "say": "On the floor by the driver's seat lies a dog. The dog is thin, with a coat of grey and sand, and lies pressed against a rucksack as if guarding it. When you come up the steps, the dog lifts its head and looks at you."
+          "say": "On the floor by the driver's seat lies a dog. The dog is thin, with a coat of grey and sand, and lies behind a rucksack as if guarding it. When you come up the steps, the dog lifts its head and looks at you."
         },
         {
           "say": "\n\n(Is the dog male or female? You decide, and it stays that way for the whole story.)"
@@ -1260,6 +1265,13 @@
       ],
       "choices": [
         {
+          "label": "Go in first",
+          "effects": {
+            "houseEntry": "me"
+          },
+          "next": "s04_house_2"
+        },
+        {
           "label": "Let {him} go in first",
           "effects": {
             "houseEntry": "dog"
@@ -1281,6 +1293,12 @@
       "id": "s04_house_2",
       "title": "Inside",
       "text": [
+        {
+          "if": {
+            "houseEntry": "me"
+          },
+          "say": "You go in first, and {he} follows you. "
+        },
         {
           "if": {
             "houseEntry": "dog"
@@ -1430,6 +1448,16 @@
           "next": "s04_house_5"
         },
         {
+          "label": "Eat both yourself",
+          "effects": {
+            "food": -2,
+            "dogHunger": 1,
+            "dogMood": -1,
+            "sharedFood": "self"
+          },
+          "next": "s04_house_5"
+        },
+        {
           "label": "Keep them for later",
           "effects": {
             "dogHunger": 1,
@@ -1457,6 +1485,12 @@
             "sharedFood": "all"
           },
           "say": "{He} eats both tins while you watch {him} and drink some water. "
+        },
+        {
+          "if": {
+            "sharedFood": "self"
+          },
+          "say": "You eat both tins yourself. {He} watches every bite, and when the second tin is empty {he} lies down by the stove. "
         },
         {
           "if": {
@@ -1554,7 +1588,7 @@
           "say": " {dogName} stands in the room for a moment, and then {he} jumps up and lies against your legs."
         },
         {
-          "say": "\n\nBefore {he} sleeps, {he} goes to the front door once more and stands there for a while, as {he} did when you arrived. Then {he} comes back."
+          "say": "\n\nBefore {he} sleeps, {he} gets up once more and walks to the front door. {He} stands there and looks out into the dark, as if {he} were still waiting for someone. Then {he} comes back and lies down."
         }
       ],
       "choices": [
@@ -1593,7 +1627,7 @@
           "say": " {dogName} lies down with {his} back against yours."
         },
         {
-          "say": "\n\nBefore {he} sleeps, {he} goes to the front door once more and stands there for a while, as {he} did when you arrived. Then {he} comes back."
+          "say": "\n\nBefore {he} sleeps, {he} gets up once more and walks to the front door. {He} stands there and looks out into the dark, as if {he} were still waiting for someone. Then {he} comes back and lies down."
         }
       ],
       "choices": [
@@ -1871,7 +1905,7 @@
       "title": "The supermarket",
       "text": [
         {
-          "say": "At noon you see a supermarket from the road, a low building with a car park in front. One end of the roof has fallen in, and the rest hangs low. Behind the glass doors there are shelves, and there are still things on them. You do not have enough food for the days ahead."
+          "say": "At noon you see a supermarket from the road, a low building with a car park in front. One end of the roof has fallen in, and the rest hangs low. Behind the glass doors there are shelves, and there are still things on them. It would be a good chance to fill your bag."
         },
         {
           "say": "\n\n{dogName} stops at the edge of the car park and starts to bark. The closer you go to the doors, the louder {he} barks."
@@ -2322,7 +2356,7 @@
           "if": {
             "barnRest": "door"
           },
-          "say": "You are not ready to sleep yet. You sit in the barn door and look out over the white field, and you keep seeing the roof come down. When your hands are steady again, you go back in. "
+          "say": "You are not ready to sleep yet. You sit in the barn door and look out over the white field, and you keep seeing the supermarket roof come down. When your hands are steady again, you go back in. "
         },
         {
           "if": {
@@ -2340,7 +2374,22 @@
           "say": "{dogName} turns three times in the hay and digs {himself} a hollow. Right next to it there is a second, smaller hollow, and the hay in it is still fresh. Someone small slept here not long ago."
         },
         {
-          "say": " You lie down between the two hollows and think about the roof."
+          "if": {
+            "barnRest": "door"
+          },
+          "say": " You lie down between the two hollows."
+        },
+        {
+          "if": {
+            "barnRest": "sleep"
+          },
+          "say": " You lie down between the two hollows and think about what happened at the supermarket."
+        },
+        {
+          "if": {
+            "barnRest": ""
+          },
+          "say": " You lie down between the two hollows and think about what happened at the supermarket."
         }
       ],
       "choices": [
@@ -2424,13 +2473,16 @@
             "clothFor": "dog"
           },
           "say": " You wash out the cloth as well as you can and bind the paw again."
+        },
+        {
+          "say": " After that {he} lies still, and you both sleep."
         }
       ],
       "choices": [
         {
-          "label": "Go on",
+          "label": "Morning",
           "effects": {},
-          "next": "s07_barn_6"
+          "next": "s07_barn_8"
         }
       ],
       "hideReturn": true
@@ -2453,67 +2505,9 @@
             "clothFor": "me"
           },
           "say": " {He} licks the paw {himself}, and you lie there and listen to it."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Go on",
-          "effects": {},
-          "next": "s07_barn_6"
-        }
-      ],
-      "hideReturn": true
-    },
-    {
-      "id": "s07_barn_6",
-      "title": "No rest",
-      "text": [
-        {
-          "say": "{He} still cannot settle. {He} lies down and gets up again, and morning is a long way off."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Stay awake with {him}",
-          "effects": {
-            "stayedAwake": "yes"
-          },
-          "next": "s07_barn_7a"
         },
         {
-          "label": "Go back to sleep",
-          "effects": {},
-          "next": "s07_barn_7b"
-        }
-      ],
-      "hideReturn": true
-    },
-    {
-      "id": "s07_barn_7a",
-      "title": "Awake",
-      "text": [
-        {
-          "say": "You sit up against the wall, and after a while {he} lays {his} head on your arm. Now you learn how {he} sleeps: with {his} nose under {his} tail, and with one ear that lifts at every sound."
-        },
-        {
-          "say": " You do not get much sleep yourself."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Morning",
-          "effects": {},
-          "next": "s07_barn_8"
-        }
-      ],
-      "hideReturn": true
-    },
-    {
-      "id": "s07_barn_7b",
-      "title": "Asleep",
-      "text": [
-        {
-          "say": "You turn onto your side. When you wake again, it is almost light. {He} is asleep with {his} nose under {his} tail, and one ear lifts when you move."
+          "say": " At some point you fall asleep again."
         }
       ],
       "choices": [
@@ -2531,12 +2525,6 @@
       "text": [
         {
           "say": "In the morning {he} is up before you."
-        },
-        {
-          "if": {
-            "stayedAwake": "yes"
-          },
-          "say": " Your eyes burn from the short night."
         },
         {
           "say": " {He} stands at a wooden box near the trough and scratches at the lid. Inside you find oats, dry and clean, and the two of you eat them by the handful."
@@ -2817,7 +2805,7 @@
       "title": "The drawing",
       "text": [
         {
-          "say": "The shoe is for a left foot, and its lace is still tied. The bridge on the wall has a gap in the middle. Someone has drawn a line across the gap and then gone over the line a second time, as if to say that there is a way across."
+          "say": "The shoe is for a left foot, and its lace is still tied. It is about the size of the small footprints in the estate. The bridge on the wall has a gap in the middle. Someone has drawn a line across the gap and then gone over the line a second time, as if to say that there is a way across."
         },
         {
           "say": "\n\n{dogName} noses the shoe and looks down the road."
@@ -3083,6 +3071,12 @@
             "sharedFood": "all"
           },
           "say": "Two days ago {he} ate two tins in a kitchen while you watched. "
+        },
+        {
+          "if": {
+            "sharedFood": "self"
+          },
+          "say": "Two days ago you ate two tins in a kitchen while {he} watched. "
         },
         {
           "if": {
@@ -3858,7 +3852,7 @@
       "title": "The house by the road",
       "text": [
         {
-          "say": "In the afternoon you come to a house that stands alone by the road, with white fields all around it. You go to the door, and it is closed."
+          "say": "In the afternoon you come to a house that stands alone by the road, with white fields all around it. Two lines of footprints, a large one and a small one, lead away from its door and on toward the south. You go to the door, and it is closed."
         },
         {
           "say": " You stand in front of it, and after a while you notice that you are waiting, the way {he} waited at every door. Nobody comes."
@@ -3868,31 +3862,10 @@
         {
           "label": "Open the door",
           "effects": {},
-          "next": "s11_without_2"
-        }
-      ],
-      "image": "img/11_house_ohne_1_tuer.png",
-      "hideReturn": true
-    },
-    {
-      "id": "s11_without_2",
-      "title": "The porch",
-      "text": [
-        {
-          "say": "Before you go in, you look under the porch roof, because that is where {he} found water in the estate. There is a stone trough beside the door, and the water in it has not frozen."
-        },
-        {
-          "say": " You fill your bottle."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Go in",
-          "effects": {},
           "next": "s11_without_3"
         }
       ],
-      "image": "img/11_house_ohne_2_wasser.png",
+      "image": "img/11_house_ohne_1_tuer.png",
       "hideReturn": true
     },
     {
@@ -3900,34 +3873,37 @@
       "title": "The stove",
       "text": [
         {
-          "say": "Inside you look up at the ceiling before you take another step. It looks sound, so you go in and light the stove."
+          "say": "Inside you look up at the ceiling before you take another step. It looks sound, so you go in."
+        },
+        {
+          "say": " The ash in the stove is still warm. The two ahead of you must have slept here last night. You light the fire again."
         },
         {
           "if": {
             "tookDrawing": "yes"
           },
-          "say": " You take the drawing out of your bag and stand it on the shelf above the stove: a house, a sun and three figures."
+          "say": " By the fire you take out the drawing and look at it again: a house, a sun and three figures. Then you put it back."
         },
         {
           "if": {
             "tookShoe": "yes",
             "tookDrawing": "yes"
           },
-          "say": " You put the small shoe next to it."
+          "say": " The small shoe is in the bag too, and you hold it in your hand for a moment."
         },
         {
           "if": {
             "tookShoe": "yes",
             "tookDrawing": "no"
           },
-          "say": " You put the small shoe on the shelf above the stove."
+          "say": " You take the small shoe out of your bag and hold it in your hand for a moment."
         },
         {
           "if": {
             "tookShoe": "yes",
             "tookDrawing": ""
           },
-          "say": " You put the small shoe on the shelf above the stove."
+          "say": " You take the small shoe out of your bag and hold it in your hand for a moment."
         },
         {
           "if": {
@@ -3957,7 +3933,7 @@
       "title": "The window",
       "text": [
         {
-          "say": "Through the window you can see the road. It runs on, white, between the fields, and it is getting dark early."
+          "say": "Through the window you can see the road. It runs on, white, between the fields, and somewhere on it the two are still walking south."
         },
         {
           "say": " For three nights you have had someone breathing next to you. Tonight the room is quiet."
@@ -4034,41 +4010,20 @@
       "title": "The house by the road",
       "text": [
         {
-          "say": "In the afternoon you come to a house that stands alone by the road, with white fields all around it. {dogName} goes to the door, and it is closed."
+          "say": "In the afternoon you come to a house that stands alone by the road, with white fields all around it. Two lines of footprints, a large one and a small one, lead away from its door and on toward the south."
         },
         {
-          "say": " {He} stands in front of it and waits, and you wait with {him}. Nobody comes."
+          "say": " {dogName} sniffs at the small ones and then goes to the door, and it is closed. {He} stands in front of it and waits, and you wait with {him}. Nobody comes."
         }
       ],
       "choices": [
         {
           "label": "Open the door",
           "effects": {},
-          "next": "s11_with_2"
-        }
-      ],
-      "image": "img/11_house_mit_1_tuer.png",
-      "hideReturn": true
-    },
-    {
-      "id": "s11_with_2",
-      "title": "The porch",
-      "text": [
-        {
-          "say": "Before you go in, {he} looks under the porch roof. There is a stone trough beside the door, and the water in it has not frozen."
-        },
-        {
-          "say": " {He} drinks, and you fill your bottle."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Go in",
-          "effects": {},
           "next": "s11_with_3"
         }
       ],
-      "image": "img/11_house_mit_2_wasser.png",
+      "image": "img/11_house_mit_1_tuer.png",
       "hideReturn": true
     },
     {
@@ -4076,37 +4031,40 @@
       "title": "The stove",
       "text": [
         {
-          "say": "Inside {he} goes ahead of you and stands still in the middle of the room, listening. Then {he} lies down, and you light the stove."
+          "say": "Inside {he} goes ahead of you and stands still in the middle of the room, listening. Then {he} lies down."
+        },
+        {
+          "say": " The ash in the stove is still warm. The two ahead of you must have slept here last night. You light the fire again."
         },
         {
           "if": {
             "tookDrawing": "yes"
           },
-          "say": " You take the drawing out of your bag and stand it on the shelf above the stove: a house, a sun and three figures."
+          "say": " By the fire you take out the drawing and look at it again: a house, a sun and three figures. Then you put it back."
         },
         {
           "if": {
             "tookShoe": "yes",
             "tookDrawing": "yes"
           },
-          "say": " You put the small shoe next to it. {He} smells it and leaves it there."
+          "say": " You take out the small shoe too, and {he} smells it."
         },
         {
           "if": {
             "tookShoe": "yes",
             "tookDrawing": "no"
           },
-          "say": " You put the small shoe on the shelf above the stove. {He} smells it and leaves it there."
+          "say": " You take the small shoe out of your bag, and {he} smells it before you put it back."
         },
         {
           "if": {
             "tookShoe": "yes",
             "tookDrawing": ""
           },
-          "say": " You put the small shoe on the shelf above the stove. {He} smells it and leaves it there."
+          "say": " You take the small shoe out of your bag, and {he} smells it before you put it back."
         },
         {
-          "say": " You take the glove out of your pocket and throw it across the room. {He} brings it back and waits for you to pull."
+          "say": " Then you throw the glove across the room. {He} brings it back and waits for you to pull."
         }
       ],
       "choices": [
@@ -4124,10 +4082,10 @@
       "title": "South",
       "text": [
         {
-          "say": "Through the window you can see the road. It runs on, white, between the fields."
+          "say": "Through the window you can see the road. It runs on, white, between the fields, and somewhere on it the two are still walking south."
         },
         {
-          "say": " Tomorrow the two of you will walk on south."
+          "say": " Tomorrow you and {dogName} will follow them."
         }
       ],
       "choices": [

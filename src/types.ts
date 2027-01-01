@@ -80,6 +80,8 @@ export interface Meta {
   checkpointLabel: string;
   checkpointIntro: string;
   checkpointMessage: string;
+  /** Version B: Hinweis in der Szene mit `promptAfter`, sobald dort der Checkpoint-Knopf steht. */
+  returnAvailableMessage?: string;
   prompt: string;
   promptBack: string;
   promptContinue: string;
@@ -113,6 +115,10 @@ export interface QuestionItem extends ScaleFields {
   /** Überschreibt den Typ der Seite. */
   type?: QuestionType;
   textByVersion?: Partial<Record<Version, string>>;
+  /** Frage nur in diesen Versionen zeigen; fehlt das Feld, in allen. */
+  versions?: Version[];
+  /** Frage nur zeigen, wenn die Bedingung beim Variablenstand am Spielende stimmt. */
+  showIf?: Condition;
   /** Bild über der Frage (z. B. "img/..."), scharf vergrössert wie im Spiel. */
   image?: string;
   optional?: boolean;

@@ -5,9 +5,10 @@ import type {
   QuestionType,
   Questionnaire,
   ScaleFields,
+  Vars,
   Version,
 } from "../types";
-import { ImagePicker } from "./fields";
+import { ConditionEditor, ImagePicker } from "./fields";
 
 const TYPES: { value: QuestionType; label: string }[] = [
   { value: "scale", label: "Skala" },
@@ -34,16 +35,46 @@ function withField<T extends object, K extends keyof T>(obj: T, key: K, value: T
   return next;
 }
 
+/** Häkchen A, B, C für `versions` an einer Seite oder Frage; keines angehakt heisst alle. */
+function VersionChecks({
+  value,
+  onChange,
+}: {
+  value: Version[] | undefined;
+  onChange: (versions: Version[]) => void;
+}) {
+  return (
+    <>
+      <span className="ed-hint">Nur in Version:</span>
+      {VERSIONS.map((v) => (
+        <label key={v} className="ed-check">
+          <input
+            type="checkbox"
+            checked={value?.includes(v) ?? false}
+            onChange={(e) =>
+              onChange(VERSIONS.filter((x) => (x === v ? e.target.checked : value?.includes(x))))
+            }
+          />
+          {v}
+        </label>
+      ))}
+      <span className="ed-hint">(keine angehakt = alle)</span>
+    </>
+  );
+}
+
 const num = (raw: string): number | undefined => (raw.trim() === "" ? undefined : Number(raw));
 
 /** Fragebogen nach dem Spiel: Seiten und Fragen als Formular, dazu roh als JSON. */
 export function QuestionnaireForm({
   questionnaire,
   images,
+  variables,
   onChange,
 }: {
   questionnaire: Questionnaire | undefined;
   images: string[];
+  variables: Vars;
   onChange: (q: Questionnaire | undefined) => void;
 }) {
   const [showJson, setShowJson] = useState(false);
@@ -142,6 +173,7 @@ export function QuestionnaireForm({
           key={i}
           page={page}
           images={images}
+          variables={variables}
           index={i}
           count={q.pages.length}
           onChange={(p) => setPage(i, p)}
@@ -179,6 +211,7 @@ export function QuestionnaireForm({
 function PageForm({
   page,
   images,
+  variables,
   index,
   count,
   onChange,
@@ -187,6 +220,7 @@ function PageForm({
 }: {
   page: QuestionPage;
   images: string[];
+  variables: Vars;
   index: number;
   count: number;
   onChange: (page: QuestionPage) => void;
@@ -229,22 +263,7 @@ function PageForm({
           <input type="checkbox" checked={Boolean(page.shuffle)} onChange={(e) => set("shuffle", e.target.checked || undefined)} />
           Reihenfolge zufällig
         </label>
-        <span className="ed-hint">Nur in Version:</span>
-        {VERSIONS.map((v) => (
-          <label key={v} className="ed-check">
-            <input
-              type="checkbox"
-              checked={page.versions?.includes(v) ?? false}
-              onChange={(e) => {
-                const current = page.versions ?? [];
-                const next = e.target.checked ? [...current, v] : current.filter((x) => x !== v);
-                set("versions", VERSIONS.filter((x) => next.includes(x)));
-              }}
-            />
-            {v}
-          </label>
-        ))}
-        <span className="ed-hint">(keine angehakt = alle)</span>
+        <VersionChecks value={page.versions} onChange={(v) => set("versions", v)} />
       </div>
       <div className="ed-row">
         <label className="ed-label ed-grow">
@@ -268,6 +287,7 @@ function PageForm({
             page={page}
             item={item}
             images={images}
+            variables={variables}
             index={i}
             count={page.items.length}
             onChange={(it) => setItems(page.items.map((x, j) => (j === i ? it : x)))}
@@ -338,6 +358,7 @@ function ItemForm({
   page,
   item,
   images,
+  variables,
   index,
   count,
   onChange,
@@ -347,6 +368,7 @@ function ItemForm({
   page: QuestionPage;
   item: QuestionItem;
   images: string[];
+  variables: Vars;
   index: number;
   count: number;
   onChange: (item: QuestionItem) => void;
@@ -431,6 +453,14 @@ function ItemForm({
       <div className="ed-row ed-sub">
         <span className="ed-hint">Bild über der Frage</span>
         <ImagePicker value={item.image} images={images} onChange={(v) => set("image", v)} />
+      </div>
+
+      <div className="ed-row ed-sub">
+        <VersionChecks value={item.versions} onChange={(v) => set("versions", v)} />
+      </div>
+      <div className="ed-sub">
+        <span className="ed-hint">Nur zeigen, wenn am Spielende gilt (leer = immer)</span>
+        <ConditionEditor cond={item.showIf} variables={variables} onChange={(c) => set("showIf", c)} />
       </div>
 
       <details className="ed-sub q-version-texts" open={Object.keys(versionTexts).length > 0}>

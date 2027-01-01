@@ -8,6 +8,7 @@ import {
   loadQuestionnaireState,
   orderedItems,
   saveQuestionnaireState,
+  showIfVars,
   shuffleOrders,
   visiblePages,
   type Answer,
@@ -40,7 +41,8 @@ function resumeQuestionnaire(story: Story, version: Version, preview: boolean): 
   if (preview || !story.meta.questionnaire) return null;
   const saved = loadQuestionnaireState();
   if (!saved || saved.pid !== getParticipantId() || saved.version !== version) return null;
-  return saved;
+  // Stand aus einer älteren Fassung ohne endVars: wie ohne Rückkehr.
+  return { ...saved, endVars: saved.endVars ?? { ...story.variables, returns: 0 } };
 }
 
 interface CheckpointState {
@@ -201,7 +203,7 @@ export function Player({
   function endGame(finalVars: Vars) {
     logEvent("end", sceneId, { vars: finalVars });
     if (story.meta.questionnaire) {
-      startQuestionnaire();
+      startQuestionnaire(finalVars);
     } else {
       setCodeNoQuestionnaire(newCompletionCode() ?? null);
       setPhase("end");
@@ -215,8 +217,9 @@ export function Player({
     if (qState && !preview) saveQuestionnaireState(qState);
   }, [qState, preview]);
 
-  function startQuestionnaire() {
-    const pages = visiblePages(story.meta.questionnaire!, version);
+  function startQuestionnaire(finalVars: Vars) {
+    const endVars = showIfVars(story.meta.questionnaire!, finalVars);
+    const pages = visiblePages(story.meta.questionnaire!, version, endVars);
     const orders = shuffleOrders(pages);
     preloadImages(pages.flatMap((p) => p.items.map((i) => i.image)));
     setQState({
@@ -224,6 +227,7 @@ export function Player({
       version,
       page: -1,
       orders,
+      endVars,
       draft: {},
       done: false,
     });
@@ -237,7 +241,7 @@ export function Player({
 
   function goToQuestionnairePage(index: number) {
     if (!qState) return;
-    const total = visiblePages(story.meta.questionnaire!, version).length;
+    const total = visiblePages(story.meta.questionnaire!, version, qState.endVars).length;
     if (index >= total) {
       logEvent("questionnaire_complete", null, {});
       // Code erst nach dem Absenden der letzten Seite; nach einem Neuladen bleibt er derselbe.
@@ -268,6 +272,19 @@ export function Player({
     goToQuestionnairePage(qState.page - 1);
   }
 
+  /**
+   * Steht in dieser Szene der Checkpoint-Knopf? Erst ab gesetztem Checkpoint, nicht bei hideReturn und
+   * in Version C nicht in der Szene mit promptAfter, denn gleich danach kommt die Frage.
+   */
+  function hasReturnButton(s: Scene): boolean {
+    return version !== "A" && !!checkpoint && !s.hideReturn && !(version === "C" && !!s.promptAfter);
+  }
+
+  /** Version B: In der Szene mit promptAfter weist meta.returnAvailableMessage auf den Knopf hin. */
+  function hasReturnHint(s: Scene): boolean {
+    return version === "B" && !!s.promptAfter && hasReturnButton(s) && !!story.meta.returnAvailableMessage?.trim();
+  }
+
   /** Wechselt zur Zielszene oder beendet das Spiel; setzt beim ersten Betreten den Checkpoint. */
   function goTo(target: string, varsAtEntry: Vars, imageAtEntry: string | null) {
     if (target === "END") {
@@ -292,6 +309,7 @@ export function Player({
       setShowCheckpointNote(true);
       logEvent("checkpoint_set", target, { vars: varsAtEntry });
     }
+    if (hasReturnHint(next)) logEvent("return_hint_shown", target, { vars: varsAtEntry });
   }
 
   function handleChoice(choice: Choice) {
@@ -454,6 +472,8 @@ export function Player({
     document.querySelector(".crt-screen")?.scrollTo(0, 0);
   }, [phase, sceneId, questionnairePage]);
 
+  const returnLabel = interpolate(story.meta.ui.returnTo, { checkpointLabel: story.meta.checkpointLabel });
+
   // Variablen-Fenster nur in der Editor-Vorschau, nie in der Studienfassung.
   const varsPanel = preview && !STUDY_MODE ? <VarsPanel vars={vars} version={version} /> : null;
 
@@ -500,12 +520,16 @@ export function Player({
     );
   }
 
-  // Hinweisseite zum Checkpoint (nur B und C): der Satz aus meta.checkpointIntro und ein Knopf.
+  // Hinweisseite zum Checkpoint (nur B und C): der Text aus meta.checkpointIntro, darunter ein Muster des
+  // Checkpoint-Knopfs (gleiche Schriftgrösse wie im Spiel, nicht klickbar), dann der Weiter-Knopf.
   if (phase === "intro") {
     return (
       <>
         <div className="page">
           <p className="page-text">{story.meta.checkpointIntro}</p>
+          <div style={{ fontSize: frame.fontSize }}>
+            <span className="checkpoint-button checkpoint-active checkpoint-sample">{returnLabel}</span>
+          </div>
           <div className="choices">
             <button className="choice-button" onClick={continueFromIntro}>
               <span className="choice-key">1</span>
@@ -561,7 +585,7 @@ export function Player({
 
   if (phase === "questionnaire" && qState && story.meta.questionnaire) {
     const { meta } = story;
-    const pages = visiblePages(meta.questionnaire!, version);
+    const pages = visiblePages(meta.questionnaire!, version, qState.endVars);
     const continueLabel = meta.ui.continue;
     if (qState.page < 0 || pages.length === 0) {
       return (
@@ -626,16 +650,14 @@ export function Player({
           frame={frame}
           onNativeSize={updateNativeSize}
         />
-        {/* Erst ab gesetztem Checkpoint (kein grauer Knopf davor); hideReturn: in dieser Szene fehlt er ganz.
-            Version C: in der Szene mit promptAfter fehlt er auch, denn gleich danach kommt die Frage. */}
-        {version !== "A" && checkpoint && !scene.hideReturn && !(version === "C" && scene.promptAfter) && (
+        {hasReturnButton(scene) && (
           <button
             className="checkpoint-button checkpoint-active"
             onClick={() => {
               if (!shownLessThan(SCENE_LOCK_MS[scene.id] ?? 0)) returnToCheckpoint();
             }}
           >
-            {interpolate(meta.ui.returnTo, { checkpointLabel: meta.checkpointLabel })}
+            {returnLabel}
           </button>
         )}
       </div>
@@ -643,6 +665,7 @@ export function Player({
         {showCheckpointNote && meta.checkpointMessage && (
           <p className="checkpoint-note">{meta.checkpointMessage}</p>
         )}
+        {hasReturnHint(scene) && <p className="checkpoint-note">{meta.returnAvailableMessage}</p>}
         <TextBlocks
           blocks={scene.text}
           vars={vars}

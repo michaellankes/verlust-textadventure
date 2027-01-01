@@ -123,7 +123,7 @@ export function validateStory(story: Story): string[] {
     }
   }
 
-  if (story.meta.questionnaire) errors.push(...validateQuestionnaire(story.meta.questionnaire));
+  if (story.meta.questionnaire) errors.push(...validateQuestionnaire(story.meta.questionnaire, varNames));
 
   return errors;
 }
@@ -132,7 +132,7 @@ const QUESTION_TYPES = ["scale", "choice", "text", "number"];
 const VERSIONS = ["A", "B", "C"];
 
 /** Prüfung des Fragebogens nach dem Spiel. */
-export function validateQuestionnaire(q: Questionnaire): string[] {
+export function validateQuestionnaire(q: Questionnaire, varNames: Set<string>): string[] {
   const errors: string[] = [];
   if (!Array.isArray(q.pages)) return ["Fragebogen: Die Liste der Seiten (pages) fehlt."];
 
@@ -177,6 +177,12 @@ export function validateQuestionnaire(q: Questionnaire): string[] {
       }
       if (type === "number" && item.min !== undefined && item.max !== undefined && item.min > item.max) {
         errors.push(`${iw}: min ist grösser als max.`);
+      }
+      for (const v of item.versions ?? []) {
+        if (!VERSIONS.includes(v)) errors.push(`${iw}: In versions darf nur A, B oder C stehen, nicht "${v}".`);
+      }
+      for (const name of Object.keys(item.showIf ?? {})) {
+        if (!varNames.has(name)) errors.push(`${iw}: Variable "${name}" in showIf ist nicht angelegt.`);
       }
       for (const v of Object.keys(item.textByVersion ?? {})) {
         if (!VERSIONS.includes(v)) errors.push(`${iw}: textByVersion darf nur A, B oder C enthalten, nicht "${v}".`);

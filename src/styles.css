@@ -142,7 +142,15 @@ body {
   background: rgba(20, 21, 26, 0.85);
 }
 
-/* Meldung beim Setzen des Checkpoints: fest unter dem Bild, bis man in der Szene weiterklickt */
+/* Muster des Knopfs auf der Hinweisseite: gleiches Aussehen, aber im Textfluss und nicht klickbar */
+.checkpoint-button.checkpoint-sample {
+  position: static;
+  display: inline-block;
+  pointer-events: none;
+  text-shadow: none;
+}
+
+/* Meldung beim Setzen des Checkpoints (in Version B auch der Hinweis auf den Knopf): fest unter dem Bild, bis man in der Szene weiterklickt */
 .checkpoint-note {
   margin: 0 0 0.9rem;
   padding: 0.35rem 0.7rem;
