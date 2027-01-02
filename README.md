@@ -14,6 +14,8 @@ npm run dev
 - Editor: `http://localhost:5173/?editor`
 - Bilder im Pixel-Look erzeugen: im Editor der Reiter „Bilder umrechnen“ (Bild hineinziehen,
   einstellen, PNG herunterladen, nach `public/img/` legen)
+- In `public/img/` liegen nur Bilder, die in `story.json` vorkommen. Nicht mehr gebrauchte liegen in
+  `bilder_unbenutzt/` (nicht im Spiel, nicht im Editor); zum Wiederverwenden zurück nach `public/img/` legen.
 
 ## Bauen (statische Dateien für itch.io oder einen Webserver)
 
