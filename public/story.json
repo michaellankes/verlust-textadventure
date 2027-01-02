@@ -669,7 +669,7 @@
           "if": {
             "lookedCase": ""
           },
-          "say": "You leave the suitcase closed. Someone packed it with care, and you do not want to go through their things. "
+          "say": "You leave the suitcase closed. It lies there too neatly, as if someone had put it down to be found, and you have learned to keep away from such things. "
         },
         {
           "say": "The road goes on south. Somewhere ahead there is a river, and beyond the river lies the coast. You do not know if it is true that people are still living there, but it is the only plan you have."
@@ -2533,13 +2533,13 @@
           "if": {
             "washedPaw": "yes"
           },
-          "say": "\n\n{dogName} puts {his} paw down again when {he} walks."
+          "say": "\n\nThe swelling in {dogName}'s paw has gone down. {He} still limps, but {he} puts the paw down again when {he} walks."
         },
         {
           "if": {
             "washedPaw": "no"
           },
-          "say": "\n\n{dogName} still does not put {his} paw down."
+          "say": "\n\n{dogName}'s paw is still swollen, and {he} does not put it down."
         }
       ],
       "choices": [
@@ -2900,7 +2900,7 @@
           "say": " You take out your strip of map. After the farm there is only one cross left, the bridge, and it cannot be far now."
         },
         {
-          "say": " Next to a stack of pallets there is an oil drum with ash in it. You hold your hand over the ash, and it is still warm. Whoever made this fire left only a few hours ago."
+          "say": " Next to a stack of pallets there is an oil drum with old ash in it. Someone has made a fire here before you, a day or two ago."
         },
         {
           "say": "\n\n{dogName} smells the drum and then the air."
@@ -2921,7 +2921,7 @@
       "title": "The fire",
       "text": [
         {
-          "say": "You break up a pallet and lay the wood on the warm ash, and it catches quickly."
+          "say": "You break up a pallet, lay the wood in the drum and light it, and it catches quickly."
         },
         {
           "if": {
@@ -3230,7 +3230,7 @@
           "if": {
             "washedPaw": "no"
           },
-          "say": "\n\nThis morning {dogName} puts {his} paw down again, carefully at first. Then {he} runs ahead, stops and looks back until you have caught up."
+          "say": "\n\nThis morning the swelling in {dogName}'s paw has gone down, and {he} puts it on the ground again, carefully at first. Then {he} runs ahead, stops and looks back until you have caught up."
         }
       ],
       "choices": [
@@ -3282,10 +3282,10 @@
       "title": "What others left",
       "text": [
         {
-          "say": "A rope is tied to the bridge railing. Its other end hangs down into the gap, torn off. Further down, a car stands in the river up to its windows. Others have tried to cross here, over the bridge and through the water."
+          "say": "You walk out onto the bridge as far as it goes and look down. Further down the river, a car stands in the water up to its windows. Others have tried to cross here before you. You wonder how the two ahead of you got across with a child."
         },
         {
-          "say": "\n\n{dogName} sniffs at the rope where it is tied, and then {he} looks across the river."
+          "say": "\n\n{dogName} sniffs along the railing, and then {he} looks across the river."
         }
       ],
       "choices": [
@@ -3976,7 +3976,7 @@
           "say": "You do not say {his} name out loud, but you think it. "
         },
         {
-          "say": "You sit by the warm stove for a long time and listen to the house. Then you lie down beside the stove and sleep."
+          "say": "You stay at the window until the road has disappeared in the dark. Then you lie down beside the warm stove and sleep."
         }
       ],
       "choices": [
@@ -3986,7 +3986,7 @@
           "next": "s11_without_6"
         }
       ],
-      "image": "img/11_house_ohne_3_ofen.png"
+      "image": "img/11_house_ohne_4_fenster.png"
     },
     {
       "id": "s11_without_6",
